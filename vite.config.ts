@@ -52,8 +52,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 預快取所有靜態資源，離線也能用
+        // 預快取所有靜態資源，離線也能用（排除獨立介紹頁 /intro/）
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,ttf}'],
+        globIgnores: ['intro/**'],
+        navigateFallbackDenylist: [/\/intro(\/|$)/],
         // Google 字體快取策略
         runtimeCaching: [
           {

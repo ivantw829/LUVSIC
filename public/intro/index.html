@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="zh-Hant" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#15131A" />
+    <title>LUVSIC · 自衛吧 — 私密、離線優先的節律日記</title>
+    <meta
+      name="description"
+      content="LUVSIC（自衛吧 · 節律日記）是一款注重隱私、離線優先的個人節律記錄與覺察應用，支援 Web PWA 與 Android 原生 APK，並提供選配的 Supabase 雲端同步與好友互動功能。"
+    />
+    <meta property="og:title" content="LUVSIC · 自衛吧 — 私密、離線優先的節律日記" />
+    <meta
+      property="og:description"
+      content="記錄、覺察、與自己的身體好好相處。支援 Web PWA、Android 原生懸浮計時與桌面圖示偽裝。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="../pwa-512x512.png" />
+
+    <link rel="icon" type="image/svg+xml" href="../icon-source.svg" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon-180x180.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink-950: #15131a;
+        --ink-900: #1a1722;
+        --ink-850: #211d2a;
+        --ink-800: #272231;
+        --ink-700: #322c3e;
+        --cream: #ede7e0;
+        --muted: #8a8392;
+        --line: #2a2630;
+        --mist: #c9a9a6;
+        --moss: #4a5d5a;
+
+        /* 預設主題：「燭火」 */
+        --accent: 232 168 124;
+        --accent-dim: 201 138 94;
+        --accent-deep: 168 106 67;
+        --accent-glow: 242 201 168;
+      }
+
+      [data-theme="mist"] {
+        --accent: 201 169 166;
+        --accent-dim: 173 136 132;
+        --accent-deep: 138 101 97;
+        --accent-glow: 229 204 201;
+      }
+
+      [data-theme="moss"] {
+        --accent: 122 178 168;
+        --accent-dim: 93 145 136;
+        --accent-deep: 68 112 104;
+        --accent-glow: 176 219 211;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--ink-950);
+        color: var(--cream);
+        font-family: "Noto Sans TC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--accent) / 0.14), transparent 60%),
+          radial-gradient(ellipse 60% 40% at 110% 20%, rgba(74, 93, 90, 0.18), transparent 55%),
+          radial-gradient(ellipse 70% 50% at -10% 80%, rgba(201, 169, 166, 0.08), transparent 60%);
+        background-attachment: fixed;
+      }
+
+      /* 紙質感顆粒噪點 */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      ::selection {
+        background: rgb(var(--accent) / 0.3);
+        color: #fff;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .font-display {
+        font-family: "Cormorant Garamond", Georgia, serif;
+      }
+
+      .font-mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Surface & Glass */
+      .surface {
+        background: rgba(33, 29, 42, 0.72);
+        border: 1px solid rgba(42, 38, 48, 0.9);
+        border-radius: 20px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+        transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+      }
+
+      .surface-hover:hover {
+        border-color: rgb(var(--accent) / 0.42);
+        background: rgba(39, 34, 49, 0.85);
+        transform: translateY(-2px);
+      }
+
+      /* Navigation */
+      .nav-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(21, 19, 26, 0.78);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(42, 38, 48, 0.7);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid rgb(var(--accent) / 0.35);
+        box-shadow: 0 0 18px -6px rgb(var(--accent) / 0.45);
+        object-fit: cover;
+      }
+
+      .brand-name {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+
+      .brand-title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .nav-links a:hover {
+        color: rgb(var(--accent-glow));
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pill-group {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(26, 23, 34, 0.9);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .pill-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+      }
+
+      .pill-btn:hover {
+        color: var(--cream);
+      }
+
+      .pill-btn.active {
+        background: rgb(var(--accent) / 0.18);
+        color: rgb(var(--accent-glow));
+        box-shadow: 0 0 12px -4px rgb(var(--accent) / 0.4);
+      }
+
+      .theme-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .theme-dot:hover {
+        transform: scale(1.15);
+      }
+
+      .theme-dot.active {
+        border-color: var(--cream);
+        transform: scale(1.15);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .btn-primary {
+        background: rgb(var(--accent));
+        color: #15131a;
+        box-shadow: 0 0 26px -6px rgb(var(--accent) / 0.55);
+      }
+
+      .btn-primary:hover {
+        background: rgb(var(--accent-glow));
+        transform: translateY(-1px);
+        box-shadow: 0 0 32px -4px rgb(var(--accent) / 0.7);
+      }
+
+      .btn-secondary {
+        background: rgba(33, 29, 42, 0.85);
+        color: var(--cream);
+        border-color: rgba(237, 231, 224, 0.16);
+      }
+
+      .btn-secondary:hover {
+        border-color: rgb(var(--accent) / 0.5);
+        color: rgb(var(--accent-glow));
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        border-color: var(--line);
+      }
+
+      .btn-ghost:hover {
+        color: var(--cream);
+        border-color: rgba(237, 231, 224, 0.25);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 72px 0 64px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgb(var(--accent-glow));
+        background: rgb(var(--accent) / 0.1);
+        border: 1px solid rgb(var(--accent) / 0.28);
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 22px;
+      }
+
+      .eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: rgb(var(--accent));
+        box-shadow: 0 0 10px rgb(var(--accent));
+      }
+
+      .hero-title {
+        margin: 0 0 18px;
+        font-size: clamp(36px, 5vw, 56px);
+        line-height: 1.12;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .hero-title-serif {
+        display: block;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: clamp(24px, 3vw, 34px);
+        color: rgb(var(--accent));
+        margin-top: 6px;
+        letter-spacing: 0.02em;
+      }
+
+      .hero-desc {
+        margin: 0 0 28px;
+        font-size: 16px;
+        color: #bdb6c4;
+        max-width: 540px;
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .hero-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Phone Mockup */
+      .phone-stage {
+        position: relative;
+        display: flex;
+        justify-content: center;
+      }
+
+      .phone-glow {
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgb(var(--accent) / 0.22), transparent 68%);
+        filter: blur(24px);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      .phone-frame {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        background: #17141e;
+        border: 1px solid rgba(237, 231, 224, 0.12);
+        border-radius: 34px;
+        padding: 16px;
+        box-shadow:
+          0 30px 70px -20px rgba(0, 0, 0, 0.85),
+          0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      }
+
+      .phone-notch {
+        width: 84px;
+        height: 6px;
+        background: #2a2535;
+        border-radius: 999px;
+        margin: 2px auto 14px;
+      }
+
+      .mockup-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        background: #121017;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 14px;
+      }
+
+      .mockup-tab {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 7px 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+      }
+
+      .mockup-tab.active {
+        background: rgb(var(--accent) / 0.16);
+        color: rgb(var(--accent-glow));
+      }
+
+      .mockup-panel {
+        display: none;
+        min-height: 332px;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .mockup-panel.active {
+        display: flex;
+      }
+
+      .mini-card {
+        background: rgba(33, 29, 42, 0.85);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .score-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .score-ring {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+      }
+
+      .score-ring svg {
+        transform: rotate(-90deg);
+      }
+
+      .score-ring-val {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        color: rgb(var(--accent-glow));
+      }
+
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 44px;
+        margin-top: 10px;
+      }
+
+      .bar {
+        flex: 1;
+        border-radius: 4px 4px 2px 2px;
+        background: rgb(var(--accent) / 0.28);
+        transition: background 0.2s ease;
+      }
+
+      .bar.hi {
+        background: rgb(var(--accent));
+        box-shadow: 0 0 12px -2px rgb(var(--accent) / 0.5);
+      }
+
+      .timer-capsule {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: linear-gradient(135deg, rgba(39, 34, 49, 0.96), rgba(26, 23, 34, 0.96));
+        border: 1px solid rgb(var(--accent) / 0.45);
+        border-radius: 999px;
+        padding: 10px 14px;
+        box-shadow: 0 8px 24px -8px rgb(var(--accent) / 0.35);
+      }
+
+      .timer-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgb(var(--accent));
+      }
+
+      .timer-dot.running {
+        animation: pulseGlow 1.3s ease-in-out infinite;
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.8);
+        }
+      }
+
+      .timer-btn {
+        border: 1px solid rgb(var(--accent) / 0.35);
+        background: rgb(var(--accent) / 0.14);
+        color: rgb(var(--accent-glow));
+        font-size: 11px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .timer-btn:hover {
+        background: rgb(var(--accent) / 0.28);
+      }
+
+      .disguise-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .disguise-item {
+        background: #14111b;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .disguise-item.active {
+        border-color: rgb(var(--accent));
+        background: rgb(var(--accent) / 0.12);
+        box-shadow: 0 0 18px -6px rgb(var(--accent) / 0.45);
+      }
+
+      .disguise-item img {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        object-fit: cover;
+        display: block;
+        margin: 0 auto 6px;
+      }
+
+      .disguise-label {
+        font-size: 11px;
+        color: var(--cream);
+      }
+
+      /* Section Shared */
+      .section {
+        padding: 64px 0;
+      }
+
+      .section-head {
+        margin-bottom: 36px;
+      }
+
+      .section-eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgb(var(--accent));
+        margin-bottom: 8px;
+      }
+
+      .section-title {
+        margin: 0 0 10px;
+        font-size: clamp(26px, 3.2vw, 36px);
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .section-desc {
+        margin: 0;
+        color: var(--muted);
+        max-width: 640px;
+        font-size: 15px;
+      }
+
+      /* Features Grid */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .feature-card {
+        padding: 26px;
+      }
+
+      .feature-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgb(var(--accent) / 0.12);
+        border: 1px solid rgb(var(--accent) / 0.28);
+        color: rgb(var(--accent-glow));
+        margin-bottom: 16px;
+      }
+
+      .feature-title {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .feature-desc {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #b7b0be;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(21, 19, 26, 0.8);
+        border: 1px solid var(--line);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      /* Privacy Banner */
+      .privacy-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .privacy-card {
+        padding: 22px;
+      }
+
+      .privacy-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: rgb(var(--accent));
+        margin-bottom: 8px;
+      }
+
+      /* Tech Stack */
+      .stack-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .stack-card {
+        padding: 20px;
+      }
+
+      .stack-layer {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .stack-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--cream);
+        margin-bottom: 4px;
+      }
+
+      .stack-note {
+        font-size: 13px;
+        color: #a9a1b1;
+      }
+
+      /* Download / CTA */
+      .cta-box {
+        padding: 42px 36px;
+        text-align: center;
+        background:
+          radial-gradient(ellipse 70% 80% at 50% 0%, rgb(var(--accent) / 0.16), transparent 70%),
+          rgba(33, 29, 42, 0.8);
+      }
+
+      .cta-title {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 3vw, 34px);
+      }
+
+      .cta-desc {
+        margin: 0 auto 26px;
+        max-width: 560px;
+        color: #bdb6c4;
+        font-size: 15px;
+      }
+
+      .cta-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 32px 0 44px;
+        margin-top: 32px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .footer-links a:hover {
+        color: rgb(var(--accent-glow));
+      }
+
+      /* Reveal animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Responsive */
+      @media (max-width: 920px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 36px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .features-grid,
+        .privacy-grid,
+        .stack-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .hero {
+          padding: 44px 0 36px;
+        }
+        .section {
+          padding: 44px 0;
+        }
+        .cta-box {
+          padding: 28px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Nav -->
+    <header class="nav-wrap">
+      <div class="container nav">
+        <a href="#top" class="brand">
+          <img src="../icon-source.svg" alt="LUVSIC Icon" class="brand-icon" />
+          <div class="brand-name">
+            <span class="brand-title">LUVSIC · <span data-i18n="brandTitle">自衛吧</span></span>
+            <span class="brand-sub" data-i18n="brandSub">Rhythm Diary</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features" data-i18n="navFeatures">核心功能</a>
+          <a href="#privacy" data-i18n="navPrivacy">隱私紅線</a>
+          <a href="#stack" data-i18n="navStack">技術架構</a>
+          <a href="#download" data-i18n="navDownload">立即使用</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="pill-group" title="Theme">
+            <button
+              class="theme-dot active"
+              data-theme-btn="candle"
+              style="background: #e8a87c"
+              aria-label="Candlelight theme"
+            ></button>
+            <button
+              class="theme-dot"
+              data-theme-btn="mist"
+              style="background: #c9a9a6"
+              aria-label="Mist rose theme"
+            ></button>
+            <button
+              class="theme-dot"
+              data-theme-btn="moss"
+              style="background: #7ab2a8"
+              aria-label="Moss green theme"
+            ></button>
+          </div>
+
+          <div class="pill-group" role="group" aria-label="Language">
+            <button class="pill-btn active" data-lang="zh-TW">繁</button>
+            <button class="pill-btn" data-lang="zh-CN">简</button>
+            <button class="pill-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span id="version-badge">v0.1.0 · Local-First</span>
+            </div>
+            <h1 class="hero-title">
+              <span data-i18n="heroTitle">一本私密的個人節律日記</span>
+              <span class="hero-title-serif" data-i18n="heroSubtitle">
+                Record, reflect, and stay in tune with yourself.
+              </span>
+            </h1>
+            <p class="hero-desc" data-i18n="heroDesc">
+              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝，並可選配 Supabase 雲端同步與好友互動。
+            </p>
+
+            <div class="hero-cta">
+              <a href="../" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span data-i18n="ctaPwa">開啟 Web PWA</span>
+              </a>
+              <a
+                id="hero-apk-link"
+                href="https://github.com/ivantw829/LUVSIC/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span data-i18n="ctaApk">下載 Android APK</span>
+              </a>
+              <a
+                href="https://github.com/ivantw829/LUVSIC"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                <span>GitHub</span>
+              </a>
+            </div>
+
+            <div class="hero-meta">
+              <span class="hero-meta-item">✦ <span data-i18n="metaOffline">純本地亦可完整運作</span></span>
+              <span class="hero-meta-item">✦ <span data-i18n="metaAndroid">Android 系統級懸浮窗</span></span>
+              <span class="hero-meta-item">✦ <span data-i18n="metaLang">繁 / 简 / EN 三語即時切換</span></span>
+            </div>
+          </div>
+
+          <!-- Interactive App Preview -->
+          <div class="phone-stage">
+            <div class="phone-glow"></div>
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="mockup-tabs">
+                <button class="mockup-tab active" data-tab="overview" data-i18n="tabOverview">概覽計時</button>
+                <button class="mockup-tab" data-tab="disguise" data-i18n="tabDisguise">圖示偽裝</button>
+                <button class="mockup-tab" data-tab="social" data-i18n="tabSocial">好友 PK</button>
+              </div>
+
+              <!-- Panel 1: Overview & Floating Timer -->
+              <div class="mockup-panel active" data-panel="overview">
+                <div class="mini-card">
+                  <div class="score-row">
+                    <div>
+                      <div style="font-size: 11px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;" data-i18n="mockScoreLabel">本週節律評分</div>
+                      <div style="font-size: 15px; font-weight: 600; margin-top: 2px;" data-i18n="mockScoreStatus">節律穩定 · 身心平衡</div>
+                      <div style="font-size: 12px; color: var(--muted); margin-top: 4px;" data-i18n="mockScoreSub">近 7 日平均 18.4 分鐘</div>
+                    </div>
+                    <div class="score-ring">
+                      <svg width="72" height="72" viewBox="0 0 72 72">
+                        <circle cx="36" cy="36" r="29" fill="none" stroke="#2a2630" stroke-width="6"></circle>
+                        <circle
+                          cx="36"
+                          cy="36"
+                          r="29"
+                          fill="none"
+                          stroke="rgb(var(--accent))"
+                          stroke-width="6"
+                          stroke-linecap="round"
+                          stroke-dasharray="182.2"
+                          stroke-dashoffset="25.5"
+                        ></circle>
+                      </svg>
+                      <div class="score-ring-val font-mono">86</div>
+                    </div>
+                  </div>
+                  <div class="bars" aria-hidden="true">
+                    <div class="bar" style="height: 45%"></div>
+                    <div class="bar" style="height: 68%"></div>
+                    <div class="bar" style="height: 36%"></div>
+                    <div class="bar hi" style="height: 88%"></div>
+                    <div class="bar" style="height: 55%"></div>
+                    <div class="bar hi" style="height: 95%"></div>
+                    <div class="bar" style="height: 62%"></div>
+                  </div>
+                </div>
+
+                <div class="mini-card" style="padding: 12px 14px;">
+                  <div style="font-size: 11px; color: var(--muted); margin-bottom: 6px;" data-i18n="mockTimerHint">互動體驗：應用內懸浮計時膠囊</div>
+                  <div class="timer-capsule">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="timer-dot" id="demo-dot"></span>
+                      <span class="font-mono" id="demo-time" style="font-size: 15px; font-weight: 600;">00:00</span>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                      <button class="timer-btn" id="demo-toggle" data-i18n="demoStart">開始</button>
+                      <button class="timer-btn" id="demo-reset" data-i18n="demoReset">重設</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 2: Disguise Icons -->
+              <div class="mockup-panel" data-panel="disguise">
+                <div class="mini-card">
+                  <div style="font-size: 12px; color: rgb(var(--accent-glow)); margin-bottom: 6px;" data-i18n="mockDisguiseTitle">Android 桌面圖示動態偽裝</div>
+                  <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;" data-i18n="mockDisguiseDesc">
+                    透過原生 IconSwitchPlugin 切換三個 activity-alias，保護主畫面隱私而不遺失資料。
+                  </div>
+                  <div class="disguise-grid">
+                    <div class="disguise-item active" data-disguise="classic">
+                      <img src="../icon-preview-classic-512.jpg" alt="Classic Icon" />
+                      <div class="disguise-label" data-i18n="iconClassic">經典圖示</div>
+                    </div>
+                    <div class="disguise-item" data-disguise="mushroom">
+                      <img src="../icon-preview-mushroom-192.png" alt="Mushroom Warrior Icon" />
+                      <div class="disguise-label" data-i18n="iconMushroom">蘑菇戰士</div>
+                    </div>
+                    <div class="disguise-item" data-disguise="oyster">
+                      <img src="../icon-preview-oyster-192.png" alt="Abalone Warrior Icon" />
+                      <div class="disguise-label" data-i18n="iconOyster">鮑魚戰士</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-card" style="font-size: 12px; color: var(--muted);">
+                  <span style="color: rgb(var(--accent));">●</span>
+                  <span data-i18n="mockPinNote">本地 PIN 鎖採用 SHA-256 單向雜湊，僅存於裝置本機 localStorage，永不同步至雲端。</span>
+                </div>
+              </div>
+
+              <!-- Panel 3: Social & Leaderboard -->
+              <div class="mockup-panel" data-panel="social">
+                <div class="mini-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 12px; color: rgb(var(--accent-glow));" data-i18n="mockSocialTitle">選配 Supabase 社群與 PK</span>
+                    <span class="font-mono" style="font-size: 10px; color: var(--muted);">isTimerEntry = true</span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #14111b; border-radius: 10px;">
+                      <span style="font-size: 13px;">01 · Candlelight</span>
+                      <span class="font-mono" style="font-size: 12px; color: rgb(var(--accent-glow));">124 min</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #14111b; border-radius: 10px;">
+                      <span style="font-size: 13px;">02 · MossNote</span>
+                      <span class="font-mono" style="font-size: 12px; color: var(--muted);">98 min</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-card" style="font-size: 12px; color: var(--muted);" data-i18n="mockSocialNote">
+                  排行榜與好友 PK 僅採計由計時器真實產生的紀錄，手動補錄僅供個人回顧。跨用戶資料一律經由 SECURITY DEFINER RPC 安全查詢。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="section-eyebrow">Features</div>
+            <h2 class="section-title" data-i18n="featHeading">為私密記錄與日常覺察而設計</h2>
+            <p class="section-desc" data-i18n="featSub">
+              從即時懸浮計時、日曆熱力圖到 Android 原生圖示偽裝，每個細節都圍繞「低干擾、可信賴、資料自主」打造。
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="surface surface-hover feature-card reveal">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <h3 class="feature-title" data-i18n="f1Title">雙模式紀錄與跨應用懸浮計時</h3>
+              <p class="feature-desc" data-i18n="f1Desc">
+                支援手動表單補錄或應用內懸浮計時膠囊即時記錄。Android 版在切換至背景時會自動啟動前景服務懸浮窗（FloatingTimerService），搭配常駐通知一鍵返回。
+              </p>
+              <div class="tag-row">
+                <span class="tag" data-i18n="f1Tag1">自訂形式與道具庫</span>
+                <span class="tag" data-i18n="f1Tag2">快捷預設組合</span>
+                <span class="tag" data-i18n="f1Tag3">本地定時提醒</span>
+              </div>
+            </article>
+
+            <article class="surface surface-hover feature-card reveal">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+              </div>
+              <h3 class="feature-title" data-i18n="f2Title">多維度統計分析與資料自主</h3>
+              <p class="feature-desc" data-i18n="f2Desc">
+                提供概覽儀表板、週/月/年日曆視圖、時段熱力圖、週柱狀圖、趨勢折線與節律評分環。隨時匯出 JSON 完整備份或 Excel 報表。
+              </p>
+              <div class="tag-row">
+                <span class="tag">JSON 備份還原</span>
+                <span class="tag">Excel 報表匯出</span>
+                <span class="tag">Android MediaStore</span>
+              </div>
+            </article>
+
+            <article class="surface surface-hover feature-card reveal">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <h3 class="feature-title" data-i18n="f3Title">PIN 鎖保護與桌面圖示偽裝</h3>
+              <p class="feature-desc" data-i18n="f3Desc">
+                內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。Android 支援於「經典圖示」、「蘑菇戰士」與「鮑魚戰士」間動態切換桌面圖示與名稱。
+              </p>
+              <div class="tag-row">
+                <span class="tag">SHA-256 本地鎖</span>
+                <span class="tag">3 組偽裝圖示</span>
+                <span class="tag">多款暖色主題</span>
+              </div>
+            </article>
+
+            <article class="surface surface-hover feature-card reveal">
+              <div class="feature-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <h3 class="feature-title" data-i18n="f4Title">選配 Supabase 雲端同步與好友圈</h3>
+              <p class="feature-desc" data-i18n="f4Desc">
+                未設定任何後端金鑰即可純離線使用；連接 Supabase 後支援多端紀錄同步（含防誤覆蓋保護）、好友叮囑提醒、好友 PK 對戰與真實計時排行榜。
+              </p>
+              <div class="tag-row">
+                <span class="tag">RLS + RPC 安全隔離</span>
+                <span class="tag">Android 深鏈回跳</span>
+                <span class="tag">GitHub Pages Hash 保護</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy & Invariants -->
+      <section class="section" id="privacy">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="section-eyebrow">Privacy First</div>
+            <h2 class="section-title" data-i18n="privHeading">寫進架構裡的隱私紅線</h2>
+            <p class="section-desc" data-i18n="privSub">
+              LUVSIC 將隱私與離線可用性視為不可妥協的工程底線，而不只是宣傳標語。
+            </p>
+          </div>
+
+          <div class="privacy-grid">
+            <div class="surface privacy-card reveal">
+              <div class="privacy-num">01 / LOCAL-FIRST</div>
+              <h3 class="feature-title" data-i18n="p1Title">無雲端依賴、零帳號也能用</h3>
+              <p class="feature-desc" style="margin: 0;" data-i18n="p1Desc">
+                所有紀錄預設儲存於本地 `localStorage`（Zustand 持久化與版本自動遷移），未設定 Supabase 時所有本機功能皆可獨立正常運作。
+              </p>
+            </div>
+
+            <div class="surface privacy-card reveal">
+              <div class="privacy-num">02 / ZERO-LEAK PIN</div>
+              <h3 class="feature-title" data-i18n="p2Title">密碼鎖雜湊絕不上傳</h3>
+              <p class="feature-desc" style="margin: 0;" data-i18n="p2Desc">
+                `settings.lock.passwordHash` 嚴格限定僅存於裝置本機，同步模組在任何情況下都不會將密碼鎖資訊寫入 Supabase。
+              </p>
+            </div>
+
+            <div class="surface privacy-card reveal">
+              <div class="privacy-num">03 / SECURITY DEFINER</div>
+              <h3 class="feature-title" data-i18n="p3Title">嚴格隔離的社群查詢</h3>
+              <p class="feature-desc" style="margin: 0;" data-i18n="p3Desc">
+                不開放跨用戶直接 `SELECT` 紀錄資料表；好友搜尋、排行榜與 PK 統計一律透過 `SECURITY DEFINER` PostgreSQL RPC 僅回傳必要聚合欄位。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech Stack -->
+      <section class="section" id="stack">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="section-eyebrow">Architecture</div>
+            <h2 class="section-title" data-i18n="stackHeading">現代化跨平台技術棧</h2>
+            <p class="section-desc" data-i18n="stackSub">
+              一套程式碼同時驅動 GitHub Pages Web PWA 與 Capacitor 8 Android 原生應用，並透過 GitHub Actions 自動建置與發版。
+            </p>
+          </div>
+
+          <div class="stack-grid">
+            <div class="surface stack-card reveal">
+              <div class="stack-layer">Frontend</div>
+              <div class="stack-name">React 18 + TypeScript 5.8 + Vite 6</div>
+              <div class="stack-note" data-i18n="s1Note">Tailwind CSS 3.4 暖色主題系統與 Lucide 圖示</div>
+            </div>
+
+            <div class="surface stack-card reveal">
+              <div class="stack-layer">State & Offline</div>
+              <div class="stack-name">Zustand 5 + vite-plugin-pwa</div>
+              <div class="stack-note" data-i18n="s2Note">Workbox 靜態資源預快取與向後相容資料遷移</div>
+            </div>
+
+            <div class="surface stack-card reveal">
+              <div class="stack-layer">Android Native</div>
+              <div class="stack-name">Capacitor 8 + 4 Custom Java Plugins</div>
+              <div class="stack-note" data-i18n="s3Note">懸浮計時窗、圖示切換、背景保活與 MediaStore 存檔</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section" id="download">
+        <div class="container">
+          <div class="surface cta-box reveal">
+            <div class="section-eyebrow" style="margin-bottom: 12px;">Get Started</div>
+            <h2 class="cta-title" data-i18n="ctaHeading">開始你的節律覺察日記</h2>
+            <p class="cta-desc" data-i18n="ctaDesc">
+              你可以直接在瀏覽器開啟 Web PWA（支援加入主畫面離線使用），或下載由 GitHub Actions 自動編譯簽章的 Android APK。
+            </p>
+            <div class="cta-buttons">
+              <a href="../" class="btn btn-primary" data-i18n="ctaPwa">開啟 Web PWA</a>
+              <a
+                id="footer-apk-link"
+                href="https://github.com/ivantw829/LUVSIC/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+                data-i18n="ctaApk"
+              >下載 Android APK</a>
+              <a
+                href="https://github.com/ivantw829/LUVSIC/blob/main/CHANGELOG.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost"
+                data-i18n="ctaChangelog"
+              >查看更新日誌</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          LUVSIC（<span data-i18n="brandTitle">自衛吧</span>）· <span data-i18n="footerMaintainer">由 ivantw829 接手維護</span>
+        </div>
+        <div class="footer-links">
+          <a href="../" data-i18n="footerPwa">Web PWA 應用</a>
+          <a href="https://github.com/ivantw829/LUVSIC" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/ivantw829/LUVSIC/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        // 1. i18n 字典（繁體中文 / 簡體中文 / English）
+        const dict = {
+          "zh-TW": {
+            brandTitle: "自衛吧",
+            brandSub: "Rhythm Diary",
+            navFeatures: "核心功能",
+            navPrivacy: "隱私紅線",
+            navStack: "技術架構",
+            navDownload: "立即使用",
+            heroTitle: "一本私密的個人節律日記",
+            heroSubtitle: "Record, reflect, and stay in tune with yourself.",
+            heroDesc:
+              "注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝，並可選配 Supabase 雲端同步與好友互動。",
+            ctaPwa: "開啟 Web PWA",
+            ctaApk: "下載 Android APK",
+            ctaChangelog: "查看更新日誌",
+            metaOffline: "純本地亦可完整運作",
+            metaAndroid: "Android 系統級懸浮窗",
+            metaLang: "繁 / 简 / EN 三語即時切換",
+            tabOverview: "概覽計時",
+            tabDisguise: "圖示偽裝",
+            tabSocial: "好友 PK",
+            mockScoreLabel: "本週節律評分",
+            mockScoreStatus: "節律穩定 · 身心平衡",
+            mockScoreSub: "近 7 日平均 18.4 分鐘",
+            mockTimerHint: "互動體驗：應用內懸浮計時膠囊",
+            demoStart: "開始",
+            demoPause: "暫停",
+            demoReset: "重設",
+            mockDisguiseTitle: "Android 桌面圖示動態偽裝",
+            mockDisguiseDesc: "透過原生 IconSwitchPlugin 切換三個 activity-alias，保護主畫面隱私而不遺失資料。",
+            iconClassic: "經典圖示",
+            iconMushroom: "蘑菇戰士",
+            iconOyster: "鮑魚戰士",
+            mockPinNote: "本地 PIN 鎖採用 SHA-256 單向雜湊，僅存於裝置本機 localStorage，永不同步至雲端。",
+            mockSocialTitle: "選配 Supabase 社群與 PK",
+            mockSocialNote:
+              "排行榜與好友 PK 僅採計由計時器真實產生的紀錄，手動補錄僅供個人回顧。跨用戶資料一律經由 SECURITY DEFINER RPC 安全查詢。",
+            featHeading: "為私密記錄與日常覺察而設計",
+            featSub: "從即時懸浮計時、日曆熱力圖到 Android 原生圖示偽裝，每個細節都圍繞「低干擾、可信賴、資料自主」打造。",
+            f1Title: "雙模式紀錄與跨應用懸浮計時",
+            f1Desc:
+              "支援手動表單補錄或應用內懸浮計時膠囊即時記錄。Android 版在切換至背景時會自動啟動前景服務懸浮窗（FloatingTimerService），搭配常駐通知一鍵返回。",
+            f1Tag1: "自訂形式與道具庫",
+            f1Tag2: "快捷預設組合",
+            f1Tag3: "本地定時提醒",
+            f2Title: "多維度統計分析與資料自主",
+            f2Desc:
+              "提供概覽儀表板、週/月/年日曆視圖、時段熱力圖、週柱狀圖、趨勢折線與節律評分環。隨時匯出 JSON 完整備份或 Excel 報表。",
+            f3Title: "PIN 鎖保護與桌面圖示偽裝",
+            f3Desc:
+              "內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。Android 支援於「經典圖示」、「蘑菇戰士」與「鮑魚戰士」間動態切換桌面圖示與名稱。",
+            f4Title: "選配 Supabase 雲端同步與好友圈",
+            f4Desc:
+              "未設定任何後端金鑰即可純離線使用；連接 Supabase 後支援多端紀錄同步（含防誤覆蓋保護）、好友叮囑提醒、好友 PK 對戰與真實計時排行榜。",
+            privHeading: "寫進架構裡的隱私紅線",
+            privSub: "LUVSIC 將隱私與離線可用性視為不可妥協的工程底線，而不只是宣傳標語。",
+            p1Title: "無雲端依賴、零帳號也能用",
+            p1Desc:
+              "所有紀錄預設儲存於本地 localStorage（Zustand 持久化與版本自動遷移），未設定 Supabase 時所有本機功能皆可獨立正常運作。",
+            p2Title: "密碼鎖雜湊絕不上傳",
+            p2Desc:
+              "settings.lock.passwordHash 嚴格限定僅存於裝置本機，同步模組在任何情況下都不會將密碼鎖資訊寫入 Supabase。",
+            p3Title: "嚴格隔離的社群查詢",
+            p3Desc:
+              "不開放跨用戶直接 SELECT 紀錄資料表；好友搜尋、排行榜與 PK 統計一律透過 SECURITY DEFINER PostgreSQL RPC 僅回傳必要聚合欄位。",
+            stackHeading: "現代化跨平台技術棧",
+            stackSub: "一套程式碼同時驅動 GitHub Pages Web PWA 與 Capacitor 8 Android 原生應用，並透過 GitHub Actions 自動建置與發版。",
+            s1Note: "Tailwind CSS 3.4 暖色主題系統與 Lucide 圖示",
+            s2Note: "Workbox 靜態資源預快取與向後相容資料遷移",
+            s3Note: "懸浮計時窗、圖示切換、背景保活與 MediaStore 存檔",
+            ctaHeading: "開始你的節律覺察日記",
+            ctaDesc: "你可以直接在瀏覽器開啟 Web PWA（支援加入主畫面離線使用），或下載由 GitHub Actions 自動編譯簽章的 Android APK。",
+            footerMaintainer: "由 ivantw829 接手維護",
+            footerPwa: "Web PWA 應用",
+          },
+          "zh-CN": {
+            brandTitle: "自卫吧",
+            brandSub: "Rhythm Diary",
+            navFeatures: "核心功能",
+            navPrivacy: "隐私红线",
+            navStack: "技术架构",
+            navDownload: "立即使用",
+            heroTitle: "一本私密的个人节律日记",
+            heroSubtitle: "Record, reflect, and stay in tune with yourself.",
+            heroDesc:
+              "注重隐私、离线优先（Local-First）的节律记录与觉察应用。支持浏览器安装为 Web PWA，亦提供 Capacitor 8 Android 原生悬浮计时与桌面图标伪装，并可选配 Supabase 云端同步与好友互动。",
+            ctaPwa: "打开 Web PWA",
+            ctaApk: "下载 Android APK",
+            ctaChangelog: "查看更新日志",
+            metaOffline: "纯本地亦可完整运行",
+            metaAndroid: "Android 系统级悬浮窗",
+            metaLang: "繁 / 简 / EN 三语即时切换",
+            tabOverview: "概览计时",
+            tabDisguise: "图标伪装",
+            tabSocial: "好友 PK",
+            mockScoreLabel: "本周节律评分",
+            mockScoreStatus: "节律稳定 · 身心平衡",
+            mockScoreSub: "近 7 日平均 18.4 分钟",
+            mockTimerHint: "互动体验：应用内悬浮计时胶囊",
+            demoStart: "开始",
+            demoPause: "暂停",
+            demoReset: "重设",
+            mockDisguiseTitle: "Android 桌面图标动态伪装",
+            mockDisguiseDesc: "通过原生 IconSwitchPlugin 切换三个 activity-alias，保护主屏幕隐私而不丢失数据。",
+            iconClassic: "经典图标",
+            iconMushroom: "蘑菇战士",
+            iconOyster: "鲍鱼战士",
+            mockPinNote: "本地 PIN 锁采用 SHA-256 单向哈希，仅存于设备本地 localStorage，永不同步至云端。",
+            mockSocialTitle: "选配 Supabase 社群与 PK",
+            mockSocialNote:
+              "排行榜与好友 PK 仅采计由计时器真实产生的记录，手动补录仅供个人回顾。跨用户数据一律经由 SECURITY DEFINER RPC 安全查询。",
+            featHeading: "为私密记录与日常觉察而设计",
+            featSub: "从即时悬浮计时、日历热力图到 Android 原生图标伪装，每个细节都围绕“低干扰、可信赖、数据自主”打造。",
+            f1Title: "双模式记录与跨应用悬浮计时",
+            f1Desc:
+              "支持手动表单补录或应用内悬浮计时胶囊即时记录。Android 版在切换至后台时会自动启动前台服务悬浮窗（FloatingTimerService），搭配常驻通知一键返回。",
+            f1Tag1: "自定义形式与道具库",
+            f1Tag2: "快捷预设组合",
+            f1Tag3: "本地定时提醒",
+            f2Title: "多维度统计分析与数据自主",
+            f2Desc:
+              "提供概览仪表板、周/月/年日历视图、时段热力图、周柱状图、趋势折线与节律评分环。随时导出 JSON 完整备份或 Excel 报表。",
+            f3Title: "PIN 锁保护与桌面图标伪装",
+            f3Desc:
+              "内置本地 PIN 码锁定，哈希值仅保存于设备本地。Android 支持在“经典图标”、“蘑菇战士”与“鲍鱼战士”间动态切换桌面图标与名称。",
+            f4Title: "选配 Supabase 云端同步与好友圈",
+            f4Desc:
+              "未配置任何后端密钥即可纯离线使用；连接 Supabase 后支持多端记录同步（含防误覆盖保护）、好友叮嘱提醒、好友 PK 对战与真实计时排行榜。",
+            privHeading: "写进架构里的隐私红线",
+            privSub: "LUVSIC 将隐私与离线可用性视为不可妥协的工程底线，而不只是宣传口号。",
+            p1Title: "无云端依赖、零账号也能用",
+            p1Desc:
+              "所有记录默认存储于本地 localStorage（Zustand 持久化与版本自动迁移），未配置 Supabase 时所有本地功能皆可独立正常运行。",
+            p2Title: "密码锁哈希绝不上传",
+            p2Desc:
+              "settings.lock.passwordHash 严格限定仅存于设备本地，同步模块在任何情况下都不会将密码锁信息写入 Supabase。",
+            p3Title: "严格隔离的社群查询",
+            p3Desc:
+              "不开放跨用户直接 SELECT 记录数据表；好友搜索、排行榜与 PK 统计一律通过 SECURITY DEFINER PostgreSQL RPC 仅返回必要聚合字段。",
+            stackHeading: "现代化跨平台技术栈",
+            stackSub: "一套代码同时驱动 GitHub Pages Web PWA 与 Capacitor 8 Android 原生应用，并通过 GitHub Actions 自动构建与发版。",
+            s1Note: "Tailwind CSS 3.4 暖色主题系统与 Lucide 图标",
+            s2Note: "Workbox 静态资源预缓存与向后兼容数据迁移",
+            s3Note: "悬浮计时窗、图标切换、后台保活与 MediaStore 存档",
+            ctaHeading: "开始你的节律觉察日记",
+            ctaDesc: "你可以直接在浏览器打开 Web PWA（支持添加到主屏幕离线使用），或下载由 GitHub Actions 自动编译签名的 Android APK。",
+            footerMaintainer: "由 ivantw829 接手维护",
+            footerPwa: "Web PWA 应用",
+          },
+          en: {
+            brandTitle: "LUVSIC",
+            brandSub: "Rhythm Diary",
+            navFeatures: "Features",
+            navPrivacy: "Privacy",
+            navStack: "Tech Stack",
+            navDownload: "Get App",
+            heroTitle: "A Private, Local-First Rhythm Diary",
+            heroSubtitle: "Record, reflect, and stay in tune with yourself.",
+            heroDesc:
+              "Privacy-first personal rhythm tracking and mindfulness journal. Installable as a Web PWA or native Android APK (Capacitor 8) with a system floating timer, icon disguise, and optional Supabase cloud sync.",
+            ctaPwa: "Launch Web PWA",
+            ctaApk: "Download Android APK",
+            ctaChangelog: "Changelog",
+            metaOffline: "Works 100% offline",
+            metaAndroid: "Android system floating timer",
+            metaLang: "Live zh-TW / zh-CN / EN",
+            tabOverview: "Overview",
+            tabDisguise: "Icon Disguise",
+            tabSocial: "Friends PK",
+            mockScoreLabel: "Weekly Rhythm Score",
+            mockScoreStatus: "Steady · Balanced",
+            mockScoreSub: "7-day avg: 18.4 min",
+            mockTimerHint: "Interactive Demo: In-App Floating Timer",
+            demoStart: "Start",
+            demoPause: "Pause",
+            demoReset: "Reset",
+            mockDisguiseTitle: "Dynamic Android Launcher Disguise",
+            mockDisguiseDesc: "Switch between three activity-alias icons via IconSwitchPlugin without losing local data.",
+            iconClassic: "Classic",
+            iconMushroom: "Mushroom",
+            iconOyster: "Abalone",
+            mockPinNote: "Local PIN uses SHA-256 hashing stored strictly in localStorage — never synced to the cloud.",
+            mockSocialTitle: "Optional Supabase Social & PK",
+            mockSocialNote:
+              "Leaderboards & PK duels only count real timer sessions (isTimerEntry = true). Cross-user queries run through SECURITY DEFINER RPCs.",
+            featHeading: "Crafted for Private Reflection",
+            featSub: "From a floating timer capsule and calendar heatmaps to Android launcher icon disguise — built around calm, trust, and data ownership.",
+            f1Title: "Dual-Mode Logging & Floating Timer",
+            f1Desc:
+              "Log entries manually or track real duration with the in-app floating capsule. On Android, backgrounding automatically promotes a system-level FloatingTimerService overlay.",
+            f1Tag1: "Custom Forms & Props",
+            f1Tag2: "Quick Presets",
+            f1Tag3: "Local Reminders",
+            f2Title: "Multi-View Analytics & Portability",
+            f2Desc:
+              "Overview dashboard, week/month/year calendar views, time-of-day heatmap, trend charts, and rhythm score ring. Export full JSON backups or Excel reports anytime.",
+            f3Title: "Local PIN Lock & Icon Disguise",
+            f3Desc:
+              "Protect your diary with a local SHA-256 PIN lock. On Android, dynamically disguise your app icon and label between Classic, Mushroom Warrior, and Abalone Warrior.",
+            f4Title: "Optional Supabase Sync & Friends",
+            f4Desc:
+              "Run completely offline with zero backend keys. When Supabase is configured, enjoy multi-device sync with overwrite protection, friend nudges, PK duels, and verified leaderboards.",
+            privHeading: "Privacy Invariants Built into Code",
+            privSub: "Privacy and offline resilience are enforced at the architecture level, not just in copy.",
+            p1Title: "Zero-Account Local-First",
+            p1Desc:
+              "All records live in localStorage with automatic Zustand schema migrations. Every core local feature works out of the box without Supabase.",
+            p2Title: "PIN Hash Never Leaves Device",
+            p2Desc:
+              "settings.lock.passwordHash is strictly local-only and excluded from all cloud sync payloads.",
+            p3Title: "Isolated Cross-User RPCs",
+            p3Desc:
+              "Direct cross-user SELECT on records is forbidden by RLS. Friend search, leaderboards, and PK stats run exclusively via SECURITY DEFINER RPCs.",
+            stackHeading: "Modern Cross-Platform Stack",
+            stackSub: "One codebase powers both the GitHub Pages Web PWA and Capacitor 8 Android app, automated via GitHub Actions.",
+            s1Note: "Tailwind CSS 3.4 warm themes & Lucide icons",
+            s2Note: "Workbox offline precaching & versioned store migration",
+            s3Note: "Floating overlay, icon switch, keep-alive & MediaStore export",
+            ctaHeading: "Start Your Rhythm Journal",
+            ctaDesc: "Open the Web PWA directly in your browser or download the signed Android APK built by GitHub Actions.",
+            footerMaintainer: "Maintained by ivantw829",
+            footerPwa: "Web PWA",
+          },
+        };
+
+        let currentLang = "zh-TW";
+        let timerRunning = false;
+        let timerSeconds = 0;
+        let timerInterval = null;
+
+        function applyLang(lang) {
+          currentLang = lang;
+          const pack = dict[lang] || dict["zh-TW"];
+          document.documentElement.lang = lang === "en" ? "en" : lang === "zh-CN" ? "zh-CN" : "zh-Hant";
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = el.getAttribute("data-i18n");
+            if (pack[key]) el.textContent = pack[key];
+          });
+          document.querySelectorAll("[data-lang]").forEach((btn) => {
+            btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+          });
+          const toggleBtn = document.getElementById("demo-toggle");
+          if (toggleBtn) {
+            toggleBtn.textContent = timerRunning ? pack.demoPause : pack.demoStart;
+          }
+        }
+
+        document.querySelectorAll("[data-lang]").forEach((btn) => {
+          btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang")));
+        });
+
+        // 2. 主題色切換
+        document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const t = btn.getAttribute("data-theme-btn");
+            if (t === "candle") {
+              document.documentElement.removeAttribute("data-theme");
+            } else {
+              document.documentElement.setAttribute("data-theme", t);
+            }
+            document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+          });
+        });
+
+        // 3. 手機 Mockup 分頁切換
+        document.querySelectorAll("[data-tab]").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("data-tab");
+            document.querySelectorAll("[data-tab]").forEach((t) => t.classList.toggle("active", t === tab));
+            document.querySelectorAll("[data-panel]").forEach((p) => {
+              p.classList.toggle("active", p.getAttribute("data-panel") === target);
+            });
+          });
+        });
+
+        // 4. 圖示偽裝互動選擇
+        document.querySelectorAll("[data-disguise]").forEach((item) => {
+          item.addEventListener("click", () => {
+            document.querySelectorAll("[data-disguise]").forEach((i) => i.classList.toggle("active", i === item));
+          });
+        });
+
+        // 5. 懸浮計時膠囊互動 Demo
+        const demoTime = document.getElementById("demo-time");
+        const demoToggle = document.getElementById("demo-toggle");
+        const demoReset = document.getElementById("demo-reset");
+        const demoDot = document.getElementById("demo-dot");
+
+        function formatSec(sec) {
+          const m = String(Math.floor(sec / 60)).padStart(2, "0");
+          const s = String(sec % 60).padStart(2, "0");
+          return m + ":" + s;
+        }
+
+        if (demoToggle && demoReset && demoTime && demoDot) {
+          demoToggle.addEventListener("click", () => {
+            const pack = dict[currentLang] || dict["zh-TW"];
+            if (timerRunning) {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              demoDot.classList.remove("running");
+              demoToggle.textContent = pack.demoStart;
+            } else {
+              timerRunning = true;
+              demoDot.classList.add("running");
+              demoToggle.textContent = pack.demoPause;
+              timerInterval = setInterval(() => {
+                timerSeconds += 1;
+                demoTime.textContent = formatSec(timerSeconds);
+              }, 1000);
+            }
+          });
+
+          demoReset.addEventListener("click", () => {
+            const pack = dict[currentLang] || dict["zh-TW"];
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = 0;
+            demoTime.textContent = "00:00";
+            demoDot.classList.remove("running");
+            demoToggle.textContent = pack.demoStart;
+          });
+        }
+
+        // 6. 讀取 ../version.json 動態更新版本號與 APK 下載連結
+        fetch("../version.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (!data) return;
+            const badge = document.getElementById("version-badge");
+            if (badge && data.version) {
+              badge.textContent = "v" + data.version + " · Local-First";
+            }
+            if (data.apkUrl) {
+              const heroApk = document.getElementById("hero-apk-link");
+              const footerApk = document.getElementById("footer-apk-link");
+              if (heroApk) heroApk.href = data.apkUrl;
+              if (footerApk) footerApk.href = data.apkUrl;
+            }
+          })
+          .catch(() => {});
+
+        // 7. 滾動進場動畫
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+      })();
+    </script>
+  </body>
+</html>

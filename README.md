@@ -3,6 +3,9 @@
 一款注重隱私、**離線優先（Local-First）** 的個人節律記錄與覺察應用，同時支援 **Web PWA** 與 **Android 原生 APK（Capacitor 8）**，並提供選配的 **Supabase** 雲端同步與好友互動功能。
 
 > 自 `v0.1.0` 起由 `ivantw829` 接手維護；過往 `v1.0.0` ～ `v1.2.6` 的完整更新軌跡請參閱 [CHANGELOG.md](./CHANGELOG.md)。
+>
+> - 專案介紹頁：[`https://ivantw829.github.io/LUVSIC/intro/`](https://ivantw829.github.io/LUVSIC/intro/)（原始碼位於 [`public/intro/index.html`](./public/intro/index.html)）
+> - 線上 Web PWA：[`https://ivantw829.github.io/LUVSIC/`](https://ivantw829.github.io/LUVSIC/)
 
 ---
 
