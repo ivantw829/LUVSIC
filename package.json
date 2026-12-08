@@ -1,14 +1,17 @@
 {
-  "name": "d",
+  "name": "luvsic",
   "private": true,
-  "version": "1.2.2",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "check": "tsc -b --noEmit"
+    "check": "tsc -b --noEmit",
+    "version:sync": "node scripts/sync-version.mjs",
+    "cap:sync": "npx cap sync android",
+    "apk:build": "bash scripts/build-apk.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

@@ -16,7 +16,7 @@ import { useUIStore } from "@/store/useUIStore";
 function getAuthRedirectTo(): string | undefined {
   return Capacitor.isNativePlatform()
     ? "com.selfdefense.app://auth/callback"
-    : "https://sillyrun2luv.github.io/LUVSIC/";
+    : import.meta.env.VITE_AUTH_REDIRECT_URL || "https://ivantw829.github.io/LUVSIC/";
 }
 
 interface AuthState {

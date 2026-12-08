@@ -8,7 +8,7 @@
       //
       // IMPORTANT：这是整个验证链接 404 修复的最关键第一层。
       // 用户点邮件里的 ConfirmationURL，会先请求：
-      //   https://sillyrun2luv.github.io/LUVSIC#access_token=...&type=signup
+      //   https://ivantw829.github.io/LUVSIC#access_token=...&type=signup
       // 由于 pathname 是 "/LUVSIC"（非 "/LUVSIC/" 也非现有静态文件），
       // GitHub Pages 会直接走 404.html 接管。这里发生的 **window.location.replace()**
       // 如果不先保存 URL hash，手机微信/QQ 内置浏览器会直接把 hash 丢掉，

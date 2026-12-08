@@ -1,8 +1,7 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tsconfigPaths from "vite-tsconfig-paths";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tsconfigPaths from 'vite-tsconfig-paths';
 import { VitePWA } from 'vite-plugin-pwa';
-import basicSsl from '@vitejs/plugin-basic-ssl';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,14 +10,7 @@ export default defineConfig({
     sourcemap: 'hidden',
   },
   plugins: [
-    // basicSsl(), // 临时禁用 SSL 以便 TRAE 预览
-    react({
-      babel: {
-        plugins: [
-          'react-dev-locator',
-        ],
-      },
-    }),
+    react(),
     tsconfigPaths(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -60,9 +52,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 预缓存所有静态资源，离线也能用
+        // 預快取所有靜態資源，離線也能用
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,ttf}'],
-        // Google 字体缓存策略
+        // Google 字體快取策略
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/,
@@ -85,10 +77,9 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        // 开发环境也启用 SW，方便本地测试 PWA
         enabled: true,
         type: 'module',
       },
     }),
   ],
-})
+});

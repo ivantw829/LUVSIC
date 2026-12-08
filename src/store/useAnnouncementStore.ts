@@ -13,8 +13,13 @@ export interface Announcement {
   created_at: string;
 }
 
-// 管理员 user_id 白名单（仅你本人的 Supabase 账号可以写公告）
-const ADMIN_USER_IDS = new Set(["519c260f-2033-4c86-88f8-be5745d08111"]);
+// 管理員 user_id 白名單：支援由環境變數 VITE_ADMIN_USER_IDS（逗號分隔）注入，或由資料庫 public.app_admins 表判定
+const ENV_ADMIN_USER_IDS = new Set(
+  (import.meta.env.VITE_ADMIN_USER_IDS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
 
 const READ_KEY = "zwba_read_announcements";
 const MAX_READ = 50;
@@ -158,7 +163,24 @@ export const useAnnouncementStore = create<AnnouncementState>((set, get) => ({
 
   refreshAdmin: async () => {
     const uid = await getCurrentUserId();
-    set({ isAdmin: !!uid && ADMIN_USER_IDS.has(uid) });
+    if (!uid) {
+      set({ isAdmin: false });
+      return;
+    }
+    if (ENV_ADMIN_USER_IDS.has(uid)) {
+      set({ isAdmin: true });
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("app_admins")
+        .select("user_id")
+        .eq("user_id", uid)
+        .maybeSingle();
+      set({ isAdmin: !error && !!data });
+    } catch {
+      set({ isAdmin: false });
+    }
   },
 
   openSingle: () => set({ sheetMode: "single" }),
