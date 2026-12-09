@@ -1,15 +1,12 @@
 # LUVSIC（自衛吧 · 節律日記）
 
-一款注重隱私、**離線優先（Local-First）** 的個人節律記錄與覺察應用，同時支援 **Web PWA** 與 **Android 原生 APK（Capacitor 8）**，並提供選配的 **Supabase** 雲端同步與好友互動功能。
+[線上使用](https://ivantw829.github.io/LUVSIC/) ・ [專案介紹頁](https://ivantw829.github.io/LUVSIC/intro/) ・ [更新紀錄](./CHANGELOG.md)
 
-> 自 `v0.1.0` 起由 `ivantw829` 接手維護；過往 `v1.0.0` ～ `v1.2.6` 的完整更新軌跡請參閱 [CHANGELOG.md](./CHANGELOG.md)。
->
-> - 專案介紹頁：[`https://ivantw829.github.io/LUVSIC/intro/`](https://ivantw829.github.io/LUVSIC/intro/)（原始碼位於 [`public/intro/index.html`](./public/intro/index.html)）
-> - 線上 Web PWA：[`https://ivantw829.github.io/LUVSIC/`](https://ivantw829.github.io/LUVSIC/)
+LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與覺察應用，同時支援 Web PWA 與 Android 原生 APK（Capacitor 8），並提供選配的 Supabase 雲端同步與好友互動功能。
 
----
+> 自 `v0.1.0` 起由 `ivantw829` 接手維護；過往 `v1.0.0` ～ `v1.2.6` 的完整更新軌跡請參閱 [CHANGELOG.md](./CHANGELOG.md)。專案介紹頁的原始碼位於 [`public/intro/index.html`](./public/intro/index.html)。
 
-## 核心功能
+## 功能
 
 - **節律紀錄與雙模式計時**
   - 手動表單補錄，或透過**應用內懸浮計時膠囊**即時記錄真實時長。
@@ -27,8 +24,6 @@
   - 紀錄、提醒設定與個人資料多端同步（含本地紀錄少於雲端時的防誤覆蓋保護）。
   - 好友搜尋/申請、好友叮囑提醒、好友 PK 對戰、排行榜（僅統計真實計時紀錄 `isTimerEntry = true`）與應用內公告系統。
 
----
-
 ## 技術架構
 
 | 層級 | 技術選型 |
@@ -39,8 +34,6 @@
 | PWA 離線支援 | `vite-plugin-pwa` (Workbox 靜態資源預快取) |
 | 跨平台原生層 | Capacitor 8 Android + 4 個自訂 Java 原生 Plugins |
 | 雲端後端（選配） | Supabase (Auth, PostgreSQL RLS, Realtime, Security Definer RPCs) |
-
----
 
 ## 快速開始（本地開發）
 
@@ -73,8 +66,6 @@ npm run dev
 | `npm run cap:sync` | 將 `dist/` 同步至 Capacitor Android 專案 |
 | `npm run apk:build` | macOS / Linux 一鍵建置前端並打包 `ziweiba.apk` |
 
----
-
 ## Supabase 後端與 GitHub Actions CI/CD 部署
 
 1. **初始化資料庫**：請依照 [supabase/README.md](./supabase/README.md) 於你的 Supabase 專案依序執行 `supabase/migrations/000` ～ `014` SQL 腳本。
@@ -85,8 +76,6 @@ npm run dev
 3. **自動部署與發版**：每次推送到 `main` 分支時，[deploy.yml](./.github/workflows/deploy.yml) 會自動：
    - 建置並部署最新 Web PWA 至 **GitHub Pages**
    - 編譯固定簽章 Android APK（`ziweiba.apk`），讀取 `public/version.json` 建立/更新對應 `v<version>` 的 **GitHub Release**
-
----
 
 ## AI 輔助維護（Antigravity & Claude Code）
 
