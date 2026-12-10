@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Check,
   Pencil,
@@ -18,7 +18,6 @@ import { greeting } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { toast } from "@/store/useToastStore";
 import Avatar, { buildTextAvatar, avatarKind } from "@/components/Avatar";
-import { getCurrentAppIcon, type AppIconType } from "@/lib/iconSwitch";
 import { t } from "@/store/useI18nStore";
 import OtherSettingsSheet, { type SubPanel } from "@/components/OtherSettingsSheet";
 
@@ -38,11 +37,6 @@ export default function Profile() {
   // 二级面板开关（无中间「设置列表」层，点设置项直接进对应子面板，返回/遮罩=直接关）
   const [openOtherSettings, setOpenOtherSettings] = useState(false);
   const [settingsPanel, setSettingsPanel] = useState<SubPanel>("password");
-
-  const [currentIcon, setCurrentIcon] = useState<AppIconType>("mushroom");
-  const [showIconPicker, setShowIconPicker] = useState(false);
-
-  useEffect(() => { void getCurrentAppIcon().then(setCurrentIcon); }, []);
 
   const commitName = () => {
     const trimmed = nameInput.trim();
@@ -197,12 +191,8 @@ export default function Profile() {
       {/* 二级面板：OtherSettingsSheet（打开直接进对应子面板；返回/遮罩/ESC/X=直接关；无中间设置列表层） */}
       <OtherSettingsSheet
         open={openOtherSettings}
-        onClose={() => { setOpenOtherSettings(false); setShowIconPicker(false); }}
+        onClose={() => setOpenOtherSettings(false)}
         panel={settingsPanel}
-        currentIcon={currentIcon}
-        showIconPicker={showIconPicker}
-        onRequestShowIcon={setShowIconPicker}
-        onCurrentIconChange={setCurrentIcon}
       />
 
       <div className="pb-4 text-center">

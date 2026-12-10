@@ -11,9 +11,7 @@ import {
   Heart,
   Palette,
   Timer,
-  Image as ImageIcon,
   Layers,
-  Sparkles,
   Check,
   Loader2,
   Lock,
@@ -40,8 +38,6 @@ import { saveFile } from "@/lib/saveFile";
 import { APP_VERSION, checkUpdate, type VersionInfo } from "@/config/appVersion";
 import { cn, isValidPin, sha256Hex } from "@/lib/utils";
 import { t } from "@/store/useI18nStore";
-import type { AppIconType } from "@/lib/iconSwitch";
-import { switchAppIcon, restartApp } from "@/lib/iconSwitch";
 import ReminderSettings from "@/components/ReminderSettings";
 import DonateSheet from "@/components/DonateSheet";
 
@@ -60,19 +56,11 @@ interface SheetProps {
   open: boolean;
   onClose: () => void;
   panel: SubPanel;
-  currentIcon: AppIconType;
-  showIconPicker: boolean;
-  onRequestShowIcon: (v: boolean) => void;
-  onCurrentIconChange?: (icon: AppIconType) => void;
 }
 export default function OtherSettingsSheet({
   open,
   onClose,
   panel,
-  currentIcon,
-  showIconPicker,
-  onRequestShowIcon,
-  onCurrentIconChange,
 }: SheetProps) {
 
   useEffect(() => {
@@ -132,14 +120,7 @@ export default function OtherSettingsSheet({
         <div className="min-h-0 flex-1 overflow-y-auto space-y-5 p-5 pb-10">
           {panel === "backup" && <BackupPanel />}
           {panel === "keepalive" && <KeepAlivePanel />}
-          {panel === "appearance" && (
-            <AppearancePanel
-              currentIcon={currentIcon}
-              showIconPicker={showIconPicker}
-              onRequestShowIcon={onRequestShowIcon}
-              onCurrentIconChange={onCurrentIconChange}
-            />
-          )}
+          {panel === "appearance" && <AppearancePanel />}
           {panel === "about" && <AboutPanel />}
           {panel === "support" && <SupportPanel />}
           {panel === "password" && <PasswordPanel />}
@@ -326,17 +307,7 @@ function OverlayTimerCard() {
   );
 }
 
-function AppearancePanel({
-  currentIcon,
-  showIconPicker,
-  onRequestShowIcon,
-  onCurrentIconChange,
-}: {
-  currentIcon: AppIconType;
-  showIconPicker: boolean;
-  onRequestShowIcon: (v: boolean) => void;
-  onCurrentIconChange?: (icon: AppIconType) => void;
-}) {
+function AppearancePanel() {
   const themeId = useThemeStore((s) => s.themeId);
   const setTheme = useThemeStore((s) => s.setTheme);
   const customColor = useThemeStore((s) => s.customColor);
@@ -345,25 +316,6 @@ function AppearancePanel({
   const setShowFloatingTimer = useRecordStore((s) => s.setShowFloatingTimer);
   const locale = useI18nStore((s) => s.locale);
   const setLocale = useI18nStore((s) => s.setLocale);
-
-  const [switchingIcon, setSwitchingIcon] = useState(false);
-
-  const handleSwitchIcon = async (icon: AppIconType) => {
-    if (switchingIcon || icon === currentIcon) return;
-    setSwitchingIcon(true);
-    try {
-      await switchAppIcon(icon);
-      onCurrentIconChange?.(icon);
-      const label = icon === "mushroom" ? t("profile.mushroomWarrior")
-        : icon === "abalone" ? t("profile.abaloneWarrior")
-        : t("profile.defaultIcon");
-      toast(t("toast.iconSwitched", label), "success");
-      onRequestShowIcon(false);
-      setTimeout(async () => { await restartApp(); }, 800);
-    } catch {
-      toast(t("toast.iconSwitchFailed"), "warn");
-    } finally { setSwitchingIcon(false); }
-  };
 
   return (
     <div className="space-y-4">
@@ -430,82 +382,6 @@ function AppearancePanel({
             />
             <span className="text-[11px] text-muted">{t("profile.customColorPlaceholder")}</span>
           </div>
-        </div>
-      </section>
-
-      {/* 应用图标 */}
-      <section>
-        <div className="rounded-xl border border-line bg-ink-900/60 p-4">
-          <button
-            onClick={() => onRequestShowIcon(!showIconPicker)}
-            className="flex w-full items-start gap-3 text-left"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-800 text-mist">
-              <ImageIcon size={18} />
-            </span>
-            <div className="flex-1">
-              <div className="flex items-center gap-1.5 text-sm font-medium text-cream">
-                {t("profile.appIcon")} <Sparkles size={12} className="text-amber-glow" />
-              </div>
-              <div className="mt-0.5 text-xs text-muted">
-                {t("app.name")} {t("common.current")}：{
-                  currentIcon === "mushroom" ? t("profile.mushroomWarrior")
-                  : currentIcon === "abalone" ? t("profile.abaloneWarrior")
-                  : t("profile.defaultIcon")
-                }
-                {!Capacitor.isNativePlatform() && t("profile.iconNativeOnly")}
-              </div>
-            </div>
-            <ChevronDown up={showIconPicker} />
-          </button>
-
-          {showIconPicker && (
-            <div className="animate-fadeIn mt-4 grid grid-cols-3 gap-3">
-              {(["mushroom", "abalone", "default"] as AppIconType[]).map((ic) => {
-                const selected = currentIcon === ic;
-                const previewSrc = ic === "mushroom" ? "/avatars/mushroom-warrior.jpg"
-                  : ic === "abalone" ? "/avatars/oyster-warrior.png"
-                  : "/icon-preview-classic-512.jpg";
-                const label = ic === "mushroom" ? t("profile.mushroomWarrior")
-                  : ic === "abalone" ? t("profile.abaloneWarrior")
-                  : t("profile.defaultIcon");
-                return (
-                  <button
-                    key={ic}
-                    onClick={() => void handleSwitchIcon(ic)}
-                    disabled={switchingIcon || selected}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all",
-                      selected ? "border-amber bg-amber/10" : "border-line bg-ink-800 hover:border-amber/40",
-                      switchingIcon && "opacity-50 pointer-events-none",
-                    )}
-                  >
-                    <img
-                      src={previewSrc}
-                      alt={label}
-                      className="h-16 w-16 rounded-xl object-cover"
-                    />
-                    <div className="text-center text-[13px] font-medium leading-tight text-cream">
-                      {label}
-                    </div>
-                    {selected && (
-                      <div className="flex items-center gap-1 text-[11px] text-amber-glow">
-                        <Check size={11} /> {t("profile.currentlyUsing")}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-              <p className="col-span-3 text-center text-xs text-muted">
-                {t("profile.iconSwitchRestart")}
-              </p>
-              {switchingIcon && (
-                <div className="col-span-3 flex items-center justify-center gap-2 text-sm text-amber-glow">
-                  <Loader2 size={14} className="animate-spin" /> {t("profile.iconSwitching")}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </section>
 
@@ -581,17 +457,6 @@ function AppearancePanel({
   );
 }
 
-function ChevronDown({ up }: { up: boolean }) {
-  return (
-    <svg
-      width="16" height="16" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-      className={cn("transition-transform text-muted", up && "rotate-180")}
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
-  );
-}
 
 /* ==================== 后台保活面板 ==================== */
 function KeepAlivePanel() {

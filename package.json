@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "check": "tsc -b --noEmit",
     "version:sync": "node scripts/sync-version.mjs",
+    "icons:generate": "node scripts/generate-icons.mjs",
     "cap:sync": "npx cap sync android",
     "apk:build": "bash scripts/build-apk.sh"
   },

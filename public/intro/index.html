@@ -12,7 +12,7 @@
     <meta property="og:title" content="LUVSIC · 自衛吧 — 私密、離線優先的節律日記" />
     <meta
       property="og:description"
-      content="記錄、覺察、與自己的身體好好相處。支援 Web PWA、Android 原生懸浮計時與桌面圖示偽裝。"
+      content="記錄、覺察、與自己的身體好好相處。支援 Web PWA 與 Android 原生懸浮計時。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="../pwa-512x512.png" />
@@ -582,7 +582,8 @@
 
       .disguise-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: 1fr;
+        justify-items: center;
         gap: 10px;
       }
 
@@ -590,9 +591,8 @@
         background: #14111b;
         border: 1px solid var(--line);
         border-radius: 14px;
-        padding: 10px 8px;
+        padding: 14px 28px;
         text-align: center;
-        cursor: pointer;
         transition: all 0.2s ease;
       }
 
@@ -603,8 +603,8 @@
       }
 
       .disguise-item img {
-        width: 48px;
-        height: 48px;
+        width: 72px;
+        height: 72px;
         border-radius: 12px;
         object-fit: cover;
         display: block;
@@ -909,7 +909,7 @@
               </span>
             </h1>
             <p class="hero-desc" data-i18n="heroDesc">
-              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝。所有資料只存在你的裝置上。
+              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時。所有資料只存在你的裝置上。
             </p>
 
             <div class="hero-cta">
@@ -952,7 +952,7 @@
               <div class="phone-notch"></div>
               <div class="mockup-tabs">
                 <button class="mockup-tab active" data-tab="overview" data-i18n="tabOverview">概覽計時</button>
-                <button class="mockup-tab" data-tab="disguise" data-i18n="tabDisguise">圖示偽裝</button>
+                <button class="mockup-tab" data-tab="disguise" data-i18n="tabDisguise">應用圖示</button>
               </div>
 
               <!-- Panel 1: Overview & Floating Timer -->
@@ -1008,25 +1008,17 @@
                 </div>
               </div>
 
-              <!-- Panel 2: Disguise Icons -->
+              <!-- Panel 2: App Icon -->
               <div class="mockup-panel" data-panel="disguise">
                 <div class="mini-card">
-                  <div style="font-size: 12px; color: rgb(var(--accent-glow)); margin-bottom: 6px;" data-i18n="mockDisguiseTitle">Android 桌面圖示動態偽裝</div>
+                  <div style="font-size: 12px; color: rgb(var(--accent-glow)); margin-bottom: 6px;" data-i18n="mockDisguiseTitle">節律環圖示</div>
                   <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;" data-i18n="mockDisguiseDesc">
-                    透過原生 IconSwitchPlugin 切換三個 activity-alias，保護主畫面隱私而不遺失資料。
+                    開口圓環象徵週期，節律波由環內延伸，指向代表當下的光點。線條簡約，放在主畫面上也不張揚。
                   </div>
                   <div class="disguise-grid">
-                    <div class="disguise-item active" data-disguise="classic">
-                      <img src="../icon-preview-classic-512.jpg" alt="Classic Icon" />
-                      <div class="disguise-label" data-i18n="iconClassic">經典圖示</div>
-                    </div>
-                    <div class="disguise-item" data-disguise="mushroom">
-                      <img src="../icon-preview-mushroom-192.png" alt="Mushroom Warrior Icon" />
-                      <div class="disguise-label" data-i18n="iconMushroom">蘑菇戰士</div>
-                    </div>
-                    <div class="disguise-item" data-disguise="oyster">
-                      <img src="../icon-preview-oyster-192.png" alt="Abalone Warrior Icon" />
-                      <div class="disguise-label" data-i18n="iconOyster">鮑魚戰士</div>
+                    <div class="disguise-item active">
+                      <img src="../icon-source.svg" alt="LUVSIC Icon" />
+                      <div class="disguise-label" data-i18n="iconRing">節律環</div>
                     </div>
                   </div>
                 </div>
@@ -1048,7 +1040,7 @@
             <div class="section-eyebrow">Features</div>
             <h2 class="section-title" data-i18n="featHeading">為私密記錄與日常覺察而設計</h2>
             <p class="section-desc" data-i18n="featSub">
-              從即時懸浮計時、日曆熱力圖到 Android 原生圖示偽裝，每個細節都圍繞「低干擾、可信賴、資料自主」打造。
+              從即時懸浮計時、日曆熱力圖到本地 PIN 鎖，每個細節都圍繞「低干擾、可信賴、資料自主」打造。
             </p>
           </div>
 
@@ -1087,13 +1079,13 @@
               <div class="feature-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               </div>
-              <h3 class="feature-title" data-i18n="f3Title">PIN 鎖保護與桌面圖示偽裝</h3>
+              <h3 class="feature-title" data-i18n="f3Title">PIN 鎖保護與低調圖示</h3>
               <p class="feature-desc" data-i18n="f3Desc">
-                內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。Android 支援於「經典圖示」、「蘑菇戰士」與「鮑魚戰士」間動態切換桌面圖示與名稱。
+                內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。桌面圖示採用簡約線條設計，放在主畫面上也不引人注目。
               </p>
               <div class="tag-row">
                 <span class="tag">SHA-256 本地鎖</span>
-                <span class="tag">3 組偽裝圖示</span>
+                <span class="tag">簡約線條圖示</span>
                 <span class="tag">多款暖色主題</span>
               </div>
             </article>
@@ -1182,7 +1174,7 @@
             <div class="surface stack-card reveal">
               <div class="stack-layer">Android Native</div>
               <div class="stack-name">Capacitor 8 + 4 Custom Java Plugins</div>
-              <div class="stack-note" data-i18n="s3Note">懸浮計時窗、圖示切換、背景保活與 MediaStore 存檔</div>
+              <div class="stack-note" data-i18n="s3Note">懸浮計時窗、背景保活與 MediaStore 存檔</div>
             </div>
           </div>
         </div>
@@ -1247,7 +1239,7 @@
             heroTitle: "一本私密的個人節律日記",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝。所有資料只存在你的裝置上。",
+              "注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時。所有資料只存在你的裝置上。",
             ctaPwa: "開啟 Web PWA",
             ctaApk: "下載 Android APK",
             ctaChangelog: "查看更新日誌",
@@ -1255,7 +1247,7 @@
             metaAndroid: "Android 系統級懸浮窗",
             metaLang: "繁 / 简 / EN 三語即時切換",
             tabOverview: "概覽計時",
-            tabDisguise: "圖示偽裝",
+            tabDisguise: "應用圖示",
             mockScoreLabel: "本週節律評分",
             mockScoreStatus: "節律穩定 · 身心平衡",
             mockScoreSub: "近 7 日平均 18.4 分鐘",
@@ -1263,14 +1255,12 @@
             demoStart: "開始",
             demoPause: "暫停",
             demoReset: "重設",
-            mockDisguiseTitle: "Android 桌面圖示動態偽裝",
-            mockDisguiseDesc: "透過原生 IconSwitchPlugin 切換三個 activity-alias，保護主畫面隱私而不遺失資料。",
-            iconClassic: "經典圖示",
-            iconMushroom: "蘑菇戰士",
-            iconOyster: "鮑魚戰士",
+            mockDisguiseTitle: "節律環圖示",
+            mockDisguiseDesc: "開口圓環象徵週期，節律波由環內延伸，指向代表當下的光點。線條簡約，放在主畫面上也不張揚。",
+            iconRing: "節律環",
             mockPinNote: "本地 PIN 鎖採用 SHA-256 單向雜湊，僅存於裝置本機 localStorage，永不同步至雲端。",
             featHeading: "為私密記錄與日常覺察而設計",
-            featSub: "從即時懸浮計時、日曆熱力圖到 Android 原生圖示偽裝，每個細節都圍繞「低干擾、可信賴、資料自主」打造。",
+            featSub: "從即時懸浮計時、日曆熱力圖到本地 PIN 鎖，每個細節都圍繞「低干擾、可信賴、資料自主」打造。",
             f1Title: "雙模式紀錄與跨應用懸浮計時",
             f1Desc:
               "支援手動表單補錄或應用內懸浮計時膠囊即時記錄。Android 版在切換至背景時會自動啟動前景服務懸浮窗（FloatingTimerService），搭配常駐通知一鍵返回。",
@@ -1280,9 +1270,9 @@
             f2Title: "多維度統計分析與資料自主",
             f2Desc:
               "提供概覽儀表板、週/月/年日曆視圖、時段熱力圖、週柱狀圖、趨勢折線與節律評分環。隨時匯出 JSON 完整備份或 Excel 報表。",
-            f3Title: "PIN 鎖保護與桌面圖示偽裝",
+            f3Title: "PIN 鎖保護與低調圖示",
             f3Desc:
-              "內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。Android 支援於「經典圖示」、「蘑菇戰士」與「鮑魚戰士」間動態切換桌面圖示與名稱。",
+              "內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。桌面圖示採用簡約線條設計，放在主畫面上也不引人注目。",
             f4Title: "完全離線、零帳號",
             f4Desc:
               "沒有帳號、雲端同步、社群或分析追蹤，也不載入線上字型。唯一的連網行為是檢查新版本；提醒通知全部由裝置本機排程。",
@@ -1301,7 +1291,7 @@
             stackSub: "一套程式碼同時驅動 GitHub Pages Web PWA 與 Capacitor 8 Android 原生應用，並透過 GitHub Actions 自動建置與發版。",
             s1Note: "Tailwind CSS 3.4 暖色主題系統與 Lucide 圖示",
             s2Note: "Workbox 靜態資源預快取與向後相容資料遷移",
-            s3Note: "懸浮計時窗、圖示切換、背景保活與 MediaStore 存檔",
+            s3Note: "懸浮計時窗、背景保活與 MediaStore 存檔",
             ctaHeading: "開始你的節律覺察日記",
             ctaDesc: "你可以直接在瀏覽器開啟 Web PWA（支援加入主畫面離線使用），或下載由 GitHub Actions 自動編譯簽章的 Android APK。",
             footerMaintainer: "由 ivantw829 接手維護",
@@ -1317,7 +1307,7 @@
             heroTitle: "一本私密的个人节律日记",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "注重隐私、离线优先（Local-First）的节律记录与觉察应用。支持浏览器安装为 Web PWA，亦提供 Capacitor 8 Android 原生悬浮计时与桌面图标伪装。所有数据只存在你的设备上。",
+              "注重隐私、离线优先（Local-First）的节律记录与觉察应用。支持浏览器安装为 Web PWA，亦提供 Capacitor 8 Android 原生悬浮计时。所有数据只存在你的设备上。",
             ctaPwa: "打开 Web PWA",
             ctaApk: "下载 Android APK",
             ctaChangelog: "查看更新日志",
@@ -1325,7 +1315,7 @@
             metaAndroid: "Android 系统级悬浮窗",
             metaLang: "繁 / 简 / EN 三语即时切换",
             tabOverview: "概览计时",
-            tabDisguise: "图标伪装",
+            tabDisguise: "应用图标",
             mockScoreLabel: "本周节律评分",
             mockScoreStatus: "节律稳定 · 身心平衡",
             mockScoreSub: "近 7 日平均 18.4 分钟",
@@ -1333,14 +1323,12 @@
             demoStart: "开始",
             demoPause: "暂停",
             demoReset: "重设",
-            mockDisguiseTitle: "Android 桌面图标动态伪装",
-            mockDisguiseDesc: "通过原生 IconSwitchPlugin 切换三个 activity-alias，保护主屏幕隐私而不丢失数据。",
-            iconClassic: "经典图标",
-            iconMushroom: "蘑菇战士",
-            iconOyster: "鲍鱼战士",
+            mockDisguiseTitle: "节律环图标",
+            mockDisguiseDesc: "开口圆环象征周期，节律波由环内延伸，指向代表当下的光点。线条简约，放在主屏幕上也不张扬。",
+            iconRing: "节律环",
             mockPinNote: "本地 PIN 锁采用 SHA-256 单向哈希，仅存于设备本地 localStorage，永不同步至云端。",
             featHeading: "为私密记录与日常觉察而设计",
-            featSub: "从即时悬浮计时、日历热力图到 Android 原生图标伪装，每个细节都围绕“低干扰、可信赖、数据自主”打造。",
+            featSub: "从即时悬浮计时、日历热力图到本地 PIN 锁，每个细节都围绕“低干扰、可信赖、数据自主”打造。",
             f1Title: "双模式记录与跨应用悬浮计时",
             f1Desc:
               "支持手动表单补录或应用内悬浮计时胶囊即时记录。Android 版在切换至后台时会自动启动前台服务悬浮窗（FloatingTimerService），搭配常驻通知一键返回。",
@@ -1350,9 +1338,9 @@
             f2Title: "多维度统计分析与数据自主",
             f2Desc:
               "提供概览仪表板、周/月/年日历视图、时段热力图、周柱状图、趋势折线与节律评分环。随时导出 JSON 完整备份或 Excel 报表。",
-            f3Title: "PIN 锁保护与桌面图标伪装",
+            f3Title: "PIN 锁保护与低调图标",
             f3Desc:
-              "内置本地 PIN 码锁定，哈希值仅保存于设备本地。Android 支持在“经典图标”、“蘑菇战士”与“鲍鱼战士”间动态切换桌面图标与名称。",
+              "内置本地 PIN 码锁定，哈希值仅保存于设备本地。桌面图标采用简约线条设计，放在主屏幕上也不引人注目。",
             f4Title: "完全离线、零账号",
             f4Desc:
               "没有账号、云端同步、社群或分析追踪，也不加载在线字体。唯一的联网行为是检查新版本；提醒通知全部由设备本地排程。",
@@ -1371,7 +1359,7 @@
             stackSub: "一套代码同时驱动 GitHub Pages Web PWA 与 Capacitor 8 Android 原生应用，并通过 GitHub Actions 自动构建与发版。",
             s1Note: "Tailwind CSS 3.4 暖色主题系统与 Lucide 图标",
             s2Note: "Workbox 静态资源预缓存与向后兼容数据迁移",
-            s3Note: "悬浮计时窗、图标切换、后台保活与 MediaStore 存档",
+            s3Note: "悬浮计时窗、后台保活与 MediaStore 存档",
             ctaHeading: "开始你的节律觉察日记",
             ctaDesc: "你可以直接在浏览器打开 Web PWA（支持添加到主屏幕离线使用），或下载由 GitHub Actions 自动编译签名的 Android APK。",
             footerMaintainer: "由 ivantw829 接手维护",
@@ -1387,7 +1375,7 @@
             heroTitle: "A Private, Local-First Rhythm Diary",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "Privacy-first personal rhythm tracking and mindfulness journal. Installable as a Web PWA or native Android APK (Capacitor 8) with a system floating timer and icon disguise. All your data stays on your device.",
+              "Privacy-first personal rhythm tracking and mindfulness journal. Installable as a Web PWA or native Android APK (Capacitor 8) with a system floating timer. All your data stays on your device.",
             ctaPwa: "Launch Web PWA",
             ctaApk: "Download Android APK",
             ctaChangelog: "Changelog",
@@ -1395,7 +1383,7 @@
             metaAndroid: "Android system floating timer",
             metaLang: "Live zh-TW / zh-CN / EN",
             tabOverview: "Overview",
-            tabDisguise: "Icon Disguise",
+            tabDisguise: "App Icon",
             mockScoreLabel: "Weekly Rhythm Score",
             mockScoreStatus: "Steady · Balanced",
             mockScoreSub: "7-day avg: 18.4 min",
@@ -1403,14 +1391,12 @@
             demoStart: "Start",
             demoPause: "Pause",
             demoReset: "Reset",
-            mockDisguiseTitle: "Dynamic Android Launcher Disguise",
-            mockDisguiseDesc: "Switch between three activity-alias icons via IconSwitchPlugin without losing local data.",
-            iconClassic: "Classic",
-            iconMushroom: "Mushroom",
-            iconOyster: "Abalone",
+            mockDisguiseTitle: "The Rhythm Ring Icon",
+            mockDisguiseDesc: "An open ring for the cycle, with a rhythm wave reaching toward a single point of now. Minimal lines that stay quiet on your home screen.",
+            iconRing: "Rhythm Ring",
             mockPinNote: "Local PIN uses SHA-256 hashing stored strictly in localStorage — never synced to the cloud.",
             featHeading: "Crafted for Private Reflection",
-            featSub: "From a floating timer capsule and calendar heatmaps to Android launcher icon disguise — built around calm, trust, and data ownership.",
+            featSub: "From a floating timer capsule and calendar heatmaps to a local PIN lock — built around calm, trust, and data ownership.",
             f1Title: "Dual-Mode Logging & Floating Timer",
             f1Desc:
               "Log entries manually or track real duration with the in-app floating capsule. On Android, backgrounding automatically promotes a system-level FloatingTimerService overlay.",
@@ -1420,9 +1406,9 @@
             f2Title: "Multi-View Analytics & Portability",
             f2Desc:
               "Overview dashboard, week/month/year calendar views, time-of-day heatmap, trend charts, and rhythm score ring. Export full JSON backups or Excel reports anytime.",
-            f3Title: "Local PIN Lock & Icon Disguise",
+            f3Title: "Local PIN Lock & Discreet Icon",
             f3Desc:
-              "Protect your diary with a local SHA-256 PIN lock. On Android, dynamically disguise your app icon and label between Classic, Mushroom Warrior, and Abalone Warrior.",
+              "Protect your diary with a local SHA-256 PIN lock. A minimal line-art app icon keeps your home screen discreet.",
             f4Title: "Fully Offline, No Account",
             f4Desc:
               "No accounts, cloud sync, social features, analytics, or web fonts. The only network request is the update check; reminders are scheduled locally on the device.",
@@ -1441,7 +1427,7 @@
             stackSub: "One codebase powers both the GitHub Pages Web PWA and Capacitor 8 Android app, automated via GitHub Actions.",
             s1Note: "Tailwind CSS 3.4 warm themes & Lucide icons",
             s2Note: "Workbox offline precaching & versioned store migration",
-            s3Note: "Floating overlay, icon switch, keep-alive & MediaStore export",
+            s3Note: "Floating overlay, keep-alive & MediaStore export",
             ctaHeading: "Start Your Rhythm Journal",
             ctaDesc: "Open the Web PWA directly in your browser or download the signed Android APK built by GitHub Actions.",
             footerMaintainer: "Maintained by ivantw829",
@@ -1498,13 +1484,6 @@
             document.querySelectorAll("[data-panel]").forEach((p) => {
               p.classList.toggle("active", p.getAttribute("data-panel") === target);
             });
-          });
-        });
-
-        // 4. 圖示偽裝互動選擇
-        document.querySelectorAll("[data-disguise]").forEach((item) => {
-          item.addEventListener("click", () => {
-            document.querySelectorAll("[data-disguise]").forEach((i) => i.classList.toggle("active", i === item));
           });
         });
 

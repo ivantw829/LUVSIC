@@ -12,9 +12,9 @@
 
 - `src/pages/`：三大主視圖（`Overview`、`Record`、`Profile`）與子頁面（`Calendar`、`History`、`Insights`）。由 `useUIStore.view` 切換，無複雜 URL 路由依賴（相容 GitHub Pages `/LUVSIC/` 與 Capacitor 本地協定）。
 - `src/store/`：Zustand 狀態管理。核心紀錄與設定位於 `useRecordStore.ts`（`localStorage` key: `zwba_store`）。
-- `src/lib/`：統計工具與原生橋接封裝（`floatingOverlay.ts`、`iconSwitch.ts`、`keepAlive.ts`、`saveFile.ts`、`timerNotify.ts`）。
+- `src/lib/`：統計工具與原生橋接封裝（`floatingOverlay.ts`、`keepAlive.ts`、`saveFile.ts`、`timerNotify.ts`）。
 - `src/locales/`：三語字典（`zh-TW.json`、`zh-CN.json`、`en.json`），由 `useI18nStore.ts` 的 `t()` 讀取。
-- `android/app/src/main/java/com/selfdefense/app/`：Android 原生層，包含 `MainActivity`（深鏈注入與圖示狀態對齊）及 4 個自訂 Capacitor Java Plugins（`IconSwitchPlugin`、`FileSavePlugin`、`BackgroundKeepAlivePlugin`、`FloatingTimerPlugin` + `FloatingTimerService`）。
+- `android/app/src/main/java/com/selfdefense/app/`：Android 原生層，包含 `MainActivity`（深鏈注入）及 3 個自訂 Capacitor Java Plugins（`FileSavePlugin`、`BackgroundKeepAlivePlugin`、`FloatingTimerPlugin` + `FloatingTimerService`）。
 - `scripts/`：`sync-version.mjs`（全專案 6 處版本同步）與 `build-apk.sh`（macOS / Linux 一鍵打包 APK）。
 
 ---
@@ -53,7 +53,8 @@
 
 5. **Web PWA 與 Android 原生雙端相容**
    - 呼叫 Capacitor 或自訂原生 Plugin 前，必須先以 `Capacitor.isNativePlatform()` 判斷並提供 Web 降級方案。
-   - **切勿隨意更改** `applicationId` (`com.selfdefense.app`)、`AndroidManifest.xml` 中的三個 `activity-alias`（`.MushroomAlias`、`.AbaloneAlias`、`.DefaultAlias`）或固定簽章 `debug.keystore`，否則會導致已安裝用戶桌面圖示消失或無法覆蓋安裝升級。
+   - **切勿隨意更改** `applicationId` (`com.selfdefense.app`)、`AndroidManifest.xml` 中的三個 `activity-alias`（`.MushroomAlias`、`.AbaloneAlias`、`.DefaultAlias`）或固定簽章 `debug.keystore`，否則會導致已安裝用戶桌面圖示消失或無法覆蓋安裝升級。圖示切換功能已移除，三個 alias 僅為相容舊裝置而保留，名稱與預設 `enabled` 狀態不得更動，且皆指向同一組 `@mipmap/ic_launcher`。
+   - 應用程式圖示（Web PWA、favicon、Android launcher 與 splash）一律由 `npm run icons:generate`（`scripts/generate-icons.mjs`）產生，修改圖示請改該腳本內的 `GLYPH` 後重新執行，勿手動替換個別 PNG。
    - Web 部署於 GitHub Pages 子路徑 `/LUVSIC/`（`vite.config.ts` 設定 `base: './'`，`index.html` 與 `public/404.html` 負責子路徑尾斜線校正與 SPA fallback）。
 
 6. **禁止手動散改版本號**

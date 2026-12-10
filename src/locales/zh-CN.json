@@ -89,10 +89,6 @@
     "customColorPlaceholder": "输入任意颜色",
     "moreSettings": "更多设置",
     "settings": "设置",
-    "appIcon": "应用图标",
-    "iconMushroom": "当前：蘑菇战士",
-    "iconAbalone": "当前：鲍鱼战士",
-    "iconNativeOnly": "（仅 Android 原生可用）",
     "passwordLock": "密码锁",
     "passwordLockDesc": "应用启动时需要密码",
     "reminder": "提醒设置",
@@ -106,13 +102,6 @@
     "supportAuthorDesc": "请作者喝杯咖啡",
     "about": "关于",
     "aboutDesc": "版本信息与更新",
-    "selectAppIcon": "选择应用图标",
-    "mushroomWarrior": "蘑菇战士",
-    "abaloneWarrior": "鲍鱼战士",
-    "defaultIcon": "经典图标",
-    "currentlyUsing": "当前使用",
-    "iconSwitchRestart": "切换后应用将自动重启，桌面图标会随之更新",
-    "iconSwitching": "正在切换图标...",
     "currentTextAvatar": "当前：首字母渐变",
     "pickColor": "选取颜色"
   },
@@ -479,8 +468,6 @@
   },
   "toast": {
     "actionLabel": "{0}",
-    "iconSwitched": "已切换为{0}图标",
-    "iconSwitchFailed": "图标切换失败",
     "textAvatarSwitched": "已切换为昵称首字渐变头像"
   },
   "confirmDialog": {

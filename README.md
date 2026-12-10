@@ -15,9 +15,9 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
 - **多維度統計與資料自主**
   - 概覽儀表板、日曆頁（週 / 月 / 年視圖）、時段熱力圖、週柱狀圖、趨勢折線圖與節律評分環。
   - 支援 JSON 備份匯入/匯出與 Excel 報表匯出（Android 透過原生 `MediaStore` 寫入系統下載資料夾）。
-- **隱私防護與偽裝**
+- **隱私防護**
   - **本地 PIN 密碼鎖**：SHA-256 雜湊僅存於本機 `localStorage`，絕不上傳雲端。
-  - **桌面圖示偽裝切換（Android）**：可於蘑菇戰士、鮑魚戰士與經典圖示間切換。
+  - **低調的桌面圖示**：簡約線條的「節律環」圖示，放在主畫面上也不引人注目。
   - 內建繁體中文、簡體中文、English 三語即時切換與多款主題配色。
 - **完全離線、零帳號**
   - 無雲端同步、無社群、無分析追蹤，也不載入線上字型；通知皆為裝置本機排程。
@@ -31,7 +31,7 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
 | 狀態管理 | Zustand 5（`localStorage` 持久化 + 版本自動遷移 `migrate`） |
 | 樣式與圖示 | Tailwind CSS 3.4 + Lucide React |
 | PWA 離線支援 | `vite-plugin-pwa` (Workbox 靜態資源預快取) |
-| 跨平台原生層 | Capacitor 8 Android + 4 個自訂 Java 原生 Plugins |
+| 跨平台原生層 | Capacitor 8 Android + 3 個自訂 Java 原生 Plugins |
 
 ## 快速開始（本地開發）
 
