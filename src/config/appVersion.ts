@@ -4,7 +4,7 @@ export const APP_VERSION = "0.2.0";
 
 export const VERSION_CHECK_URL =
   import.meta.env.VITE_VERSION_CHECK_URL ||
-  "https://ivantw829.github.io/LUVSIC/version.json";
+  "https://liberate.asdtw.org/version.json";
 
 export interface VersionInfo {
   version: string;

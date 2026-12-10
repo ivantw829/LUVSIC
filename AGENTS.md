@@ -56,7 +56,7 @@
    - 呼叫 Capacitor 或自訂原生 Plugin 前，必須先以 `Capacitor.isNativePlatform()` 判斷並提供 Web 降級方案。
    - **切勿隨意更改** `applicationId` (`com.selfdefense.app`)、`AndroidManifest.xml` 中的三個 `activity-alias`（`.MushroomAlias`、`.AbaloneAlias`、`.DefaultAlias`）或固定簽章 `debug.keystore`，否則會導致已安裝用戶桌面圖示消失或無法覆蓋安裝升級。圖示切換功能已移除，三個 alias 僅為相容舊裝置而保留，名稱與預設 `enabled` 狀態不得更動，且皆指向同一組 `@mipmap/ic_launcher`。
    - 應用程式圖示（Web PWA、favicon、Android launcher 與 splash）一律由 `npm run icons:generate`（`scripts/generate-icons.mjs`）產生，修改圖示請改該腳本內的 `GLYPH` 後重新執行，勿手動替換個別 PNG。
-   - Web 部署於 GitHub Pages 子路徑 `/LUVSIC/`（`vite.config.ts` 設定 `base: './'`，`index.html` 與 `public/404.html` 負責子路徑尾斜線校正與 SPA fallback）。
+   - Web 部署於 GitHub Pages，正式網址為自訂網域 `https://liberate.asdtw.org/`（`public/CNAME`），並相容舊子路徑 `/LUVSIC/`（`vite.config.ts` 設定 `base: './'`，`index.html` 與 `public/404.html` 負責子路徑尾斜線校正與 SPA fallback）。
 
 6. **禁止手動散改版本號**
    - 發版時一律使用 `npm run version:sync -- <version> "<notes>"` 同步全部 6 個版本設定檔，並將更新內容寫入 `CHANGELOG.md` 的「新維護世代」區塊（詳見 `.agents/skills/release-version/SKILL.md`）。

@@ -4,9 +4,14 @@
     <meta charset="utf-8" />
     <title>自卫吧 · 节律日记</title>
     <script>
-      // GitHub Pages SPA fallback for Project Pages (base="/LUVSIC/")：一律導回專案根路徑
+      // GitHub Pages SPA fallback：自訂網域（liberate.asdtw.org）導回網站根目錄；
+      // 舊的 *.github.io 專案子路徑（base="/LUVSIC/"）則導回專案根路徑
       (function () {
         try {
+          if (!/\.github\.io$/i.test(window.location.hostname)) {
+            window.location.replace(window.location.origin + '/' + (window.location.search || '') + (window.location.hash || ''));
+            return;
+          }
           var pathSegments = window.location.pathname.split('/').filter(Boolean);
           var projectName = pathSegments[0] || 'LUVSIC';
           if (!/^[A-Za-z0-9_.-]+$/.test(projectName)) projectName = 'LUVSIC';

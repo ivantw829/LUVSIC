@@ -1,6 +1,6 @@
 # LUVSIC（自衛吧 · 節律日記）
 
-[線上使用](https://ivantw829.github.io/LUVSIC/) ・ [專案介紹頁](https://ivantw829.github.io/LUVSIC/intro/) ・ [更新紀錄](./CHANGELOG.md)
+[線上使用](https://liberate.asdtw.org/) ・ [專案介紹頁](https://liberate.asdtw.org/intro/) ・ [更新紀錄](./CHANGELOG.md)
 
 LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與覺察應用，同時支援 Web PWA 與 Android 原生 APK（Capacitor 8）。所有資料只存在你的裝置上，不需要帳號；唯一的連網行為是檢查新版本。
 
