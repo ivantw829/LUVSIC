@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
-  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.3.0/liberate.apk",
-  "notes": "v0.3.0 更名為「解放倡議手帳」：\n\n· 全新的 App 圖示與開場動畫\n· 開啟 App 時自動檢查更新，有新版才會提示\n· 新增開發者公告\n· 介面只保留繁體中文"
+  "version": "0.4.0",
+  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.4.0/liberate.apk",
+  "notes": "v0.4.0 新增多人紀錄（做愛）：\n\n· 開始計時與補錄一筆可切換「自慰／多人」\n· 多人紀錄可記錄對象與行為，對象只存在本機\n· 歷史與洞察可依類型篩選，新增對象與行為統計\n· 匯出 Excel 新增類型、對象、行為欄位\n· 分享連結會顯示預覽圖"
 }
