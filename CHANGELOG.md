@@ -10,6 +10,8 @@
 
 ### [Unreleased]
 
+### [0.2.0] - 2026-12-10
+
 #### UI/UX 全面優化
 - **共用元件**：新增底部抽屜 `Sheet`（拖曳把手、Esc 關閉、背景鎖捲、安全區留白、`role="dialog"`，並掛到 `<body>` 避免被底部導覽列壓住），開始計時、結束計時、紀錄詳情、日曆單日、設定面板全部改用；新增 `Metric`（數字大、單位小，只在「數字＋單位」之間換行）與 `PageLoading` 骨架；`index.css` 新增共用按鈕、輸入框、標籤樣式。
 - **總覽**：新增「開始計時／補錄一筆」主要入口；計時中直接顯示即時時間與「結束並記錄」；「查看全部」改開歷史分頁；本週節律加上本週總時長，0 次的日子不再顯示數字。
@@ -60,6 +62,7 @@
 - 頭像工具函式移至 `src/lib/avatar.ts`；清除所有 ESLint 警告（28 → 0）與未使用的程式碼。
 
 #### Added
+- **上傳照片作為頭貼**：頭像選單新增「上傳照片」，在本機以 canvas 置中裁切為 256×256 JPEG，只存在 `localStorage`，不會上傳；非圖片、超過 20 MB 或無法解碼時提示且保留原頭貼（`src/lib/avatarImage.ts`）。
 - `scripts/check-i18n.mjs`（`npm run i18n:check`，已併入 `npm run check`）：自動檢查三語 key、值型別與 `{0}` 佔位符一致。
 - 將 `scripts/generate-icons.mjs` 使用的 `sharp`、`sharp-ico` 明確宣告為 devDependencies（原本僅靠其他套件間接安裝）。
 
