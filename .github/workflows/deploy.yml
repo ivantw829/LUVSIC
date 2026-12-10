@@ -93,6 +93,8 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: 11076708
+          # 預設值 "tools platform-tools" 中的 tools 套件已被 Google 移除，會導致 sdkmanager 失敗
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         run: |
