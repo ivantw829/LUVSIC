@@ -1,6 +1,6 @@
 # LUVSIC 專案工程規範 (Antigravity & Claude Code 共用準則)
 
-本檔案為 **LUVSIC（自衛吧 · 節律日記）** 的單一事實來源（Single Source of Truth）。修改程式碼前請務必遵守以下架構原則與防呆紅線。
+本檔案為 **LUVSIC（解放倡議手帳）** 的單一事實來源（Single Source of Truth）。修改程式碼前請務必遵守以下架構原則與防呆紅線。
 
 ## 1. 專案定位與核心架構
 
@@ -27,7 +27,7 @@
 - **程式碼檢查**：`npm run lint`（`eslint .`）
 - **前端建置**：`npm run build`（產出至 `dist/`）
 - **版本號同步**：`npm run version:sync -- <semver> "<notes>"`
-- **Android 打包**：`npm run apk:build`（執行前端建置 + `cap sync` + Gradle `assembleDebug` 產出 `./ziweiba.apk`）
+- **Android 打包**：`npm run apk:build`（執行前端建置 + `cap sync` + Gradle `assembleDebug` 產出 `./liberate.apk`）
 
 每次完成功能或修復後，至少須通過 `npm run check && npm run lint && npm run build`。
 

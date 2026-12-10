@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">自衛吧</string>
-    <string name="title_activity_main">自衛吧</string>
+    <string name="app_name">解放倡議手帳</string>
+    <string name="title_activity_main">解放倡議手帳</string>
     <string name="package_name">com.selfdefense.app</string>
     <string name="custom_url_scheme">com.selfdefense.app</string>
     <!-- 計時懸浮窗前台服務的通知頻道名稱（顯示於系統通知設定） -->

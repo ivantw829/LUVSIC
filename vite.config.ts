@@ -26,8 +26,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.ico', 'icon-source.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: '自衛吧 · 節律日記',
-        short_name: '自衛吧',
+        name: '解放倡議手帳',
+        short_name: '解放倡議手帳',
         description: '一本私密的節律日記。記錄、覺察、與自己的身體好好相處。',
         theme_color: '#15131A',
         background_color: '#15131A',

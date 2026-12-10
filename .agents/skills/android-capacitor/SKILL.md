@@ -20,7 +20,7 @@ description: >-
 ## 2. 不可破壞的升級相容性約束
 
 - **`applicationId`**：固定為 `com.selfdefense.app`。
-- **簽章設定**：`android/app/build.gradle` 的 `debug` 與 `release` buildTypes 皆綁定倉庫內的固定證書 `signingConfigs.fixed`（`android/app/debug.keystore`），以確保使用者下載新版 `ziweiba.apk` 時可直接覆蓋安裝而不必解除安裝（解除安裝會清空 WebView `localStorage` 內的本地紀錄！）。
+- **簽章設定**：`android/app/build.gradle` 的 `debug` 與 `release` buildTypes 皆綁定倉庫內的固定證書 `signingConfigs.fixed`（`android/app/debug.keystore`），以確保使用者下載新版 `liberate.apk` 時可直接覆蓋安裝而不必解除安裝（解除安裝會清空 WebView `localStorage` 內的本地紀錄！）。
 
 ## 3. macOS 本地一鍵建置與驗證
 
@@ -35,4 +35,4 @@ npm run apk:build
 1. 偵測 Homebrew `openjdk@17` 或 Android Studio JBR 並設定 `JAVA_HOME`。
 2. 偵測 `~/Library/Android/sdk` 並寫入 `android/local.properties`（此檔已被 `.gitignore` 忽略，勿提交至 Git）。
 3. 執行 `npm run build` → `npx cap sync android` → `./gradlew assembleDebug --no-daemon`。
-4. 將產出的 APK 複製為專案根目錄的 `./ziweiba.apk`。
+4. 將產出的 APK 複製為專案根目錄的 `./liberate.apk`。

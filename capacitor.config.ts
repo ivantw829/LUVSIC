@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.selfdefense.app',
-  appName: '自衛吧',
+  appName: '解放倡議手帳',
   webDir: 'dist',
   version: '0.2.0',
 };

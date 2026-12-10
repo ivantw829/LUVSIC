@@ -1,78 +1,144 @@
-# LUVSIC（自衛吧 · 節律日記）
+<p align="center">
+  <img src="./public/icon-source.svg" width="128" height="128" alt="解放倡議手帳圖示" />
+</p>
 
-[線上使用](https://liberate.asdtw.org/) ・ [專案介紹頁](https://liberate.asdtw.org/intro/) ・ [更新紀錄](./CHANGELOG.md)
+<h1 align="center">解放倡議手帳</h1>
 
-LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與覺察應用，同時支援 Web PWA 與 Android 原生 APK（Capacitor 8）。所有資料只存在你的裝置上，不需要帳號；唯一的連網行為是檢查新版本。
+<p align="center">
+  私密、離線優先的個人節律紀錄 App，資料只存在你的裝置上。
+</p>
 
-> 自 `v0.1.0` 起由 `ivantw829` 接手維護；過往 `v1.0.0` ～ `v1.2.6` 的完整更新軌跡請參閱 [CHANGELOG.md](./CHANGELOG.md)。專案介紹頁的原始碼位於 [`public/intro/index.html`](./public/intro/index.html)。
+<p align="center">
+  <a href="https://github.com/ivantw829/LUVSIC/releases/latest"><img src="https://img.shields.io/github/v/release/ivantw829/LUVSIC?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=D9956A" alt="最新版本" /></a>
+  <img src="https://img.shields.io/badge/Web-PWA-241F2D" alt="Web PWA" />
+  <img src="https://img.shields.io/badge/Android-Capacitor%208-241F2D?logo=android&logoColor=F2C9A8" alt="Android" />
+  <img src="https://img.shields.io/badge/%E5%B8%B3%E8%99%9F-%E4%B8%8D%E9%9C%80%E8%A6%81-F2C9A8" alt="不需要帳號" />
+</p>
+
+<p align="center">
+  <a href="https://liberate.asdtw.org/"><b>線上使用</b></a>
+  ・
+  <a href="https://github.com/ivantw829/LUVSIC/releases/latest"><b>下載 Android APK</b></a>
+  ・
+  <a href="https://liberate.asdtw.org/intro/">專案介紹頁</a>
+  ・
+  <a href="./CHANGELOG.md">更新紀錄</a>
+</p>
+
+---
+
+解放倡議手帳（專案代號 LUVSIC）可以在瀏覽器裡當 PWA 使用，也有 Android 原生 App。紀錄、設定與個人資料全部存在裝置本機，不需要註冊帳號，沒有雲端同步，也不做任何分析追蹤，App 只有在檢查更新與讀取開發者公告時會連網，而且只下載、不上傳。
+
+> 自 `v0.1.0` 起由 `ivantw829` 接手維護，原作者時期 `v1.0.0` ～ `v1.2.6` 的更新紀錄完整保留在 [CHANGELOG.md](./CHANGELOG.md)。
+
+## 目錄
+
+- [功能](#功能)
+- [安裝與使用](#安裝與使用)
+- [隱私設計](#隱私設計)
+- [圖示設計](#圖示設計)
+- [技術架構](#技術架構)
+- [本地開發](#本地開發)
+- [部署與發版](#部署與發版)
+- [發布開發者公告](#發布開發者公告)
+- [AI 輔助維護](#ai-輔助維護)
 
 ## 功能
 
-- **節律紀錄與雙模式計時**
-  - 手動表單補錄，或透過**應用內懸浮計時膠囊**即時記錄真實時長。
-  - **Android 原生跨應用懸浮窗**：App 退至背景時自動切換為系統級前景服務懸浮膠囊（`FloatingTimerService`），支援背景保活與常駐通知一鍵返回記錄。
-  - 自訂形式庫、道具庫與快捷預設組合；支援每日 / 每週 / 每隔 N 小時本地提醒通知。
-- **多維度統計與資料自主**
-  - 概覽儀表板、日曆頁（週 / 月 / 年視圖）、時段熱力圖、週柱狀圖、趨勢折線圖與節律評分環。
-  - 支援 JSON 備份匯入/匯出與 Excel 報表匯出（Android 透過原生 `MediaStore` 寫入系統下載資料夾）。
-- **隱私防護**
-  - **本地 PIN 密碼鎖**：SHA-256 雜湊僅存於本機 `localStorage`，絕不上傳雲端。
-  - **低調的桌面圖示**：簡約線條的「節律環」圖示，放在主畫面上也不引人注目。
-  - 介面為繁體中文（臺灣），內建多款主題配色。
-- **完全離線、零帳號**
-  - 無雲端同步、無社群、無分析追蹤，也不載入線上字型；通知皆為裝置本機排程。
-  - 僅「檢查更新」（Android App 啟動時自動檢查，或「關於 → 檢查更新」手動檢查）、開發者公告（同樣讀取 `version.json`）與 PWA Service Worker 會連網，且只下載、不上傳任何資料。
+### 紀錄與計時
+
+- 可以用表單補錄，也可以開啟計時器即時記錄實際時長。
+- 計時中，App 內會顯示懸浮計時膠囊。
+- Android 版退到背景後，會改用系統層級的懸浮窗與常駐通知繼續計時，點通知就能回到記錄畫面。
+- 形式、道具與常用組合都能自訂，並可設定每天、每週或每隔幾小時的本機提醒。
+
+### 統計與資料
+
+- 總覽、日曆（週／月／年）、時段熱力圖、週長條圖、趨勢折線圖與節律評分環。
+- 可匯出與匯入 JSON 備份，也能匯出 Excel 報表，Android 版會把檔案直接存進系統的「下載」資料夾。
+
+### 個人化
+
+- 內建多款主題配色，介面為繁體中文（臺灣）。
+- 可開啟 PIN 密碼鎖，密碼只以 SHA-256 雜湊存在本機。
+
+## 安裝與使用
+
+| 平台 | 方式 |
+| :--- | :--- |
+| 瀏覽器 | 開啟 <https://liberate.asdtw.org/> 即可使用，可從瀏覽器選單「加到主畫面」安裝成 PWA，離線也能開啟。 |
+| Android | 到 [Releases](https://github.com/ivantw829/LUVSIC/releases/latest) 下載 APK 安裝。新版本可以直接覆蓋安裝，紀錄不會消失。 |
+
+Android App 開啟時會自動檢查更新，也可以從「我的 → 關於 → 檢查更新」手動檢查。
+
+## 隱私設計
+
+- 所有紀錄只存在裝置本機的 `localStorage`，沒有帳號、雲端同步、社群功能或分析追蹤。
+- 不載入線上字型或 CDN 資源，通知也都是裝置本機排程，不經過推播伺服器。
+- 會連網的只有三件事：檢查新版本、讀取開發者公告（和版本資訊放在同一個 `version.json`），以及 PWA Service Worker 更新。連線失敗時不會影響任何本機功能。
+- 桌面圖示採用簡約的線條設計，放在主畫面上不顯眼。
+
+## 圖示設計
+
+<img src="./public/icon-source.svg" width="72" height="72" alt="解放倡議手帳圖示" align="right" />
+
+圖示是一本附書籤緞帶的手帳，外框在右上角留了一個開口，頁面上的節律線一路向上，從開口穿出框外，末端是一顆光點。開啟 App 時的動畫也依照同樣的順序呈現：先描出手帳外框，書籤落下，接著畫出節律線，最後光點亮起。
+
+所有尺寸的圖示（Web PWA、favicon、Android 桌面圖示與啟動畫面）都由 [`scripts/generate-icons.mjs`](./scripts/generate-icons.mjs) 產生。要修改圖示，請調整腳本裡的 `GLYPH` 後執行 `npm run icons:generate`，不要手動替換個別 PNG。
 
 ## 技術架構
 
-| 層級 | 技術選型 |
+| 層級 | 技術 |
 | :--- | :--- |
-| 前端框架 | React 18 + TypeScript 5.8 + Vite 6 |
-| 狀態管理 | Zustand 5（`localStorage` 持久化 + 版本自動遷移 `migrate`） |
-| 樣式與圖示 | Tailwind CSS 3.4 + Lucide React |
-| PWA 離線支援 | `vite-plugin-pwa` (Workbox 靜態資源預快取) |
-| 跨平台原生層 | Capacitor 8 Android + 3 個自訂 Java 原生 Plugins |
+| 前端框架 | React 18、TypeScript 5.8、Vite 6 |
+| 狀態管理 | Zustand 5（`localStorage` 持久化，以 `migrate` 處理版本升級） |
+| 樣式與圖示 | Tailwind CSS 3.4、Lucide React |
+| 離線支援 | `vite-plugin-pwa`（Workbox 預先快取靜態資源） |
+| Android 原生層 | Capacitor 8，加上 3 個自訂 Java Plugin（檔案儲存、背景保活、懸浮計時窗） |
 
-## 快速開始（本地開發）
-
-### 環境需求
-- **Node.js** >= 20（建議 22+）
-- **Android APK 打包（選配）**：JDK 17（macOS 可執行 `brew install openjdk@17`）與 Android SDK（Platform 36 / Build-Tools 36.0.0）
-
-### 安裝與啟動
-
-```bash
-# 1. 安裝依賴
-npm install
-
-# 2. （選配）設定環境變數（僅可覆寫版本檢查網址）
-cp .env.example .env
-
-# 3. 啟動開發伺服器
-npm run dev
+```text
+src/
+├── pages/        總覽、記錄、我的，以及日曆、歷史、洞察子頁面
+├── components/   共用元件與設定面板
+├── store/        Zustand 狀態（核心紀錄在 useRecordStore.ts）
+├── lib/          統計工具與原生功能的橋接
+└── locales/      介面文案字典 zh-TW.json
+android/          Capacitor Android 專案與自訂 Plugin
+scripts/          版本同步、圖示產生、APK 打包
 ```
 
-### 常用指令
+## 本地開發
+
+需要 Node.js 20 以上（建議 22）。要打包 Android APK 的話，另外需要 JDK 17（macOS 可用 `brew install openjdk@17` 安裝）與 Android SDK（Platform 36、Build-Tools 36.0.0）。
+
+```bash
+npm install          # 安裝相依套件
+cp .env.example .env # 選用：只能覆寫版本檢查網址
+npm run dev          # 啟動開發伺服器
+```
 
 | 指令 | 說明 |
 | :--- | :--- |
-| `npm run dev` | 啟動 Vite 本地開發伺服器 |
-| `npm run check` | 執行 TypeScript 型別檢查 (`tsc -b --noEmit`) |
-| `npm run lint` | 執行 ESLint 程式碼檢查 |
-| `npm run build` | 型別檢查並打包生產環境 PWA 至 `dist/` |
-| `npm run version:sync -- <ver> [notes]` | 單一來源同步全專案 6 處版本號與更新說明 |
-| `npm run cap:sync` | 將 `dist/` 同步至 Capacitor Android 專案 |
-| `npm run apk:build` | macOS / Linux 一鍵建置前端並打包 `ziweiba.apk` |
+| `npm run dev` | 啟動 Vite 開發伺服器 |
+| `npm run check` | TypeScript 型別檢查，並確認程式碼用到的字典 key 都存在 |
+| `npm run lint` | ESLint 程式碼檢查 |
+| `npm run build` | 打包 PWA 到 `dist/` |
+| `npm run icons:generate` | 重新產生所有平台的 App 圖示 |
+| `npm run version:sync -- <ver> [notes]` | 同步全專案 6 處版本號與更新說明 |
+| `npm run cap:sync` | 把 `dist/` 同步到 Capacitor Android 專案 |
+| `npm run apk:build` | 在 macOS／Linux 一鍵建置前端並打包 `liberate.apk` |
 
-## GitHub Actions CI/CD 部署
+送出變更前，至少要通過 `npm run check && npm run lint && npm run build`。
 
-**自動部署與發版**：每次推送到 `main` 分支時，[deploy.yml](./.github/workflows/deploy.yml) 會自動：
-- 建置並部署最新 Web PWA 至 **GitHub Pages**
-- 編譯固定簽章 Android APK（`ziweiba.apk`），讀取 `public/version.json` 建立/更新對應 `v<version>` 的 **GitHub Release**
+## 部署與發版
+
+每次推送到 `main`，[deploy.yml](./.github/workflows/deploy.yml) 會自動把最新的 PWA 部署到 GitHub Pages，並編譯固定簽章的 Android APK（`liberate.apk`），再依 `public/version.json` 的版本號建立或更新對應的 `v<version>` GitHub Release。
+
+正式網址是 <https://liberate.asdtw.org/>，舊的 `/LUVSIC/` 子路徑仍可連線。
 
 ## 發布開發者公告
 
-App 沒有推播伺服器。要對使用者說話，請在 `public/version.json` 加上 `announcement` 欄位後推送到 `main`：
+App 沒有推播伺服器，要對使用者發布消息時，在 `public/version.json` 加上 `announcement` 欄位後推送到 `main`：
 
 ```json
 "announcement": {
@@ -82,16 +148,17 @@ App 沒有推播伺服器。要對使用者說話，請在 `public/version.json`
 }
 ```
 
-- Android App 與網頁版在啟動或從背景返回時讀取（一天最多一次），所以使用者最晚約一天後、下次開啟時才會看到。
-- 同一個 `id` 只會顯示一次；要發新公告請換一個新的 `id`，撤下公告就刪除整個欄位。
-- `title` 可省略（預設顯示「開發者公告」）；內容以純文字顯示，不支援連結或 HTML，最長 2000 字。
-- 有新版本時，原生 App 會先顯示更新提示，關閉後才顯示公告。
+- App 與網頁版在啟動或從背景回來時讀取，一天最多一次，所以使用者最晚約一天後、下次開啟時才會看到。
+- 同一個 `id` 只顯示一次。發新公告要換新的 `id`，撤下公告就刪掉整個欄位。
+- `title` 可以省略，預設顯示「開發者公告」。內容以純文字顯示，不支援連結或 HTML，最長 2000 字。
+- 有新版本時，Android App 會先顯示更新提示，關閉後才顯示公告。
 - `npm run version:sync` 會保留這個欄位，發版時記得確認公告是否還要留著。
 
-## AI 輔助維護（Antigravity & Claude Code）
+## AI 輔助維護
 
-本專案已針對 **Google Antigravity** 與 **Claude Code** 建立雙工具共用的規則與工作流：
-- **核心工程規範**：[AGENTS.md](./AGENTS.md)（Antigravity 自動載入）與 [CLAUDE.md](./CLAUDE.md)（Claude Code 自動載入並引用 `AGENTS.md`）。
-- **專用維護技能 / 斜線指令**：
-  - 發版與版本號同步：[`.agents/skills/release-version/SKILL.md`](./.agents/skills/release-version/SKILL.md) / Claude `/release`
-  - Android 原生層與 APK 打包：[`.agents/skills/android-capacitor/SKILL.md`](./.agents/skills/android-capacitor/SKILL.md) / Claude `/android-build`
+本專案替 Google Antigravity 與 Claude Code 準備了共用的規範與工作流程。核心規範寫在 [AGENTS.md](./AGENTS.md)，[CLAUDE.md](./CLAUDE.md) 會引用它。
+
+| 工作 | 規範 | Claude Code 指令 |
+| :--- | :--- | :--- |
+| 發版與版本號同步 | [`.agents/skills/release-version/SKILL.md`](./.agents/skills/release-version/SKILL.md) | `/release` |
+| Android 原生層與 APK 打包 | [`.agents/skills/android-capacitor/SKILL.md`](./.agents/skills/android-capacitor/SKILL.md) | `/android-build` |

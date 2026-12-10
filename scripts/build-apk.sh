@@ -71,7 +71,7 @@ chmod +x "$PROJECT_ROOT/android/gradlew"
 echo ""
 echo "=== [4/4] 複製輸出產物至專案根目錄 ==="
 APK_SRC="$PROJECT_ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
-APK_DST="$PROJECT_ROOT/ziweiba.apk"
+APK_DST="$PROJECT_ROOT/liberate.apk"
 cp "$APK_SRC" "$APK_DST"
 
 APK_SIZE="$(du -h "$APK_DST" | cut -f1)"

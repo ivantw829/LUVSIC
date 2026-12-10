@@ -40,4 +40,4 @@ description: >-
 
 5. **提交與觸發 CI/CD（依使用者指示決定是否 push）**
    - Commit 格式建議：`chore(release): v<新版本號>`
-   - 推送至 `main` 分支後，`.github/workflows/deploy.yml` 會自動部署 GitHub Pages 並以 `public/version.json` 的版本與說明建立 `v<新版本號>` GitHub Release 及上傳 `ziweiba.apk`。
+   - 推送至 `main` 分支後，`.github/workflows/deploy.yml` 會自動部署 GitHub Pages 並以 `public/version.json` 的版本與說明建立 `v<新版本號>` GitHub Release 及上傳 `liberate.apk`。

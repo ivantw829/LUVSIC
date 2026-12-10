@@ -11,10 +11,13 @@
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
-  <g fill="none" stroke="url(#ln)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M395.1 205.4 A148 148 0 1 1 306.6 116.9"/>
-    <path d="M108 256 C146 256 168 196 206 196 C252 196 260 316 306 316 C336 316 350 288 356 262"/>
+  <g transform="translate(-22 4)">
+    <g fill="none" stroke="url(#ln)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M262 110 H182 A30 30 0 0 0 152 140 V372 A30 30 0 0 0 182 402 H320 A30 30 0 0 0 350 372 V272"/>
+      <path d="M190 314 C208 314 214 276 234 276 C256 276 260 324 284 324 C318 324 322 236 366 184"/>
+    </g>
+    <path d="M194 104 H226 V178 L210 164 L194 178 Z" fill="#D9956A"/>
+    <circle cx="392" cy="150" r="15" fill="#F2C9A8"/>
   </g>
-  <circle cx="360.7" cy="151.3" r="13" fill="#F2C9A8"/>
   </g>
 </svg>

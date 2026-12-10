@@ -26,7 +26,7 @@
     "listSeparator": "、"
   },
   "app": {
-    "name": "自衛吧",
+    "name": "解放倡議手帳",
     "subtitle": "與自己相處的片刻"
   },
   "record": {
@@ -341,7 +341,7 @@
     "continue": "繼續計時",
     "finishRecord": "結束並記錄",
     "startedToast": "已開始計時",
-    "notifTitle": "自衛吧 · 計時中",
+    "notifTitle": "解放倡議手帳 · 計時中",
     "notifBody": "計時進行中，點按結束並記錄感受",
     "overlayTitle": "全域懸浮窗",
     "overlayDesc": "退出應用後仍顯示計時膠囊，可拖動；點方塊結束計時並自動開啟記錄感受頁",
@@ -404,12 +404,12 @@
     "hourUnit": "小時",
     "sound": "提示音",
     "sendTest": "發送一條測試通知",
-    "permissionNotGranted": "通知權限未開啟。請到手機「設定 → 應用程式 → 自衛吧 → 通知」打開通知權限，然後回到這裡點「重新請求權限」。",
+    "permissionNotGranted": "通知權限未開啟。請到手機「設定 → 應用程式 → 解放倡議手帳 → 通知」打開通知權限，然後回到這裡點「重新請求權限」。",
     "notSupported": "目前環境不支援系統通知。",
     "requestPermission": "重新請求通知權限",
     "backgroundDelivery": "提醒會在後臺按時推送，即使關閉 App 也能收到。",
     "browserNote": "提示：瀏覽器環境下通知僅在本應用程式打開時生效。關閉頁面後不會收到後臺提醒。",
-    "notifTitle": "自衛吧 · 該記錄了",
+    "notifTitle": "解放倡議手帳 · 該記錄了",
     "notifBody": "別忘了今天的這一筆，幾秒就好。"
   },
   "timerStart": {
@@ -441,7 +441,7 @@
     "label": "主要導覽"
   },
   "splash": {
-    "appName": "自衛吧",
+    "appName": "解放倡議手帳",
     "subtitle": "與自己相處的片刻",
     "message": "自慰不是羞恥的事。接納身體、溫柔對待自己，是一件值得被好好記錄的小事。",
     "tapToSkip": "輕觸跳過"

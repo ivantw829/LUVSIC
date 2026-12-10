@@ -2,8 +2,9 @@
 /**
  * 產生全專案的應用程式圖示（Web PWA + Android 原生）。
  *
- * 圖示概念「節律環」：一道開口的圓環象徵週期，節律波由圓環左側延伸穿過中心，
- * 末端指向環口外的光點（當下這一刻）。單一線條、圓角端點、暖琥珀色配深墨底。
+ * 圖示概念「解放倡議手帳」：一本附書籤緞帶的手帳，外框在右上角留出開口；
+ * 頁面上的節律線一路向上，從開口穿出框外，末端是一顆光點（掙脫框架的那一刻）。
+ * 單一線條、圓角端點、暖琥珀色配深墨底。
  *
  * 用法：node scripts/generate-icons.mjs
  * 修改圖示時只需調整下方 GLYPH，再重新執行本腳本。
@@ -24,11 +25,14 @@ const LINE_DEEP = "#D9956A";
 
 /** 以 512×512、中心 (256,256) 為座標系的圖形本體 */
 const GLYPH = `
-  <g fill="none" stroke="url(#ln)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M395.1 205.4 A148 148 0 1 1 306.6 116.9"/>
-    <path d="M108 256 C146 256 168 196 206 196 C252 196 260 316 306 316 C336 316 350 288 356 262"/>
-  </g>
-  <circle cx="360.7" cy="151.3" r="13" fill="${LINE_LIGHT}"/>`;
+  <g transform="translate(-22 4)">
+    <g fill="none" stroke="url(#ln)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M262 110 H182 A30 30 0 0 0 152 140 V372 A30 30 0 0 0 182 402 H320 A30 30 0 0 0 350 372 V272"/>
+      <path d="M190 314 C208 314 214 276 234 276 C256 276 260 324 284 324 C318 324 322 236 366 184"/>
+    </g>
+    <path d="M194 104 H226 V178 L210 164 L194 178 Z" fill="${LINE_DEEP}"/>
+    <circle cx="392" cy="150" r="15" fill="${LINE_LIGHT}"/>
+  </g>`;
 
 const DEFS = `
   <defs>

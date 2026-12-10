@@ -72,22 +72,24 @@ export default {
           "60%": { transform: "rotate(4deg)" },
           "75%": { transform: "rotate(-1.5deg)" },
         },
-        corkPop: {
-          "0%": { transform: "translateY(0) rotate(0deg)", opacity: "1" },
-          "100%": { transform: "translateY(-95px) rotate(32deg)", opacity: "0" },
+        drawLine: {
+          "0%": { strokeDashoffset: "1" },
+          "100%": { strokeDashoffset: "0" },
         },
-        starBurst: {
+        ribbonDrop: {
+          "0%": { transform: "scaleY(0)", opacity: "0" },
+          "70%": { transform: "scaleY(1.08)", opacity: "1" },
+          "100%": { transform: "scaleY(1)", opacity: "1" },
+        },
+        dotPop: {
           "0%": { transform: "scale(0)", opacity: "0" },
-          "35%": { opacity: "1" },
-          "100%": { transform: "scale(2.6)", opacity: "0" },
+          "60%": { transform: "scale(1.4)", opacity: "1" },
+          "100%": { transform: "scale(1)", opacity: "1" },
         },
-        bubbleBurst: {
-          "0%": { transform: "translate(0,0) scale(0.3)", opacity: "0" },
-          "25%": { opacity: "1" },
-          "100%": {
-            transform: "translate(var(--bx), var(--by)) scale(1.2)",
-            opacity: "0",
-          },
+        splashRipple: {
+          "0%": { transform: "scale(1)", opacity: "0" },
+          "10%": { transform: "scale(1.2)", opacity: "0.8" },
+          "100%": { transform: "scale(3.4)", opacity: "0" },
         },
         splashFade: {
           "0%,82%": { opacity: "1" },
@@ -102,9 +104,10 @@ export default {
         slideInRight: "slideInRight 0.32s cubic-bezier(0.22,1,0.36,1) both",
         slideUp: "slideUp 0.36s cubic-bezier(0.22,1,0.36,1) both",
         splashShake: "splashShake 0.7s ease-in-out both",
-        corkPop: "corkPop 0.5s cubic-bezier(0.4,0,0.2,1) both",
-        starBurst: "starBurst 0.6s ease-out both",
-        bubbleBurst: "bubbleBurst 1s ease-out both",
+        drawLine: "drawLine 0.8s cubic-bezier(0.65,0,0.35,1) both",
+        ribbonDrop: "ribbonDrop 0.45s cubic-bezier(0.22,1,0.36,1) both",
+        dotPop: "dotPop 0.45s cubic-bezier(0.22,1,0.36,1) both",
+        splashRipple: "splashRipple 0.9s ease-out both",
         splashFade: "splashFade 2.7s ease-in-out both",
       },
     },
