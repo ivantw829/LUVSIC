@@ -1,3 +1,5 @@
+import { t } from "@/store/useI18nStore";
+
 interface MaterialBarsProps {
   data: { name: string; count: number }[];
 }
@@ -6,7 +8,7 @@ export default function MaterialBars({ data }: MaterialBarsProps) {
   const max = Math.max(1, ...data.map((d) => d.count));
 
   if (data.length === 0) {
-    return <p className="text-sm text-muted">暂无材料记录。</p>;
+    return <p className="text-sm text-muted">{t("insights.noMaterials")}</p>;
   }
 
   return (

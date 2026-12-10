@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
-  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.1.0/ziweiba.apk",
-  "notes": "v0.1.0 新維護世代首發：\n\n· 專案由新維護者正式接手，版本號重新自 v0.1.0 起算（完整保留過往更新歷史於 CHANGELOG.md）\n· 重構雲端環境變數、版本同步與建置流程"
+  "version": "0.2.0",
+  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.2.0/ziweiba.apk",
+  "notes": "v0.2.0 介面全面翻新：\n\n· 總覽可直接開始計時或補錄，計時中即時顯示時間\n· 歷史依日期分組，日曆、洞察、我的頁面重新整理\n· 可上傳照片作為頭貼（只存在本機）\n· 密碼鎖輸入正確即自動解鎖\n· 修正時間少顯示小時、匯入錯誤檔案會清空紀錄、提醒通知重複等問題\n· 安全性更新：Capacitor 8.6.3，停用 Android 雲端自動備份"
 }

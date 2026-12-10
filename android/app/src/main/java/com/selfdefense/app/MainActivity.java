@@ -30,13 +30,6 @@ public class MainActivity extends BridgeActivity {
         handleDeepLinkIntent(intent);
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        // 兜底：若 onCreate 时 WebView 尚未加载完成，onResume 再注入一次
-        handleDeepLinkIntent(getIntent());
-    }
-
     /**
      * 捕获深链 intent，把完整 URL 注入 WebView 交给 JS 处理。
      * 深链形如：com.selfdefense.app://...（悬浮窗计时 / 计时通知等本机入口）
@@ -47,11 +40,15 @@ public class MainActivity extends BridgeActivity {
         if (uri == null) return;
         if (!DEEPLINK_SCHEME.equals(uri.getScheme())) return;
         final String url = uri.toString();
-        // 多次尝试注入：覆盖 WebView 页面尚未加载完成的时序窗口
+        // 消耗掉這次深連結：否則之後每次 Activity 重建 / 回前景都會讀到同一個 intent 而重複觸發
+        intent.setData(null);
+        // 多次尝试注入：覆盖冷啟動時 WebView 页面尚未加载完成的时序窗口
+        // （JS 端會對短時間內重複的同一深連結去重）
         injectDeepLink(url);
         if (getWindow() != null && getWindow().getDecorView() != null) {
-            getWindow().getDecorView().postDelayed(() -> injectDeepLink(url), 250);
-            getWindow().getDecorView().postDelayed(() -> injectDeepLink(url), 700);
+            for (long delay : new long[] {250, 700, 1500, 3000}) {
+                getWindow().getDecorView().postDelayed(() -> injectDeepLink(url), delay);
+            }
         }
     }
 

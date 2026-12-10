@@ -12,15 +12,18 @@
     "search": "Search",
     "refresh": "Refresh",
     "back": "Back",
+    "next": "Next",
     "done": "Done",
     "submit": "Submit",
     "none": "None",
     "justNow": "Just now",
     "current": "Current",
     "me": "Me",
+    "ordinal": "#",
     "undo": "Undo",
     "unknownError": "Unknown error",
-    "retry": "Retry"
+    "retry": "Retry",
+    "listSeparator": ", "
   },
   "app": {
     "name": "SelfCare",
@@ -37,12 +40,10 @@
     "startRealTimer": "Start real timer",
     "timerDesc": "Stop anytime after starting, duration is automatically recorded.",
     "start": "Start",
-    "timerAdvice": "We recommend tapping the timer button before you begin, then again to stop. This gives the most accurate duration. Forgot to time it? Scroll to the bottom of the page and use \"Add manual entry\".",
+    "timerAdvice": "Tap start before and stop when you're done for the most accurate duration. Forgot? Use “Log manually” below.",
     "totalTime": "Total time",
     "totalRecords": "Total records",
     "streakDays": "Day streak",
-    "expandManual": "Expand manual entry",
-    "collapseManual": "Collapse manual entry",
     "manualDesc": "Manually fill in date and duration",
     "nonTimerNotice": "The records below were added manually and are stored only on this device",
     "saveChanges": "Save changes",
@@ -69,7 +70,9 @@
     "updated": "Record updated",
     "manualSaved": "Recorded (manual entry)",
     "presetSaved": "Preset \"{0}\" saved",
-    "presetDeleted": "Preset \"{0}\" deleted"
+    "presetDeleted": "Preset \"{0}\" deleted",
+    "streakValue": "{0} days",
+    "timing": "Timing"
   },
   "profile": {
     "title": "Profile",
@@ -78,12 +81,10 @@
     "nicknamePlaceholder": "Enter nickname",
     "confirm": "Confirm",
     "processing": "Processing…",
-    "greetingWithStreak": "Hello today — {0}-day streak going",
-    "greetingFresh": "Hello today — let's start with one entry",
+    "greetingFresh": "let's start with one entry",
     "emojiAvatarCount": "Pick emoji avatar · {0} total",
     "generateFromInitial": "Generate from nickname first letter",
     "appearanceTheme": "Appearance · Theme color",
-    "appearanceDesc": "Theme, language, app icon, timer button",
     "customColor": "Custom",
     "customColorPlaceholder": "Enter any color",
     "moreSettings": "More settings",
@@ -91,16 +92,31 @@
     "passwordLockDesc": "Requires passcode on app launch",
     "reminder": "Reminder settings",
     "reminderDesc": "Daily / weekly / interval reminder to record",
+    "appearanceDesc": "Theme, language, app icon, timer button",
     "floatingTimer": "Floating timer button",
     "floatingTimerDesc": "Show or hide the in-app draggable timer button",
-    "dataExport": "Data export",
-    "dataExportDesc": "Export Excel backup file",
+    "dataExport": "Backup & data",
+    "dataExportDesc": "Export, import or delete records",
     "supportAuthor": "Support the author",
     "supportAuthorDesc": "Buy the author a coffee",
     "about": "About",
     "aboutDesc": "Version info and updates",
     "currentTextAvatar": "Current: initial gradient",
-    "pickColor": "Pick color"
+    "pickColor": "Pick color",
+    "uploadPhoto": "Upload photo",
+    "uploadError": {
+      "notImage": "Please choose an image file",
+      "tooLarge": "Image is too large. Please choose a file under 20 MB",
+      "decode": "Couldn't read this image. Try a JPG or PNG"
+    },
+    "greeting": "{0} — {1}",
+    "editNickname": "Edit nickname",
+    "groupPrivacy": "Privacy & data",
+    "groupGeneral": "General",
+    "groupAbout": "About",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "themeColor": "Accent color"
   },
   "keepalive": {
     "title": "Keep App Alive",
@@ -140,12 +156,15 @@
     "weeklyRhythm": "This week's rhythm",
     "sevenDays": "Past seven days",
     "weeklyCount": "Weekly count",
-    "noteThisTime": "Jot this one down",
-    "quickNoteHint": "Takes a few seconds — time, duration, materials",
     "recent": "Recent",
     "recentMoments": "Recent moments",
     "viewAll": "View all",
-    "emptyTip": "No entries yet. Start with one."
+    "emptyTip": "No entries yet. Start with one.",
+    "greetingLead": "{0},",
+    "dayTooltip": "{0} times",
+    "timerHint": "Auto-tracks duration",
+    "manualEntry": "Log manually",
+    "manualEntryHint": "Forgot the timer?"
   },
   "history": {
     "title": "History",
@@ -162,17 +181,21 @@
     "d4": "20–40",
     "d4Label": "Immersed",
     "d5": ">40",
-    "recordList": "Record list",
-    "totalCount": "{0} total entries",
+    "totalCount": "{0} records",
     "searchPlaceholder": "Search forms, tools, or notes",
     "emptyTip": "No entries yet. Your history will settle here.",
-    "noMatch": "No matching entries found."
+    "noMatch": "No matching entries found.",
+    "headingLead": "All ",
+    "headingEmphasis": "traces",
+    "clearSearch": "Clear search",
+    "matchCount": "{0} matches",
+    "loadMore": "Show more ({0} left)"
   },
   "insights": {
     "title": "Insights",
     "seeRhythm": "See the rhythm",
     "needMoreData": "Not enough data yet. Write a few entries in \"Record\" first — your rhythm will slowly emerge here.",
-    "healthTip": "✨ Tip: 15~20 minutes per session works best for most — relaxing without overdoing it. Listen to your body, don't chase the clock.",
+    "healthTip": "Tip: 15~20 minutes per session works best for most — relaxing without overdoing it. Listen to your body, don't chase the clock.",
     "totalCount": "Total times",
     "countUnit": "times",
     "totalDuration": "Total duration",
@@ -188,14 +211,14 @@
     "preference": "Preference",
     "formPreference": "Stimulation forms",
     "toolPreference": "Aids & tools",
-    "habit": "Habit",
-    "dailyReminderGoal": "Daily reminder & goal",
-    "data": "Data",
-    "backupClear": "Backup & clear",
     "localOnlyWarning": "All data is stored only in this device's browser. Export a backup before switching devices or clearing your browser.",
     "clearAllConfirm": "Clear all records?",
     "clearAllWarning": "This deletes all your records and cannot be undone. Exporting a backup first is recommended.",
-    "confirmClear": "Confirm clear"
+    "confirmClear": "Confirm clear",
+    "headingLead": "See the ",
+    "headingEmphasis": "rhythm",
+    "noMaterials": "No materials recorded yet.",
+    "hourTooltip": "{0}:00–{0}:59 · {1} times"
   },
   "calendar": {
     "title": "Calendar",
@@ -227,10 +250,15 @@
     "close": "Close",
     "count": "Times",
     "countUnit": "times",
+    "timesUnit": "{0}×",
     "totalDuration": "Total duration",
     "minuteUnit": "min",
     "average": "Average",
-    "noRecordDay": "No records this day — a quiet one."
+    "noRecordDay": "No records this day — a quiet one.",
+    "headingLead": "Marks of ",
+    "headingEmphasis": "time",
+    "prev": "Previous",
+    "next": "Next"
   },
   "settings": {
     "title": "Settings",
@@ -264,15 +292,13 @@
       "pinPlaceholder": "4-8 digits"
     },
     "dataExport": {
-      "title": "Data · Export",
+      "title": "Backup & data",
       "desc": "Export records for backup or migration. Excel is for viewing, JSON is for restoring/importing.",
       "exportExcel": "Export Excel",
       "exportJson": "Export JSON backup",
       "importJson": "Import JSON backup",
       "exportableCount": "{0} total entries available for export",
-      "exportBackup": "Export backup",
-      "import": "Import",
-      "clear": "Clear",
+      "clear": "Delete all records",
       "noRecordsToExport": "No records to export",
       "exportSuccess": "Backup exported",
       "exportFailed": "Export failed",
@@ -285,7 +311,13 @@
         "tools": "Aids & Tools",
         "note": "Note",
         "createdAt": "Created At"
-      }
+      },
+      "exportSection": "Export & import",
+      "exportJsonDesc": "Full backup you can restore on another device",
+      "exportExcelDesc": "Spreadsheet, easy to read",
+      "importJsonDesc": "Restore records from a JSON backup",
+      "dangerZone": "Danger zone",
+      "cleared": "All records deleted"
     },
     "language": {
       "title": "Language",
@@ -314,7 +346,7 @@
     "continue": "Continue",
     "finishRecord": "Finish & save",
     "startedToast": "Timer started",
-    "notifTitle": "SelfDefense · Timer running",
+    "notifTitle": "SelfCare · Timer running",
     "notifBody": "Timer running — tap to finish and record how it felt",
     "overlayTitle": "Global overlay",
     "overlayDesc": "Shows a draggable timer capsule even outside the app; tap the square to finish and open the feelings page",
@@ -329,7 +361,11 @@
     "wechat": "WeChat",
     "qrcodeComingSoon": "QR code coming soon",
     "qrcodeLoadFailed": "{0} QR code failed to load, try again later",
-    "qrcodeNotReady": "The author hasn't added the {0} QR code yet"
+    "qrcodeNotReady": "The author hasn't added the {0} QR code yet",
+    "qrcodeAlt": " QR code",
+    "headline": "If it kept you company for a while",
+    "subtitle": "All features are free — support is entirely optional",
+    "footer": "Long-press the image to save it to your photos"
   },
   "empty": {
     "label": "Empty"
@@ -352,7 +388,9 @@
     "restored": "Restored",
     "deleteTitle": "Delete this entry?",
     "deleteMessage": "Within 5 seconds, tap \"Undo\" to restore. After that, it cannot be recovered.",
-    "confirmDelete": "Confirm delete"
+    "confirmDelete": "Confirm delete",
+    "sourceTimer": "Timed session",
+    "sourceManual": "Manual entry"
   },
   "reminder": {
     "title": "Reminder",
@@ -375,7 +413,9 @@
     "notSupported": "System notifications are not supported in the current environment.",
     "requestPermission": "Request notification permission again",
     "backgroundDelivery": "Reminders are pushed on schedule in the background, even when the app is closed.",
-    "browserNote": "Note: in browser environments, notifications only work while this app is open. No background reminders are delivered after the page is closed."
+    "browserNote": "Note: in browser environments, notifications only work while this app is open. No background reminders are delivered after the page is closed.",
+    "notifTitle": "SelfCare · Time to log",
+    "notifBody": "Don't forget today's entry — it only takes a few seconds."
   },
   "timerStart": {
     "title": "Start timer",
@@ -385,23 +425,25 @@
     "forms": "Stimulation forms",
     "tools": "Aids & tools",
     "needAtLeastOne": "Please select at least one form or tool",
-    "start": "Start timer"
+    "start": "Start timer",
+    "started": "Timer started"
   },
   "timerStop": {
     "title": "Time's up",
     "desc": "Jot down how this felt — just a few seconds",
     "discard": "Discard",
     "save": "Save entry",
-    "summaryFormat": "{0} sec · {1} · {2}",
-    "forms": "Forms",
-    "tools": "Tools",
     "feelings": "Feelings right now",
-    "feelingsPlaceholder": "Bodily sensations, thoughts, the atmosphere around you…"
+    "feelingsPlaceholder": "Bodily sensations, thoughts, the atmosphere around you…",
+    "saved": "Session saved",
+    "discarded": "Session discarded",
+    "confirmDiscard": "Discard?"
   },
   "bottomNav": {
     "overview": "Overview",
     "record": "Record",
-    "profile": "Profile"
+    "profile": "Profile",
+    "label": "Main navigation"
   },
   "splash": {
     "appName": "SelfCare",
@@ -414,9 +456,9 @@
     "lockedHint": "Passcode lock is on — unlock to continue",
     "showPassword": "Show passcode",
     "hidePassword": "Hide passcode",
-    "backspace": "⌫",
     "unlock": "Unlock",
-    "verifying": "Verifying…"
+    "verifying": "Verifying…",
+    "backspaceLabel": "Delete digit"
   },
   "pwaUpdate": {
     "title": "New version available",
@@ -459,13 +501,33 @@
     "intervalDaysAgo": "{0} day ago",
     "intervalMonthsAgo": "{0} month ago",
     "relativeToday": "Today {0}",
-    "relativeYesterday": "Yesterday {0}"
+    "relativeYesterday": "Yesterday {0}",
+    "durationHMS": "{0}h {1}m {2}s",
+    "durationHM": "{0}h {1}m",
+    "durationH": "{0} hr",
+    "durationMS": "{0}m {1}s",
+    "durationM": "{0} min",
+    "weekdayLabel": "{0}",
+    "elapsedMinutes": "{0} min",
+    "elapsedHM": "{0} hr {1} min",
+    "elapsedH": "{0} hr",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "toast": {
-    "actionLabel": "{0}"
+    "actionLabel": "{0}",
+    "textAvatarSwitched": "Switched to nickname initial avatar",
+    "photoAvatarSet": "Photo avatar set"
   },
   "confirmDialog": {
     "confirm": "Confirm",
     "cancel": "Cancel"
+  },
+  "themes": {
+    "ember": "Ember",
+    "moon": "Moonlight",
+    "moss": "Moss",
+    "rose": "Rose",
+    "violet": "Violet"
   }
 }

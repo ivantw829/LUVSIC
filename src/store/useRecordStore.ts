@@ -52,6 +52,45 @@ function splitMaterials(materials: string[] | undefined): { forms: string[]; too
   return { forms, tools };
 }
 
+/** 舊版或外部匯入的紀錄：欄位可能缺漏或型別不符 */
+type LegacyRecord = Partial<Record<keyof RecordEntry, unknown>> & { materials?: unknown };
+
+const toStringList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+/**
+ * 把任意來源（舊版持久化資料 / 匯入的備份檔）的紀錄正規化為 RecordEntry。
+ * 時間戳無效者回傳 null（交由呼叫端過濾），避免統計與圖表出現 NaN。
+ */
+function normalizeRecord(raw: unknown): RecordEntry | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as LegacyRecord;
+  const isValidTs = (v: number) => Number.isFinite(v) && v > 0;
+  // 發生時間缺失時退回建立時間，盡量保住使用者的紀錄；兩者皆無效才捨棄
+  const timestamp = isValidTs(Number(r.timestamp)) ? Number(r.timestamp) : Number(r.createdAt);
+  if (!isValidTs(timestamp)) return null;
+  // 兼容旧格式：只有 materials，拆分为 forms / tools
+  const { forms: f2, tools: t2 } = splitMaterials(toStringList(r.materials));
+  const createdAt = Number(r.createdAt);
+  const duration = Number(r.duration);
+  return {
+    id: typeof r.id === "string" && r.id ? r.id : genId(),
+    timestamp,
+    duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+    forms: [...new Set([...toStringList(r.forms), ...f2])],
+    tools: [...new Set([...toStringList(r.tools), ...t2])],
+    note: typeof r.note === "string" && r.note ? r.note : undefined,
+    createdAt: isValidTs(createdAt) ? createdAt : timestamp,
+    // 旧数据（v5 之前）没有来源标记，一律按"补录"计
+    isTimerEntry: r.isTimerEntry === true,
+  };
+}
+
+function normalizeRecords(list: unknown): RecordEntry[] {
+  if (!Array.isArray(list)) return [];
+  return list.map(normalizeRecord).filter((r): r is RecordEntry => r !== null);
+}
+
 interface RecordState {
   records: RecordEntry[];
   settings: Settings;
@@ -78,7 +117,8 @@ interface RecordState {
   addPreset: (name: string, forms: string[], tools: string[]) => void;
   removePreset: (id: string) => void;
 
-  importData: (records: RecordEntry[]) => void;
+  /** 以備份檔內容取代全部紀錄；回傳實際匯入（通過驗證）的筆數，0 筆有效時不覆蓋現有資料 */
+  importData: (records: unknown[]) => number;
   exportData: () => RecordEntry[];
 
   /** 危险：彻底清空本地记录/设置/预设（并清除旧版遗留的 zwba_deleted） */
@@ -196,26 +236,13 @@ export const useRecordStore = create<RecordState>()(
           settings: { ...state.settings, presets: state.settings.presets.filter((p) => p.id !== id) },
         })),
 
-      importData: (records) =>
-        set({
-          records: records.map((r: any) => {
-            // 兼容旧格式：只有 materials
-            const forms = Array.isArray(r.forms) ? r.forms : [];
-            const tools = Array.isArray(r.tools) ? r.tools : [];
-            const { forms: f2, tools: t2 } = splitMaterials(r.materials);
-            return {
-              id: r.id || genId(),
-              timestamp: r.timestamp,
-              duration: Number(r.duration) || 0,
-              forms: [...new Set([...forms, ...f2])],
-              tools: [...new Set([...tools, ...t2])],
-              note: r.note,
-              createdAt: r.createdAt || Date.now(),
-              // 旧数据全部按"补录"计（没有计时器来源），用户重新用按钮计时会新建 true 的记录
-              isTimerEntry: Boolean(r.isTimerEntry),
-            };
-          }),
-        }),
+      importData: (records) => {
+        const normalized = normalizeRecords(records);
+        // 檔案裡有東西卻沒有任何有效紀錄 → 視為選錯檔，保留現有資料不覆蓋
+        if (records.length > 0 && normalized.length === 0) return 0;
+        set({ records: normalized });
+        return normalized.length;
+      },
 
       exportData: () => get().records,
 
@@ -236,9 +263,11 @@ export const useRecordStore = create<RecordState>()(
       version: 6,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ records: state.records, settings: state.settings }),
-      migrate: (persisted: any) => {
-        // 处理版本缺失或低版本
-        const s = persisted?.settings ?? {};
+      migrate: (persistedRaw: unknown) => {
+        // 处理版本缺失或低版本（舊資料欄位型別不可信，逐一驗證）
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const persisted = (persistedRaw ?? {}) as { records?: unknown; settings?: any };
+        const s = persisted.settings ?? {};
         // v4：移除已废弃的 dailyGoal 字段
         const { dailyGoal: _droppedGoal, ...restSettings } = s;
 
@@ -272,20 +301,8 @@ export const useRecordStore = create<RecordState>()(
           },
         };
 
-        // 迁移 records：如果有 materials 字段但没有 forms/tools，则拆分
-        const records = Array.isArray(persisted?.records) ? persisted.records : [];
-        const migratedRecords = records.map((r: any) => {
-          let rec: any = r;
-          if (!(rec.forms || rec.tools)) {
-            const { forms, tools } = splitMaterials(rec.materials);
-            rec = { ...rec, forms, tools };
-          }
-          // v5：新增 isTimerEntry 字段，旧数据默认 false（补录）
-          if (typeof rec.isTimerEntry !== "boolean") {
-            rec = { ...rec, isTimerEntry: false };
-          }
-          return rec;
-        });
+        // 迁移 records：materials 拆分为 forms/tools、补齐 isTimerEntry（v5）、过滤无效时间戳
+        const migratedRecords = normalizeRecords(persisted.records);
 
         return {
           ...persisted,

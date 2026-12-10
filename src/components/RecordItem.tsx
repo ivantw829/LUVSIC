@@ -1,7 +1,8 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Timer } from "lucide-react";
 import type { RecordEntry } from "@/types";
-import { formatDuration, relativeTime } from "@/lib/date";
+import { formatDurationCompact, relativeTime } from "@/lib/date";
 import { t } from "@/store/useI18nStore";
+import Metric from "@/components/Metric";
 
 interface RecordItemProps {
   record: RecordEntry;
@@ -15,44 +16,30 @@ export default function RecordItem({ record, onOpen }: RecordItemProps) {
   return (
     <button
       onClick={() => onOpen(record)}
-      className="group surface surface-hover flex w-full items-center gap-4 p-4 text-left"
+      className="group surface surface-hover flex w-full items-center gap-3.5 p-3.5 text-left active:scale-[0.995]"
     >
-      <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-full border border-amber/30 bg-amber/10">
-        <span className="stat-number text-base leading-none text-amber-glow">
-          {formatDuration(record.duration)}
-        </span>
+      <div className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-amber/25 bg-amber/10 px-1 text-center text-amber-glow">
+        <Metric value={formatDurationCompact(record.duration)} numClass="text-base" unitClass="text-[10px]" className="justify-center gap-y-0.5" />
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-sm text-cream">
+        <div className="flex items-center gap-1.5 text-sm text-cream">
           <span className="truncate">{relativeTime(record.timestamp)}</span>
+          {record.isTimerEntry && <Timer size={12} className="shrink-0 text-muted" aria-label={t("recordDetail.sourceTimer")} />}
         </div>
         {(hasForms || hasTools) && (
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {hasForms &&
-              record.forms.map((f) => (
-                <span
-                  key={`f-${f}`}
-                  className="rounded-full border border-amber/30 bg-amber/10 px-2 py-0.5 text-[10px] text-amber-glow"
-                >
-                  {f}
-                </span>
-              ))}
-            {hasTools &&
-              record.tools.map((t) => (
-                <span
-                  key={`t-${t}`}
-                  className="rounded-full bg-ink-800 px-2 py-0.5 text-[10px] text-mist"
-                >
-                  {t}
-                </span>
-              ))}
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {record.forms.map((f) => (
+              <span key={`f-${f}`} className="tag-form">{f}</span>
+            ))}
+            {record.tools.map((tool) => (
+              <span key={`t-${tool}`} className="tag-tool">{tool}</span>
+            ))}
           </div>
         )}
         {record.note && (
-          <p className="mt-1 truncate text-xs text-muted italic">{t('recordItem.noteFormat', record.note)}</p>
+          <p className="mt-1.5 truncate text-xs text-muted">{t('recordItem.noteFormat', record.note)}</p>
         )}
-        <span className="sr-only">{formatDuration(record.duration)}</span>
       </div>
 
       <ChevronRight

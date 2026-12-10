@@ -12,15 +12,18 @@
     "search": "搜尋",
     "refresh": "重新整理",
     "back": "返回",
+    "next": "下一頁",
     "done": "完成",
     "submit": "提交",
     "none": "無",
     "justNow": "剛剛",
     "current": "目前",
     "me": "我",
+    "ordinal": "第",
     "undo": "撤銷",
     "unknownError": "未知錯誤",
-    "retry": "重試"
+    "retry": "重試",
+    "listSeparator": "、"
   },
   "app": {
     "name": "自衛吧",
@@ -37,12 +40,10 @@
     "startRealTimer": "開始真實計時",
     "timerDesc": "開始後隨時停止，時長自動記錄。",
     "start": "開始",
-    "timerAdvice": "建議每次開始前按一下計時按鈕，結束時再點停止，這樣記錄的時長最準確。忘記計時了？翻到頁面底部的「補錄一條」。",
+    "timerAdvice": "開始前按一下、結束時再停止，時長最準確。忘了計時？可以用下方的「補錄一筆」。",
     "totalTime": "計時累計",
     "totalRecords": "總記錄",
     "streakDays": "連續打卡",
-    "expandManual": "展開補錄一條",
-    "collapseManual": "收起補錄一條",
     "manualDesc": "手動填寫時間和時長",
     "nonTimerNotice": "以下為手動補錄的紀錄，僅儲存在本機供回顧",
     "saveChanges": "儲存修改",
@@ -69,7 +70,9 @@
     "updated": "已更新記錄",
     "manualSaved": "已記錄（補錄）",
     "presetSaved": "已儲存預設「{0}」",
-    "presetDeleted": "已刪除預設「{0}」"
+    "presetDeleted": "已刪除預設「{0}」",
+    "streakValue": "{0} 天",
+    "timing": "計時中"
   },
   "profile": {
     "title": "個人",
@@ -78,12 +81,10 @@
     "nicknamePlaceholder": "輸入暱稱",
     "confirm": "確定",
     "processing": "處理中…",
-    "greetingWithStreak": "今日好，已連續記錄 {0} 天",
-    "greetingFresh": "今日好，從一次開始",
+    "greetingFresh": "從一次開始",
     "emojiAvatarCount": "選表情頭像 · 共 {0} 個",
     "generateFromInitial": "用暱稱首字產生",
     "appearanceTheme": "外觀 · 主題色",
-    "appearanceDesc": "主題、語言、圖示、計時按鈕",
     "customColor": "自訂義",
     "customColorPlaceholder": "輸入任意顏色",
     "moreSettings": "更多設定",
@@ -91,16 +92,31 @@
     "passwordLockDesc": "應用程式啟動時需要密碼",
     "reminder": "提醒設定",
     "reminderDesc": "每日/每週/間隔提醒記錄",
+    "appearanceDesc": "主題、語言、圖示、計時按鈕",
     "floatingTimer": "浮動計時按鈕",
     "floatingTimerDesc": "開啟/關閉應用內可拖動計時按鈕",
-    "dataExport": "資料匯出",
-    "dataExportDesc": "匯出 Excel 備份檔案",
+    "dataExport": "資料備份",
+    "dataExportDesc": "匯出、匯入與清空記錄",
     "supportAuthor": "支持作者",
     "supportAuthorDesc": "請作者喝杯咖啡",
     "about": "關於",
     "aboutDesc": "版本資訊與更新",
     "currentTextAvatar": "目前：首字母漸層",
-    "pickColor": "選取顏色"
+    "pickColor": "選取顏色",
+    "uploadPhoto": "上傳照片",
+    "uploadError": {
+      "notImage": "請選擇圖片檔",
+      "tooLarge": "圖片太大，請選擇 20 MB 以下的檔案",
+      "decode": "無法讀取這張圖片，請換成 JPG 或 PNG"
+    },
+    "greeting": "{0}好，{1}",
+    "editNickname": "編輯暱稱",
+    "groupPrivacy": "隱私與資料",
+    "groupGeneral": "一般",
+    "groupAbout": "關於",
+    "statusOn": "已開啟",
+    "statusOff": "未開啟",
+    "themeColor": "主題色"
   },
   "keepalive": {
     "title": "後台保活",
@@ -140,12 +156,15 @@
     "weeklyRhythm": "本週節律",
     "sevenDays": "七日之間",
     "weeklyCount": "本週次數",
-    "noteThisTime": "記下這一次",
-    "quickNoteHint": "幾秒就好，時間、時長、材料",
     "recent": "近期",
     "recentMoments": "最近的片刻",
     "viewAll": "查看全部",
-    "emptyTip": "還沒有記錄，從一次開始。"
+    "emptyTip": "還沒有記錄，從一次開始。",
+    "greetingLead": "{0}，",
+    "dayTooltip": "{0} 次",
+    "timerHint": "時長自動記錄",
+    "manualEntry": "補錄一筆",
+    "manualEntryHint": "忘了計時也沒關係"
   },
   "history": {
     "title": "歷史",
@@ -162,17 +181,21 @@
     "d4": "20-40",
     "d4Label": "沉溺",
     "d5": ">40",
-    "recordList": "記錄列表",
-    "totalCount": "共 {0} 條",
+    "totalCount": "共 {0} 筆",
     "searchPlaceholder": "搜尋形式、道具或備註",
     "emptyTip": "還沒有記錄，歷史會在這裡沉澱。",
-    "noMatch": "沒有匹配的記錄。"
+    "noMatch": "沒有匹配的記錄。",
+    "headingLead": "全部",
+    "headingEmphasis": "痕跡",
+    "clearSearch": "清除搜尋",
+    "matchCount": "找到 {0} 筆",
+    "loadMore": "顯示更多（還有 {0} 筆）"
   },
   "insights": {
     "title": "洞察",
     "seeRhythm": "看見節律",
     "needMoreData": "還沒有足夠的資料。先在「記錄」裡寫下幾次，這裡會慢慢浮現你的節律。",
-    "healthTip": "✨ 小提示：單次時長 15~20 分鐘左右最好哦，既放鬆又不傷身。以身體舒服為準，不用追求時長。",
+    "healthTip": "小提示：單次時長 15~20 分鐘左右最好哦，既放鬆又不傷身。以身體舒服為準，不用追求時長。",
     "totalCount": "總次數",
     "countUnit": "次",
     "totalDuration": "總時長",
@@ -188,14 +211,14 @@
     "preference": "偏好",
     "formPreference": "刺激形式",
     "toolPreference": "輔助道具",
-    "habit": "習慣",
-    "dailyReminderGoal": "每日提醒與目標",
-    "data": "資料",
-    "backupClear": "備份與清空",
     "localOnlyWarning": "所有資料僅儲存在這台裝置的瀏覽器裡。換裝置或清理瀏覽器前，請匯出備份。",
     "clearAllConfirm": "清空全部記錄？",
     "clearAllWarning": "這將刪除你所有的記錄，且無法復原。建議先匯出備份。",
-    "confirmClear": "確認清空"
+    "confirmClear": "確認清空",
+    "headingLead": "看見",
+    "headingEmphasis": "節律",
+    "noMaterials": "暫無材料紀錄。",
+    "hourTooltip": "{0}:00 - {0}:59  共 {1} 次"
   },
   "calendar": {
     "title": "日曆",
@@ -227,10 +250,15 @@
     "close": "關閉",
     "count": "次數",
     "countUnit": "次",
+    "timesUnit": "{0}次",
     "totalDuration": "總時長",
     "minuteUnit": "分",
     "average": "平均",
-    "noRecordDay": "這天還沒有記錄，是平靜的一天。"
+    "noRecordDay": "這天還沒有記錄，是平靜的一天。",
+    "headingLead": "歲月",
+    "headingEmphasis": "刻度",
+    "prev": "上一頁",
+    "next": "下一頁"
   },
   "settings": {
     "title": "設定",
@@ -264,15 +292,13 @@
       "pinPlaceholder": "4-8 位"
     },
     "dataExport": {
-      "title": "資料 · 匯出",
+      "title": "資料備份",
       "desc": "匯出記錄用於備份或遷移。Excel 適合查看，JSON 適合恢復匯入。",
       "exportExcel": "匯出 Excel",
       "exportJson": "匯出 JSON 備份",
       "importJson": "匯入 JSON 備份",
       "exportableCount": "共 {0} 條記錄可匯出",
-      "exportBackup": "匯出備份",
-      "import": "匯入",
-      "clear": "清空",
+      "clear": "清空全部記錄",
       "noRecordsToExport": "暫無記錄可匯出",
       "exportSuccess": "已匯出備份",
       "exportFailed": "匯出失敗",
@@ -285,7 +311,13 @@
         "tools": "輔助道具",
         "note": "備註",
         "createdAt": "記錄建立時間"
-      }
+      },
+      "exportSection": "匯出與匯入",
+      "exportJsonDesc": "完整備份，可在新裝置匯入還原",
+      "exportExcelDesc": "表格格式，方便自己查看",
+      "importJsonDesc": "從 JSON 備份檔還原記錄",
+      "dangerZone": "危險操作",
+      "cleared": "已清空全部記錄"
     },
     "language": {
       "title": "語言 · Language",
@@ -329,7 +361,11 @@
     "wechat": "微信",
     "qrcodeComingSoon": "QR Code 即將上線",
     "qrcodeLoadFailed": "{0}收款碼載入失敗，稍後再試",
-    "qrcodeNotReady": "作者還沒把{0}收款碼放進來"
+    "qrcodeNotReady": "作者還沒把{0}收款碼放進來",
+    "qrcodeAlt": "收款碼",
+    "headline": "如果它陪你度過了一些時刻",
+    "subtitle": "App 功能完全免費（非強制付費）",
+    "footer": "長按圖片可儲存到相簿"
   },
   "empty": {
     "label": "Empty"
@@ -352,7 +388,9 @@
     "restored": "已恢復",
     "deleteTitle": "刪除這筆記錄？",
     "deleteMessage": "刪除後 5 秒內可點「撤銷」恢復，超過後無法找回。",
-    "confirmDelete": "確認刪除"
+    "confirmDelete": "確認刪除",
+    "sourceTimer": "計時記錄",
+    "sourceManual": "手動補錄"
   },
   "reminder": {
     "title": "提醒",
@@ -375,7 +413,9 @@
     "notSupported": "目前環境不支援系統通知。",
     "requestPermission": "重新請求通知權限",
     "backgroundDelivery": "提醒會在後臺按時推送，即使關閉 App 也能收到。",
-    "browserNote": "提示：瀏覽器環境下通知僅在本應用程式打開時生效。關閉頁面後不會收到後臺提醒。"
+    "browserNote": "提示：瀏覽器環境下通知僅在本應用程式打開時生效。關閉頁面後不會收到後臺提醒。",
+    "notifTitle": "自衛吧 · 該記錄了",
+    "notifBody": "別忘了今天的這一筆，幾秒就好。"
   },
   "timerStart": {
     "title": "開始計時",
@@ -385,23 +425,25 @@
     "forms": "刺激形式",
     "tools": "輔助道具",
     "needAtLeastOne": "請至少選擇一項形式或道具",
-    "start": "開始計時"
+    "start": "開始計時",
+    "started": "已開始計時"
   },
   "timerStop": {
     "title": "時間到了",
     "desc": "記錄這次感受，幾秒就好",
     "discard": "丟棄",
     "save": "儲存記錄",
-    "summaryFormat": "{0}秒 · {1} · {2}",
-    "forms": "形式",
-    "tools": "道具",
     "feelings": "此刻的感受",
-    "feelingsPlaceholder": "身體的感受、心裡的想法、環境的氛圍……"
+    "feelingsPlaceholder": "身體的感受、心裡的想法、環境的氛圍……",
+    "saved": "已儲存這次記錄",
+    "discarded": "已丟棄本次計時",
+    "confirmDiscard": "確定丟棄？"
   },
   "bottomNav": {
-    "overview": "概覽",
+    "overview": "總覽",
     "record": "記錄",
-    "profile": "我的"
+    "profile": "我的",
+    "label": "主要導覽"
   },
   "splash": {
     "appName": "自衛吧",
@@ -414,9 +456,9 @@
     "lockedHint": "密碼鎖已開啟，解鎖後可使用",
     "showPassword": "顯示密碼",
     "hidePassword": "隱藏密碼",
-    "backspace": "⌫",
     "unlock": "解鎖",
-    "verifying": "驗證中…"
+    "verifying": "驗證中…",
+    "backspaceLabel": "刪除一位"
   },
   "pwaUpdate": {
     "title": "有新版本了",
@@ -459,13 +501,33 @@
     "intervalDaysAgo": "{0}天前",
     "intervalMonthsAgo": "{0}個月前",
     "relativeToday": "今天 {0}",
-    "relativeYesterday": "昨天 {0}"
+    "relativeYesterday": "昨天 {0}",
+    "durationHMS": "{0}時{1}分{2}秒",
+    "durationHM": "{0}時{1}分",
+    "durationH": "{0}小時",
+    "durationMS": "{0}分{1}秒",
+    "durationM": "{0}分",
+    "weekdayLabel": "週{0}",
+    "elapsedMinutes": "{0}分鐘",
+    "elapsedHM": "{0}小時{1}分",
+    "elapsedH": "{0}小時",
+    "today": "今天",
+    "yesterday": "昨天"
   },
   "toast": {
-    "actionLabel": "{0}"
+    "actionLabel": "{0}",
+    "textAvatarSwitched": "已切換為暱稱首字漸層頭像",
+    "photoAvatarSet": "已換成照片頭像"
   },
   "confirmDialog": {
     "confirm": "確認",
     "cancel": "取消"
+  },
+  "themes": {
+    "ember": "燭火",
+    "moon": "月白",
+    "moss": "苔蘚",
+    "rose": "玫瑰",
+    "violet": "紫羅蘭"
   }
 }

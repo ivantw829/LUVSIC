@@ -72,6 +72,50 @@
     font-family: inherit;
   }
 
+  /* 行動裝置：移除點按時的灰色高亮、消除 300ms 雙擊延遲 */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  [role="button"],
+  a,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* 鍵盤操作時才顯示的焦點框（滑鼠 / 觸控不顯示） */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.8);
+    outline-offset: 2px;
+    border-radius: 0.75rem;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* 標題斷行平衡，避免中文標題最後一行只剩一個字 */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* 段落避免最後一行只剩一兩個字（如「錄。」） */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* 系統開啟「減少動態效果」時，關閉裝飾性動畫 */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   /* 数字输入框去掉默认增减按钮 */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
@@ -105,5 +149,58 @@
 
   .stat-number {
     @apply font-mono tabular-nums;
+  }
+
+  /* ---- 共用按鈕 ---- */
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full text-sm font-medium transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-amber px-5 py-3 text-ink-950 shadow-glow hover:bg-amber-glow;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-ink-800/60 px-4 py-2.5 text-mist hover:border-amber/40 hover:text-amber-glow;
+  }
+  .btn-ghost {
+    @apply btn px-3 py-2 text-muted hover:bg-ink-800 hover:text-mist;
+  }
+  .btn-danger {
+    @apply btn border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-red-300 hover:bg-red-500/20;
+  }
+  .icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink-800 hover:text-mist active:scale-95;
+  }
+
+  /* ---- 共用輸入框 ---- */
+  .field-input {
+    @apply w-full rounded-xl border border-line bg-ink-900 px-3 py-2.5 text-sm text-cream outline-none transition-colors placeholder:text-muted/60 focus:border-amber/50 focus:ring-2 focus:ring-amber/15;
+  }
+
+  /* ---- 標籤（形式 / 道具） ---- */
+  .tag-form {
+    @apply rounded-full border border-amber/30 bg-amber/10 px-2 py-0.5 text-[11px] leading-4 text-amber-glow;
+  }
+  .tag-tool {
+    @apply rounded-full bg-ink-700/80 px-2 py-0.5 text-[11px] leading-4 text-mist;
+  }
+
+  /* 主畫面標題 */
+  .page-title {
+    @apply font-display text-[2rem] font-medium leading-tight text-cream sm:text-4xl;
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }

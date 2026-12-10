@@ -10,10 +10,12 @@ export default function PWAUpdatePrompt() {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegisteredSW(url) {
-      if (url) {
-        console.log("SW registered:", url);
-      }
+    // 長時間開著的 PWA 每小時檢查一次新版本（離線時靜默失敗）
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      setInterval(() => {
+        if (navigator.onLine) registration.update().catch(() => undefined);
+      }, 60 * 60 * 1000);
     },
   });
 
@@ -29,7 +31,7 @@ export default function PWAUpdatePrompt() {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-amber/40 bg-ink-900/95 px-4 py-3 shadow-glow backdrop-blur-md animate-riseIn">
+    <div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-amber/40 bg-ink-900/95 px-4 py-3 shadow-glow backdrop-blur-md animate-riseIn">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber/20 text-amber-glow">
         <RefreshCw size={18} />
       </div>
@@ -39,6 +41,7 @@ export default function PWAUpdatePrompt() {
       </div>
       <button
         onClick={handleDismiss}
+        aria-label={t("common.close")}
         className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-ink-800 hover:text-mist"
       >
         <X size={14} />

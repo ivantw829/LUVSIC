@@ -21,8 +21,8 @@ const BUBBLES: { bx: string; by: string; r: number; delay: number }[] = [
 
 export default function Splash({ onDone }: SplashProps) {
   useEffect(() => {
-    const t = setTimeout(onDone, 2700);
-    return () => clearTimeout(t);
+    const timer = setTimeout(onDone, 2700);
+    return () => clearTimeout(timer);
   }, [onDone]);
 
   return (

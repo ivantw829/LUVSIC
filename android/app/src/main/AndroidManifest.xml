@@ -20,8 +20,11 @@
          我们的悬浮计时窗即属于此类，自动授予，不会向用户弹窗。 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
+    <!-- allowBackup=false：隱私紅線，紀錄（WebView localStorage）不得經 Android 自動備份上傳至雲端；
+         使用者可用 App 內「匯出 JSON 備份」自行搬移資料 -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -35,16 +38,8 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
-
-            <!-- 深链：悬浮窗计时 / 计时通知等本机入口拉起 App（com.selfdefense.app://） -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="com.selfdefense.app"
-                    android:host="auth" />
-            </intent-filter>
+            <!-- 悬浮窗计时 / 计时通知以 explicit intent 带 com.selfdefense.app://floating/* 拉起本 Activity，
+                 不需要对外公开的 BROWSABLE intent-filter（旧版 Supabase 信箱验证回跳用的 auth 入口已移除）。 -->
         </activity>
 
         <!-- 全局悬浮计时窗：前台服务（specialUse 类型，API 34+ 要求声明 subtype） -->

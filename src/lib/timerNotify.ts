@@ -73,8 +73,17 @@ async function onTimerStopped() {
 }
 
 /** floating 深链：com.selfdefense.app://floating/open|stop（MainActivity 注入） */
+// MainActivity 會在冷啟動時重試注入多次，同一深連結短時間內只處理一次
+let lastLink = "";
+let lastLinkAt = 0;
+const DEEPLINK_DEDUPE_MS = 5000;
+
 function handleFloatingLink(url?: string) {
   if (!url || !url.startsWith("com.selfdefense.app://floating/")) return;
+  const now = Date.now();
+  if (url === lastLink && now - lastLinkAt < DEEPLINK_DEDUPE_MS) return;
+  lastLink = url;
+  lastLinkAt = now;
   if (!url.endsWith("/stop")) return; // open：仅拉起 App，无额外动作
   const { timer, openTimerStop } = useUIStore.getState();
   if (!timer.running || timer.startTime === null) return;
@@ -104,7 +113,7 @@ export function setupTimerNotification() {
   });
 
   // --- 2a. floating 深链（悬浮窗方块 / 前台服务通知点按） ---
-  const queued = (window as any).__ZIWEIBA_DEEPLINK__;
+  const queued = (window as Window & { __ZIWEIBA_DEEPLINK__?: unknown }).__ZIWEIBA_DEEPLINK__;
   if (typeof queued === "string") handleFloatingLink(queued);
   window.addEventListener("ziweiba-deeplink", (e) =>
     handleFloatingLink((e as CustomEvent).detail as string),

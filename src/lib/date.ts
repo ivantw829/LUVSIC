@@ -1,30 +1,22 @@
 // 日期与时间相关工具
-import { t } from "@/store/useI18nStore";
+import { t, useI18nStore } from "@/store/useI18nStore";
 
-const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+/** Date.getDay()（0=週日）→ 字典 key（calendar.weekday1=週一 … weekday7=週日） */
+const WEEKDAY_KEYS = [
+  "calendar.weekday7",
+  "calendar.weekday1",
+  "calendar.weekday2",
+  "calendar.weekday3",
+  "calendar.weekday4",
+  "calendar.weekday5",
+  "calendar.weekday6",
+];
 
 /** 当天 0 点的时间戳（毫秒） */
 export function startOfDay(d: Date | number): number {
   const date = typeof d === "number" ? new Date(d) : new Date(d);
   date.setHours(0, 0, 0, 0);
   return date.getTime();
-}
-
-/** 本周一 0 点的时间戳（毫秒），周一作为一周起点 */
-export function startOfWeek(d: Date = new Date()): number {
-  const date = typeof d === "number" ? new Date(d) : new Date(d);
-  date.setHours(0, 0, 0, 0);
-  const day = date.getDay(); // 0=周日 … 6=周六
-  const diff = day === 0 ? -6 : 1 - day; // 回到周一
-  date.setDate(date.getDate() + diff);
-  return date.getTime();
-}
-
-/** 获取某天 0 点 */
-export function dayStart(d: Date | number): Date {
-  const date = typeof d === "number" ? new Date(d) : new Date(d);
-  date.setHours(0, 0, 0, 0);
-  return date;
 }
 
 /** 两个日期是否同一天 */
@@ -38,20 +30,47 @@ export function isSameDay(a: Date | number, b: Date | number): boolean {
   );
 }
 
+/** 往前/往後平移 N 天後的 0 點時間戳（以日曆日計算，不受夏令時間影響） */
+export function addDays(d: Date | number, days: number): number {
+  const date = new Date(d);
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  return date.getTime();
+}
+
 /** 返回近 N 天（含今天）每日的 0 点时间戳数组，旧 → 新 */
 export function lastNDays(n: number, today: Date = new Date()): number[] {
-  const base = startOfDay(today);
   const arr: number[] = [];
   for (let i = n - 1; i >= 0; i--) {
-    arr.push(base - i * 86400000);
+    arr.push(addDays(today, -i));
   }
   return arr;
 }
 
-/** 星期几的中文 */
+/** 星期幾的短名（依目前語系：一 / Mon） */
 export function weekdayShort(d: Date | number): string {
   const date = typeof d === "number" ? new Date(d) : d;
-  return WEEKDAYS[date.getDay()];
+  return t(WEEKDAY_KEYS[date.getDay()]);
+}
+
+/** 帶前綴的星期標籤（週一 / 周一 / Mon） */
+export function weekdayLabel(d: Date | number): string {
+  return t("date.weekdayLabel", weekdayShort(d));
+}
+
+/** 依 getDay() 編號（0=週日）取星期短名 */
+export function weekdayShortByIndex(day: number): string {
+  return t(WEEKDAY_KEYS[((day % 7) + 7) % 7]);
+}
+
+/** 月份短名（3月 / Mar），month 為 1–12 */
+export function monthShort(month: number): string {
+  const locale = useI18nStore.getState().locale;
+  try {
+    return new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2000, month - 1, 1));
+  } catch {
+    return String(month);
+  }
 }
 
 /** 时段问候：返回时段名与一句陪伴的话 */
@@ -104,35 +123,68 @@ export function fromDatetimeLocalValue(v: string): number {
   return new Date(v).getTime();
 }
 
-/** 把分钟时长格式化为可读：1小时20分 / 45分 / 30秒 / 无 */
-export function formatDuration(minutes: number): string {
+/**
+ * 把分钟时长格式化为可读：1小时20分 / 45分 / 30秒 / 无
+ * coarse：用於累計、平均等統計值，省略秒數（1時30分、19分），避免數字過長換行
+ */
+export function formatDuration(minutes: number, opts?: { coarse?: boolean }): string {
   if (!minutes || minutes <= 0) return t('date.none');
+  if (opts?.coarse && minutes >= 1) {
+    const totalMin = Math.round(minutes);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h > 0 && m > 0) return t("date.durationHM", h, m);
+    if (h > 0) return t("date.durationH", h);
+    return t("date.durationM", m);
+  }
   const totalSec = Math.round(minutes * 60);
   if (totalSec < 60) return t('date.durationSeconds', totalSec);
   const h = Math.floor(totalSec / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
-  if (h > 0 && m > 0 && s > 0) return `${h}时${m}分${s}秒`;
-  if (h > 0 && m > 0) return `${h}时${m}分`;
-  if (h > 0) return `${h}小时`;
-  if (m > 0 && s > 0) return `${m}分${s}秒`;
-  return `${m}分`;
+  if (h > 0 && m > 0 && s > 0) return t("date.durationHMS", h, m, s);
+  if (h > 0 && m > 0) return t("date.durationHM", h, m);
+  if (h > 0) return t("date.durationH", h);
+  if (m > 0 && s > 0) return t("date.durationMS", m, s);
+  return t("date.durationM", m);
 }
 
-/** 把毫秒间隔格式化为：53小时20分 / 45分 / 刚刚（小时制，不用天/月） */
-export function formatInterval(ms: number): string {
+/** 徽章用的精簡時長：45秒 / 2.5分 / 14分 / 1時5分（最多兩段，適合窄空間） */
+export function formatDurationCompact(minutes: number): string {
+  if (!minutes || minutes <= 0) return t("date.none");
+  const totalSec = Math.round(minutes * 60);
+  if (totalSec < 60) return t("date.durationSeconds", totalSec);
+  if (minutes < 60) {
+    const v = Math.round(minutes * 10) / 10;
+    return t("date.durationM", Number.isInteger(v) ? v : v.toFixed(1));
+  }
+  return formatDuration(minutes, { coarse: true });
+}
+
+/** 把毫秒間隔格式化為「經過多久」：26小時30分 / 45分鐘（不帶「前」，用於已標示「距上次」「平均間隔」的欄位） */
+export function formatElapsed(ms: number): string {
   if (ms < 0) ms = 0;
   const min = Math.floor(ms / 60000);
-  if (min < 1) return t('common.justNow');
-  if (min < 60) return t('date.intervalMinutesAgo', min);
+  if (min < 1) return t("common.justNow");
+  if (min < 60) return t("date.elapsedMinutes", min);
   const hours = Math.floor(min / 60);
   const m = min % 60;
-  return m > 0 ? t('date.intervalHoursMinutesAgo', hours, m) : t('date.intervalHoursAgo', hours);
+  return m > 0 ? t("date.elapsedHM", hours, m) : t("date.elapsedH", hours);
+}
+
+/** 依日期分組用的標題：今天 / 昨天 / 12月8日 */
+export function dayHeading(ts: number, now: Date = new Date()): string {
+  if (isSameDay(ts, now)) return t("date.today");
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (isSameDay(ts, yesterday)) return t("date.yesterday");
+  const d = new Date(ts);
+  if (d.getFullYear() !== now.getFullYear()) return formatDateCN(d);
+  return formatDateShort(d);
 }
 
 /** 相对当前的时间描述（用于记录项） */
 export function relativeTime(ts: number, now: Date = new Date()): string {
-  const diff = now.getTime() - ts;
   if (isSameDay(ts, now)) return t('date.relativeToday', formatTime(ts));
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);

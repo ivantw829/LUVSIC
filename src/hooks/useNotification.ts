@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { create } from "zustand";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useRecordStore } from "@/store/useRecordStore";
 import type { ReminderConfig } from "@/types";
+import { t, useLocale } from "@/store/useI18nStore";
 
 export type NotificationPermission = "default" | "granted" | "denied" | "unsupported";
 
@@ -21,8 +23,9 @@ const ID_WEEKLY_BASE = 1100; // 1100 + weekday(0-6)
 const ID_INTERVAL_BASE = 1200; // 1200..1299
 const INTERVAL_SLOTS = 30; // interval 模式预调度未来 30 个时间点
 
-const REMINDER_TITLE = "自卫吧 · 该记录了";
-const REMINDER_BODY = "别忘了今天的这一笔，几秒就好。";
+// 通知文案於排程/觸發當下依目前語系取得
+const reminderTitle = () => t("reminder.notifTitle");
+const reminderBody = () => t("reminder.notifBody");
 
 /** 把 "HH:mm" 拆成数字 */
 function parseTime(time: string): [number, number] {
@@ -58,13 +61,32 @@ function nextWeekdayAt(weekday: number, time: string): Date {
  * - 支持三种频率：每天 / 每周指定几天 / 每隔 N 小时
  * - 前台定时检查（达标则不提醒）；原生额外调度后台通知
  */
-export function useNotification() {
-  const [permission, setPermission] = useState<NotificationPermission>(() => {
+/** 通知權限為全域共享狀態：多個元件呼叫 useNotification 時看到同一份權限 */
+const usePermissionStore = create<{
+  permission: NotificationPermission;
+  setPermission: (p: NotificationPermission) => void;
+}>((set) => ({
+  permission: (() => {
     if (typeof window === "undefined") return "unsupported";
     if (isNative()) return "default";
     if (!("Notification" in window)) return "unsupported";
     return Notification.permission as NotificationPermission;
-  });
+  })(),
+  setPermission: (permission) => set({ permission }),
+}));
+
+interface UseNotificationOptions {
+  /**
+   * 是否負責前景檢查與原生排程。整個 App 只應有一處（App.tsx）開啟，
+   * 其他元件（如提醒設定頁）只讀取權限 / 發送測試通知，避免重複排程與重複提醒。
+   */
+  scheduler?: boolean;
+}
+
+export function useNotification({ scheduler = false }: UseNotificationOptions = {}) {
+  const permission = usePermissionStore((s) => s.permission);
+  const setPermission = usePermissionStore((s) => s.setPermission);
+  const locale = useLocale();
 
   // 前台已发标记：daily/weekly 用日期 key，interval 用时间戳
   const lastNotifiedKeyRef = useRef<string>("");
@@ -72,7 +94,7 @@ export function useNotification() {
 
   // 原生环境：启动时查询权限状态
   useEffect(() => {
-    if (!isNative()) return;
+    if (!scheduler || !isNative()) return;
     let cancelled = false;
     (async () => {
       try {
@@ -87,7 +109,7 @@ export function useNotification() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [scheduler, setPermission]);
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (isNative()) {
@@ -116,7 +138,7 @@ export function useNotification() {
     const res = await Notification.requestPermission();
     setPermission(res as NotificationPermission);
     return res === "granted";
-  }, []);
+  }, [setPermission]);
 
   const fire = useCallback(async (title: string, body: string): Promise<void> => {
     if (isNative()) {
@@ -132,7 +154,8 @@ export function useNotification() {
     if (typeof window === "undefined" || !("Notification" in window)) return;
     if (Notification.permission !== "granted") return;
     try {
-      new Notification(title, { body, icon: "/favicon.svg", tag: "zwba-reminder" });
+      // 相對於 base 的圖示路徑（相容 GitHub Pages 子路徑 /LUVSIC/）
+      new Notification(title, { body, icon: `${import.meta.env.BASE_URL}favicon.svg`, tag: "zwba-reminder" });
     } catch {
       /* 忽略 */
     }
@@ -172,8 +195,8 @@ export function useNotification() {
           notifications: [
             {
               id: ID_DAILY,
-              title: REMINDER_TITLE,
-              body: REMINDER_BODY,
+              title: reminderTitle(),
+              body: reminderBody(),
               schedule: { at, repeats: true, every: "day" as const },
             },
           ],
@@ -190,8 +213,8 @@ export function useNotification() {
         .filter((w) => w >= 0 && w <= 6)
         .map((w) => ({
           id: ID_WEEKLY_BASE + w,
-          title: REMINDER_TITLE,
-          body: REMINDER_BODY,
+          title: reminderTitle(),
+          body: reminderBody(),
           schedule: {
             at: nextWeekdayAt(w, reminder.time),
             repeats: true,
@@ -215,8 +238,8 @@ export function useNotification() {
       const at = new Date(Date.now() + ms * (i + 1));
       return {
         id: ID_INTERVAL_BASE + i,
-        title: REMINDER_TITLE,
-        body: REMINDER_BODY,
+        title: reminderTitle(),
+        body: reminderBody(),
         schedule: { at, repeats: false },
       };
     });
@@ -229,6 +252,7 @@ export function useNotification() {
 
   // 前台定时检查（全平台）
   useEffect(() => {
+    if (!scheduler) return;
     const check = () => {
       const store = useRecordStore.getState();
       const reminder = store.settings?.reminder;
@@ -242,7 +266,7 @@ export function useNotification() {
         const ms = hours * 3600_000;
         if (now.getTime() - lastIntervalFireRef.current < ms) return;
         lastIntervalFireRef.current = now.getTime();
-        void fire(REMINDER_TITLE, REMINDER_BODY);
+        void fire(reminderTitle(), reminderBody());
         return;
       }
 
@@ -259,18 +283,18 @@ export function useNotification() {
       if (lastNotifiedKeyRef.current === todayKey) return;
 
       lastNotifiedKeyRef.current = todayKey;
-      void fire(REMINDER_TITLE, REMINDER_BODY);
+      void fire(reminderTitle(), reminderBody());
     };
 
     check();
     const timer = window.setInterval(check, 60_000);
     return () => window.clearInterval(timer);
-  }, [permission, fire]);
+  }, [scheduler, permission, fire]);
 
   // 原生：监听提醒配置变化，调度或取消后台通知
   const reminder = useRecordStore((s) => s.settings.reminder);
   useEffect(() => {
-    if (!isNative()) return;
+    if (!scheduler || !isNative()) return;
     if (!reminder?.enabled) {
       void cancelAllReminders();
       return;
@@ -281,28 +305,10 @@ export function useNotification() {
       // 权限未授予时也先清掉旧的
       void cancelAllReminders();
     }
-  }, [
-    reminder?.enabled,
-    reminder?.mode,
-    reminder?.time,
-    reminder?.weekdays,
-    reminder?.intervalHours,
-    permission,
-    scheduleReminder,
-    cancelAllReminders,
-  ]);
-
-  // App 启动时：如果是 interval 模式且权限已授予，补充调度（防止一次性通知用完）
-  useEffect(() => {
-    if (!isNative()) return;
-    if (permission !== "granted") return;
-    const r = reminder;
-    if (r?.enabled && r.mode === "interval") {
-      void scheduleReminder(r);
-    }
-    // 仅启动时执行一次
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [permission]);
+    // reminder 為不可變物件，只有提醒設定變動時才會換參考；
+    // locale 變動時重新排程，讓背景通知文案跟著切換語言
+    // （interval 模式也會在 App 啟動、權限授予時於此補排，避免一次性通知用完）
+  }, [scheduler, reminder, permission, locale, scheduleReminder, cancelAllReminders]);
 
   return {
     permission,

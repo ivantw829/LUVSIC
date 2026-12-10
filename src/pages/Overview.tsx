@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Plus, Sparkles, TrendingUp } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ChevronRight, NotebookPen, Play, Sparkles, Square } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import {
@@ -8,15 +8,19 @@ import {
   todayStats,
   streakDays,
 } from "@/lib/stats";
-import { formatDateCN, formatDuration, formatInterval, greeting } from "@/lib/date";
+import { formatDateCN, formatDuration, formatElapsed, greeting } from "@/lib/date";
 import { t } from "@/store/useI18nStore";
 import StatCard from "@/components/StatCard";
 import SectionTitle from "@/components/SectionTitle";
 import WeekBars from "@/components/charts/WeekBars";
 import RecordItem from "@/components/RecordItem";
 import SubTabs from "@/components/SubTabs";
-import Calendar from "@/pages/Calendar";
-import Insights from "@/pages/Insights";
+import PageLoading from "@/components/PageLoading";
+import { useElapsed, formatClock } from "@/hooks/useElapsed";
+
+// 子頁面按需載入，縮小首屏 bundle（離線時由 Service Worker 預快取提供）
+const Calendar = lazy(() => import("@/pages/Calendar"));
+const Insights = lazy(() => import("@/pages/Insights"));
 
 type SubTab = "home" | "calendar" | "insights";
 
@@ -35,17 +39,23 @@ export default function Overview() {
         ]}
       />
       {subTab === "home" && <HomeContent />}
-      {subTab === "calendar" && <Calendar />}
-      {subTab === "insights" && <Insights />}
+      <Suspense fallback={<PageLoading />}>
+        {subTab === "calendar" && <Calendar />}
+        {subTab === "insights" && <Insights />}
+      </Suspense>
     </div>
   );
 }
 
 function HomeContent() {
   const records = useRecordStore((s) => s.records);
-  const goRecord = useUIStore((s) => s.goRecord);
-  const setView = useUIStore((s) => s.setView);
+  const goManualRecord = useUIStore((s) => s.goManualRecord);
+  const openTimerStart = useUIStore((s) => s.openTimerStart);
+  const finishTimer = useUIStore((s) => s.finishTimer);
+  const timer = useUIStore((s) => s.timer);
+  const goHistory = useUIStore((s) => s.goHistory);
   const openDetail = useUIStore((s) => s.openDetail);
+  const elapsed = useElapsed(timer.running ? timer.startTime : null);
 
   const [now, setNow] = useState<number>(() => Date.now());
   useEffect(() => {
@@ -65,74 +75,109 @@ function HomeContent() {
   );
 
   const weekTotal = week.reduce((s, d) => s + d.count, 0);
+  const weekMinutes = week.reduce((s, d) => s + d.totalMinutes, 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       {/* 问候 */}
       <header>
         <p className="label-eyebrow mb-2">{formatDateCN(nowDate)}</p>
-        <h1 className="font-display text-4xl font-medium leading-tight text-cream sm:text-5xl">
-          {g.period}，
-          <br />
-          <span className="italic text-amber-glow">{g.subtitle}</span>
+        <h1 className="font-display font-medium leading-tight text-cream">
+          <span className="block text-[2rem] sm:text-4xl">{t("overview.greetingLead", g.period)}</span>
+          <span className="mt-1 block text-2xl italic text-amber-glow sm:text-3xl">{g.subtitle}</span>
         </h1>
         {streak > 1 && (
-          <p className="mt-3 flex items-center gap-2 text-sm text-mist">
-            <Sparkles size={14} className="text-amber" />
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber/[0.07] px-3 py-1 text-xs text-amber-glow">
+            <Sparkles size={13} />
             {t('overview.streakDays', streak)}
           </p>
         )}
       </header>
 
+      {/* 主要操作：開始計時 / 補錄 */}
+      <section className="grid grid-cols-2 gap-3">
+        {timer.running ? (
+          <button
+            onClick={finishTimer}
+            className="group flex min-w-0 items-center gap-3 rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-left transition-colors hover:bg-red-500/15"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-400 text-red-950">
+              <Square size={16} fill="currentColor" />
+            </span>
+            <span className="min-w-0">
+              <span className="stat-number block text-xl leading-tight text-red-50">{formatClock(elapsed)}</span>
+              <span className="block truncate text-xs text-red-200/80">{t("floatingTimer.finishRecord")}</span>
+            </span>
+          </button>
+        ) : (
+          <button
+            onClick={openTimerStart}
+            className="group flex min-w-0 items-center gap-3 rounded-2xl border border-amber/40 bg-gradient-to-br from-amber/20 to-amber/[0.05] p-4 text-left transition-all hover:border-amber/60 hover:shadow-glow active:scale-[0.99]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber text-ink-950 shadow-glow transition-transform group-hover:scale-105">
+              <Play size={18} fill="currentColor" className="ml-0.5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium leading-tight text-cream">{t("timerStart.start")}</span>
+              <span className="mt-0.5 block truncate text-xs text-muted">{t("overview.timerHint")}</span>
+            </span>
+          </button>
+        )}
+        <button
+          onClick={goManualRecord}
+          className="group flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-ink-850/70 p-4 text-left transition-colors hover:border-mist/30 active:scale-[0.99]"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-ink-800 text-mist">
+            <NotebookPen size={18} />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-medium leading-tight text-cream">{t("overview.manualEntry")}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted">{t("overview.manualEntryHint")}</span>
+          </span>
+        </button>
+      </section>
+
       {/* 今日 */}
       <section>
         <SectionTitle eyebrow={t('overview.today')} title={t('overview.beforeNow')} />
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
           <StatCard
+            size="compact"
             label={t('overview.count')}
             value={today.count}
             unit={t('overview.countUnit')}
             accent
           />
           <StatCard
+            size="compact"
             label={t('overview.totalDuration')}
-            value={formatDuration(today.totalMinutes)}
+            value={today.totalMinutes > 0 ? formatDuration(today.totalMinutes) : t("date.durationM", 0)}
           />
           <StatCard
+            size="compact"
             label={t('overview.sinceLast')}
-            value={last === null ? "—" : formatInterval(last)}
+            value={last === null ? "—" : formatElapsed(last)}
           />
         </div>
       </section>
 
       {/* 本周节律 */}
       <section className="surface p-5">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <div className="label-eyebrow mb-1">{t('overview.weeklyRhythm')}</div>
             <h2 className="font-display text-xl text-cream">{t('overview.sevenDays')}</h2>
           </div>
           <div className="text-right">
-            <div className="stat-number text-2xl text-amber-glow">{weekTotal}</div>
-            <div className="text-xs text-muted">{t('overview.weeklyCount')}</div>
+            <div className="stat-number text-2xl leading-none text-amber-glow">{weekTotal}</div>
+            <div className="mt-1 text-[11px] text-muted">
+              {t('overview.weeklyCount')}
+              {weekMinutes > 0 && <> · {formatDuration(weekMinutes, { coarse: true })}</>}
+            </div>
           </div>
         </div>
         <WeekBars data={week} now={nowDate} />
       </section>
-
-      {/* 快速记录 */}
-      <button
-        onClick={() => goRecord(null)}
-        className="group flex w-full items-center justify-between rounded-2xl border border-amber/30 bg-amber/[0.07] p-5 transition-all hover:border-amber/60 hover:bg-amber/[0.12] hover:shadow-glow"
-      >
-        <div className="text-left">
-          <div className="font-display text-xl text-cream">{t('overview.noteThisTime')}</div>
-          <div className="text-xs text-muted">{t('overview.quickNoteHint')}</div>
-        </div>
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-amber text-ink-950 shadow-glow transition-transform group-hover:scale-105">
-          <Plus size={22} strokeWidth={2.4} />
-        </span>
-      </button>
 
       {/* 近期记录 */}
       <section>
@@ -140,24 +185,30 @@ function HomeContent() {
           eyebrow={t('overview.recent')}
           title={t('overview.recentMoments')}
           extra={
-            <button
-              onClick={() => setView("record")}
-              className="flex items-center gap-1 text-sm text-amber-dim hover:text-amber-glow"
-            >
-              <TrendingUp size={14} />
-              {t('overview.viewAll')}
-            </button>
+            recent.length > 0 && (
+              <button
+                onClick={goHistory}
+                className="-mr-2 flex items-center gap-0.5 rounded-full px-2 py-1 text-sm text-amber-dim transition-colors hover:text-amber-glow"
+              >
+                {t('overview.viewAll')}
+                <ChevronRight size={15} />
+              </button>
+            )
           }
         />
         {recent.length === 0 ? (
-          <div className="surface flex flex-col items-center gap-3 p-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-line text-muted">
-              <Plus size={20} />
+          <div className="surface flex flex-col items-center gap-3 px-6 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber/30 bg-amber/10 text-amber-glow">
+              <Sparkles size={20} />
             </div>
             <p className="text-sm text-muted">{t('overview.emptyTip')}</p>
+            <button onClick={openTimerStart} className="btn-primary mt-1 py-2.5">
+              <Play size={15} fill="currentColor" />
+              {t("timerStart.start")}
+            </button>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {recent.map((r) => (
               <RecordItem key={r.id} record={r} onOpen={() => openDetail(r.id)} />
             ))}

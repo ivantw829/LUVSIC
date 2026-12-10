@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useUIStore } from "@/store/useUIStore";
 import { useThemeStore, applyTheme } from "@/store/useThemeStore";
 import Overview from "@/pages/Overview";
@@ -14,13 +15,23 @@ import TimerStartSheet from "@/components/TimerStartSheet";
 import TimerStopSheet from "@/components/TimerStopSheet";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import { useNotification } from "@/hooks/useNotification";
+import { useLocale } from "@/store/useI18nStore";
 
 export default function App() {
   const view = useUIStore((s) => s.view);
   const themeId = useThemeStore((s) => s.themeId);
   const customColor = useThemeStore((s) => s.customColor);
   const [showSplash, setShowSplash] = useState(true);
-  useNotification();
+  // 固定參考：避免 App 重繪時 Splash 的計時器被重設
+  const hideSplash = useCallback(() => setShowSplash(false), []);
+  // 訂閱語系：切換語言時整棵樹重新渲染，所有 t() 文案即時更新
+  const locale = useLocale();
+  // 唯一負責提醒排程的地方
+  useNotification({ scheduler: true });
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   useEffect(() => {
     applyTheme(themeId, customColor);
@@ -28,11 +39,12 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      {showSplash && <Splash onDone={() => setShowSplash(false)} />}
+      {showSplash && <Splash onDone={hideSplash} />}
 
       <LockGate />
 
-      <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 pb-4 pt-6 sm:pt-8">
+      {/* pb-28：保留浮動計時按鈕的空間，避免蓋住最後一筆內容 */}
+      <main className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 pb-28">
         {view === "overview" && <Overview />}
         {view === "record" && <Record />}
         {view === "profile" && <Profile />}
@@ -42,7 +54,8 @@ export default function App() {
       <FloatingTimer />
       <TimerStartSheet />
       <TimerStopSheet />
-      <PWAUpdatePrompt />
+      {/* Service Worker 僅用於 Web PWA；原生 App 的資源已內建於 APK */}
+      {!Capacitor.isNativePlatform() && <PWAUpdatePrompt />}
       <Toaster />
     </div>
   );

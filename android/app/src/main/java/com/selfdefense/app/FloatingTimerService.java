@@ -78,14 +78,15 @@ public class FloatingTimerService extends Service {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            long elapsed = System.currentTimeMillis() - startAt;
+            if (elapsed < 0) elapsed = 0;
             if (timeText != null) {
-                long elapsed = System.currentTimeMillis() - startAt;
-                if (elapsed < 0) elapsed = 0;
                 long totalSec = elapsed / 1000;
                 timeText.setText(String.format(java.util.Locale.US,
                         "%02d:%02d", totalSec / 60, totalSec % 60));
             }
-            handler.postDelayed(this, 500);
+            // 對齊到下一個整秒再更新：顯示只到秒，避免多餘的重繪與喚醒
+            handler.postDelayed(this, 1000 - (elapsed % 1000));
         }
     };
 
@@ -178,7 +179,7 @@ public class FloatingTimerService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, "计时悬浮窗", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL_ID, getString(R.string.timer_overlay_channel), NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
