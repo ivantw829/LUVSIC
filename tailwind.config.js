@@ -30,9 +30,10 @@ export default {
         line: "#2A2630",
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', "Georgia", "serif"],
-        sans: ['"Noto Sans SC"', "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+        // 不載入任何線上字型：裝置已安裝則使用，否則退回系統字型
+        display: ['"Cormorant Garamond"', "Georgia", '"Times New Roman"', "serif"],
+        sans: ["system-ui", '"PingFang TC"', '"PingFang SC"', '"Noto Sans CJK TC"', '"Noto Sans SC"', '"Microsoft JhengHei"', "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
         glow: "0 0 24px -6px rgb(var(--accent) / 0.45)",

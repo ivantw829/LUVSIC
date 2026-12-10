@@ -9,7 +9,6 @@ import {
   Play, Clock, ChevronDown, ChevronUp, Sparkles, Eye, ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/useAuthStore";
 import { t } from "@/store/useI18nStore";
 import { formatDuration } from "@/lib/date";
 import { streakDays } from "@/lib/stats";
@@ -26,7 +25,6 @@ export default function Record() {
   const openTimerStart = useUIStore((s) => s.openTimerStart);
   const cancelTimer = useUIStore((s) => s.cancelTimer);
   const timer = useUIStore((s) => s.timer);
-  const loggedIn = useAuthStore((s) => !!s.user?.id);
   const [showCatchup, setShowCatchup] = useState(false);
 
   const editing: RecordEntry | null = useMemo(
@@ -93,7 +91,7 @@ export default function Record() {
                       {t('record.start')}<em className="not-italic text-amber-glow">{t('record.startRealTimer').replace(t('record.start'), '')}</em>
                     </h2>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                      {loggedIn ? t('record.timerDesc') : t('record.timerDesc').split('。')[0] + '。'}
+                      {t('record.timerDesc')}
                     </p>
                   </div>
 

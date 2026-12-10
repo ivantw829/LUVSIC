@@ -39,7 +39,7 @@ cloudflared.exe
 dev-dist/
 dist/
 
-# 环境变量（含 Supabase 密钥，不要提交；请参考 .env.example）
+# 环境变量（不要提交；请参考 .env.example）
 .env
 .env.local
 .env.*.local

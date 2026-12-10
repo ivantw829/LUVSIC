@@ -2,7 +2,7 @@
 
 [線上使用](https://ivantw829.github.io/LUVSIC/) ・ [專案介紹頁](https://ivantw829.github.io/LUVSIC/intro/) ・ [更新紀錄](./CHANGELOG.md)
 
-LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與覺察應用，同時支援 Web PWA 與 Android 原生 APK（Capacitor 8），並提供選配的 Supabase 雲端同步與好友互動功能。
+LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與覺察應用，同時支援 Web PWA 與 Android 原生 APK（Capacitor 8）。所有資料只存在你的裝置上，不需要帳號；唯一的連網行為是檢查新版本。
 
 > 自 `v0.1.0` 起由 `ivantw829` 接手維護；過往 `v1.0.0` ～ `v1.2.6` 的完整更新軌跡請參閱 [CHANGELOG.md](./CHANGELOG.md)。專案介紹頁的原始碼位於 [`public/intro/index.html`](./public/intro/index.html)。
 
@@ -19,10 +19,9 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
   - **本地 PIN 密碼鎖**：SHA-256 雜湊僅存於本機 `localStorage`，絕不上傳雲端。
   - **桌面圖示偽裝切換（Android）**：可於蘑菇戰士、鮑魚戰士與經典圖示間切換。
   - 內建繁體中文、簡體中文、English 三語即時切換與多款主題配色。
-- **雲端同步與好友社群（選配 Supabase）**
-  - 信箱註冊驗證（支援 GitHub Pages SPA hash 保留與 Android `com.selfdefense.app://` 深鏈回跳）。
-  - 紀錄、提醒設定與個人資料多端同步（含本地紀錄少於雲端時的防誤覆蓋保護）。
-  - 好友搜尋/申請、好友叮囑提醒、好友 PK 對戰、排行榜（僅統計真實計時紀錄 `isTimerEntry = true`）與應用內公告系統。
+- **完全離線、零帳號**
+  - 無雲端同步、無社群、無分析追蹤，也不載入線上字型；通知皆為裝置本機排程。
+  - 僅「關於 → 檢查更新」與 PWA Service Worker 會連網確認是否有新版本。
 
 ## 技術架構
 
@@ -33,7 +32,6 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
 | 樣式與圖示 | Tailwind CSS 3.4 + Lucide React |
 | PWA 離線支援 | `vite-plugin-pwa` (Workbox 靜態資源預快取) |
 | 跨平台原生層 | Capacitor 8 Android + 4 個自訂 Java 原生 Plugins |
-| 雲端後端（選配） | Supabase (Auth, PostgreSQL RLS, Realtime, Security Definer RPCs) |
 
 ## 快速開始（本地開發）
 
@@ -47,7 +45,7 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
 # 1. 安裝依賴
 npm install
 
-# 2. （選配）設定環境變數；留空亦可直接以純本地離線模式啟動
+# 2. （選配）設定環境變數（僅可覆寫版本檢查網址）
 cp .env.example .env
 
 # 3. 啟動開發伺服器
@@ -66,16 +64,11 @@ npm run dev
 | `npm run cap:sync` | 將 `dist/` 同步至 Capacitor Android 專案 |
 | `npm run apk:build` | macOS / Linux 一鍵建置前端並打包 `ziweiba.apk` |
 
-## Supabase 後端與 GitHub Actions CI/CD 部署
+## GitHub Actions CI/CD 部署
 
-1. **初始化資料庫**：請依照 [supabase/README.md](./supabase/README.md) 於你的 Supabase 專案依序執行 `supabase/migrations/000` ～ `014` SQL 腳本。
-2. **設定 GitHub Secrets**：於 GitHub Repository → **Settings → Secrets and variables → Actions** 新增：
-   - `VITE_SUPABASE_URL`：你的 Supabase Project URL
-   - `VITE_SUPABASE_ANON_KEY`：你的 Supabase `anon public` Key
-   - `VITE_ADMIN_USER_IDS`：（選配）管理員 User UUID
-3. **自動部署與發版**：每次推送到 `main` 分支時，[deploy.yml](./.github/workflows/deploy.yml) 會自動：
-   - 建置並部署最新 Web PWA 至 **GitHub Pages**
-   - 編譯固定簽章 Android APK（`ziweiba.apk`），讀取 `public/version.json` 建立/更新對應 `v<version>` 的 **GitHub Release**
+**自動部署與發版**：每次推送到 `main` 分支時，[deploy.yml](./.github/workflows/deploy.yml) 會自動：
+- 建置並部署最新 Web PWA 至 **GitHub Pages**
+- 編譯固定簽章 Android APK（`ziweiba.apk`），讀取 `public/version.json` 建立/更新對應 `v<version>` 的 **GitHub Release**
 
 ## AI 輔助維護（Antigravity & Claude Code）
 
@@ -83,5 +76,4 @@ npm run dev
 - **核心工程規範**：[AGENTS.md](./AGENTS.md)（Antigravity 自動載入）與 [CLAUDE.md](./CLAUDE.md)（Claude Code 自動載入並引用 `AGENTS.md`）。
 - **專用維護技能 / 斜線指令**：
   - 發版與版本號同步：[`.agents/skills/release-version/SKILL.md`](./.agents/skills/release-version/SKILL.md) / Claude `/release`
-  - Supabase SQL 遷移與 RLS 規範：[`.agents/skills/supabase-migration/SKILL.md`](./.agents/skills/supabase-migration/SKILL.md) / Claude `/supabase-migration`
   - Android 原生層與 APK 打包：[`.agents/skills/android-capacitor/SKILL.md`](./.agents/skills/android-capacitor/SKILL.md) / Claude `/android-build`

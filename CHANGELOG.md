@@ -8,6 +8,16 @@
 
 ## 新維護世代（New Stewardship）
 
+### [Unreleased]
+
+#### Removed
+- **移除所有連網功能，改為純本機離線 App**（僅保留「檢查更新」與本機通知）：
+  - 移除 Supabase 帳號登入／註冊、信箱驗證回跳、刪除帳號、雲端同步（手動上傳下載與自動同步）。
+  - 移除「星球」好友頁、好友搜尋／申請、好友叮囑提醒、好友 PK、排行榜、社交隱私設定與應用內公告系統。
+  - 移除 Google Fonts 線上字型與其 Service Worker 快取規則，改用裝置系統字型。
+  - 移除 `@supabase/supabase-js` 依賴、`supabase/` 遷移腳本、Supabase 相關環境變數、CI Secrets 注入與 `/supabase-migration` 工作流。
+- 暱稱與頭像改為僅存於本機；刪除紀錄不再寫入雲端同步用的 `zwba_deleted` 清單。
+
 ### [0.1.0] - 2026-12-08
 
 #### Changed

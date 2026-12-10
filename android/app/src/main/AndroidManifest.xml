@@ -36,7 +36,7 @@
             android:launchMode="singleTask"
             android:exported="true">
 
-            <!-- 深链：邮件验证/密码重置回跳到 App（com.selfdefense.app://auth/callback） -->
+            <!-- 深链：悬浮窗计时 / 计时通知等本机入口拉起 App（com.selfdefense.app://） -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

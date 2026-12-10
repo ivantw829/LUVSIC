@@ -7,7 +7,7 @@
     <title>LUVSIC · 自衛吧 — 私密、離線優先的節律日記</title>
     <meta
       name="description"
-      content="LUVSIC（自衛吧 · 節律日記）是一款注重隱私、離線優先的個人節律記錄與覺察應用，支援 Web PWA 與 Android 原生 APK，並提供選配的 Supabase 雲端同步與好友互動功能。"
+      content="LUVSIC（自衛吧 · 節律日記）是一款注重隱私、離線優先的個人節律記錄與覺察應用，支援 Web PWA 與 Android 原生 APK。資料只存在裝置上，不需帳號、不上傳雲端。"
     />
     <meta property="og:title" content="LUVSIC · 自衛吧 — 私密、離線優先的節律日記" />
     <meta
@@ -21,12 +21,6 @@
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="../apple-touch-icon-180x180.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
-      rel="stylesheet"
-    />
 
     <style>
       :root {
@@ -77,7 +71,7 @@
         margin: 0;
         background-color: var(--ink-950);
         color: var(--cream);
-        font-family: "Noto Sans TC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+        font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
         line-height: 1.65;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -915,7 +909,7 @@
               </span>
             </h1>
             <p class="hero-desc" data-i18n="heroDesc">
-              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝，並可選配 Supabase 雲端同步與好友互動。
+              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝。所有資料只存在你的裝置上。
             </p>
 
             <div class="hero-cta">
@@ -959,7 +953,6 @@
               <div class="mockup-tabs">
                 <button class="mockup-tab active" data-tab="overview" data-i18n="tabOverview">概覽計時</button>
                 <button class="mockup-tab" data-tab="disguise" data-i18n="tabDisguise">圖示偽裝</button>
-                <button class="mockup-tab" data-tab="social" data-i18n="tabSocial">好友 PK</button>
               </div>
 
               <!-- Panel 1: Overview & Floating Timer -->
@@ -1043,28 +1036,6 @@
                 </div>
               </div>
 
-              <!-- Panel 3: Social & Leaderboard -->
-              <div class="mockup-panel" data-panel="social">
-                <div class="mini-card">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; color: rgb(var(--accent-glow));" data-i18n="mockSocialTitle">選配 Supabase 社群與 PK</span>
-                    <span class="font-mono" style="font-size: 10px; color: var(--muted);">isTimerEntry = true</span>
-                  </div>
-                  <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #14111b; border-radius: 10px;">
-                      <span style="font-size: 13px;">01 · Candlelight</span>
-                      <span class="font-mono" style="font-size: 12px; color: rgb(var(--accent-glow));">124 min</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #14111b; border-radius: 10px;">
-                      <span style="font-size: 13px;">02 · MossNote</span>
-                      <span class="font-mono" style="font-size: 12px; color: var(--muted);">98 min</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="mini-card" style="font-size: 12px; color: var(--muted);" data-i18n="mockSocialNote">
-                  排行榜與好友 PK 僅採計由計時器真實產生的紀錄，手動補錄僅供個人回顧。跨用戶資料一律經由 SECURITY DEFINER RPC 安全查詢。
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -1131,14 +1102,14 @@
               <div class="feature-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
               </div>
-              <h3 class="feature-title" data-i18n="f4Title">選配 Supabase 雲端同步與好友圈</h3>
+              <h3 class="feature-title" data-i18n="f4Title">完全離線、零帳號</h3>
               <p class="feature-desc" data-i18n="f4Desc">
-                未設定任何後端金鑰即可純離線使用；連接 Supabase 後支援多端紀錄同步（含防誤覆蓋保護）、好友叮囑提醒、好友 PK 對戰與真實計時排行榜。
+                沒有帳號、雲端同步、社群或分析追蹤，也不載入線上字型。唯一的連網行為是檢查新版本；提醒通知全部由裝置本機排程。
               </p>
               <div class="tag-row">
-                <span class="tag">RLS + RPC 安全隔離</span>
-                <span class="tag">Android 深鏈回跳</span>
-                <span class="tag">GitHub Pages Hash 保護</span>
+                <span class="tag">無帳號</span>
+                <span class="tag">無雲端上傳</span>
+                <span class="tag">本機通知</span>
               </div>
             </article>
           </div>
@@ -1161,7 +1132,7 @@
               <div class="privacy-num">01 / LOCAL-FIRST</div>
               <h3 class="feature-title" data-i18n="p1Title">無雲端依賴、零帳號也能用</h3>
               <p class="feature-desc" style="margin: 0;" data-i18n="p1Desc">
-                所有紀錄預設儲存於本地 `localStorage`（Zustand 持久化與版本自動遷移），未設定 Supabase 時所有本機功能皆可獨立正常運作。
+                所有紀錄預設儲存於本地 `localStorage`（Zustand 持久化與版本自動遷移），App 不需要任何後端即可完整運作。
               </p>
             </div>
 
@@ -1169,15 +1140,15 @@
               <div class="privacy-num">02 / ZERO-LEAK PIN</div>
               <h3 class="feature-title" data-i18n="p2Title">密碼鎖雜湊絕不上傳</h3>
               <p class="feature-desc" style="margin: 0;" data-i18n="p2Desc">
-                `settings.lock.passwordHash` 嚴格限定僅存於裝置本機，同步模組在任何情況下都不會將密碼鎖資訊寫入 Supabase。
+                `settings.lock.passwordHash` 嚴格限定僅存於裝置本機，App 沒有任何上傳資料的管道。
               </p>
             </div>
 
             <div class="surface privacy-card reveal">
-              <div class="privacy-num">03 / SECURITY DEFINER</div>
-              <h3 class="feature-title" data-i18n="p3Title">嚴格隔離的社群查詢</h3>
+              <div class="privacy-num">03 / OFFLINE ONLY</div>
+              <h3 class="feature-title" data-i18n="p3Title">唯一連網：檢查更新</h3>
               <p class="feature-desc" style="margin: 0;" data-i18n="p3Desc">
-                不開放跨用戶直接 `SELECT` 紀錄資料表；好友搜尋、排行榜與 PK 統計一律透過 `SECURITY DEFINER` PostgreSQL RPC 僅回傳必要聚合欄位。
+                App 只會讀取公開的 `version.json` 確認是否有新版本，不會傳送任何紀錄或個人資料；離線時檢查失敗也不影響使用。
               </p>
             </div>
           </div>
@@ -1276,7 +1247,7 @@
             heroTitle: "一本私密的個人節律日記",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝，並可選配 Supabase 雲端同步與好友互動。",
+              "注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時與桌面圖示偽裝。所有資料只存在你的裝置上。",
             ctaPwa: "開啟 Web PWA",
             ctaApk: "下載 Android APK",
             ctaChangelog: "查看更新日誌",
@@ -1285,7 +1256,6 @@
             metaLang: "繁 / 简 / EN 三語即時切換",
             tabOverview: "概覽計時",
             tabDisguise: "圖示偽裝",
-            tabSocial: "好友 PK",
             mockScoreLabel: "本週節律評分",
             mockScoreStatus: "節律穩定 · 身心平衡",
             mockScoreSub: "近 7 日平均 18.4 分鐘",
@@ -1299,9 +1269,6 @@
             iconMushroom: "蘑菇戰士",
             iconOyster: "鮑魚戰士",
             mockPinNote: "本地 PIN 鎖採用 SHA-256 單向雜湊，僅存於裝置本機 localStorage，永不同步至雲端。",
-            mockSocialTitle: "選配 Supabase 社群與 PK",
-            mockSocialNote:
-              "排行榜與好友 PK 僅採計由計時器真實產生的紀錄，手動補錄僅供個人回顧。跨用戶資料一律經由 SECURITY DEFINER RPC 安全查詢。",
             featHeading: "為私密記錄與日常覺察而設計",
             featSub: "從即時懸浮計時、日曆熱力圖到 Android 原生圖示偽裝，每個細節都圍繞「低干擾、可信賴、資料自主」打造。",
             f1Title: "雙模式紀錄與跨應用懸浮計時",
@@ -1316,20 +1283,20 @@
             f3Title: "PIN 鎖保護與桌面圖示偽裝",
             f3Desc:
               "內建本地 PIN 碼鎖定，雜湊值僅保存於裝置本機。Android 支援於「經典圖示」、「蘑菇戰士」與「鮑魚戰士」間動態切換桌面圖示與名稱。",
-            f4Title: "選配 Supabase 雲端同步與好友圈",
+            f4Title: "完全離線、零帳號",
             f4Desc:
-              "未設定任何後端金鑰即可純離線使用；連接 Supabase 後支援多端紀錄同步（含防誤覆蓋保護）、好友叮囑提醒、好友 PK 對戰與真實計時排行榜。",
+              "沒有帳號、雲端同步、社群或分析追蹤，也不載入線上字型。唯一的連網行為是檢查新版本；提醒通知全部由裝置本機排程。",
             privHeading: "寫進架構裡的隱私紅線",
             privSub: "LUVSIC 將隱私與離線可用性視為不可妥協的工程底線，而不只是宣傳標語。",
             p1Title: "無雲端依賴、零帳號也能用",
             p1Desc:
-              "所有紀錄預設儲存於本地 localStorage（Zustand 持久化與版本自動遷移），未設定 Supabase 時所有本機功能皆可獨立正常運作。",
+              "所有紀錄預設儲存於本地 localStorage（Zustand 持久化與版本自動遷移），App 不需要任何後端即可完整運作。",
             p2Title: "密碼鎖雜湊絕不上傳",
             p2Desc:
-              "settings.lock.passwordHash 嚴格限定僅存於裝置本機，同步模組在任何情況下都不會將密碼鎖資訊寫入 Supabase。",
-            p3Title: "嚴格隔離的社群查詢",
+              "settings.lock.passwordHash 嚴格限定僅存於裝置本機，App 沒有任何上傳資料的管道。",
+            p3Title: "唯一連網：檢查更新",
             p3Desc:
-              "不開放跨用戶直接 SELECT 紀錄資料表；好友搜尋、排行榜與 PK 統計一律透過 SECURITY DEFINER PostgreSQL RPC 僅回傳必要聚合欄位。",
+              "App 只會讀取公開的 version.json 確認是否有新版本，不會傳送任何紀錄或個人資料；離線時檢查失敗也不影響使用。",
             stackHeading: "現代化跨平台技術棧",
             stackSub: "一套程式碼同時驅動 GitHub Pages Web PWA 與 Capacitor 8 Android 原生應用，並透過 GitHub Actions 自動建置與發版。",
             s1Note: "Tailwind CSS 3.4 暖色主題系統與 Lucide 圖示",
@@ -1350,7 +1317,7 @@
             heroTitle: "一本私密的个人节律日记",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "注重隐私、离线优先（Local-First）的节律记录与觉察应用。支持浏览器安装为 Web PWA，亦提供 Capacitor 8 Android 原生悬浮计时与桌面图标伪装，并可选配 Supabase 云端同步与好友互动。",
+              "注重隐私、离线优先（Local-First）的节律记录与觉察应用。支持浏览器安装为 Web PWA，亦提供 Capacitor 8 Android 原生悬浮计时与桌面图标伪装。所有数据只存在你的设备上。",
             ctaPwa: "打开 Web PWA",
             ctaApk: "下载 Android APK",
             ctaChangelog: "查看更新日志",
@@ -1359,7 +1326,6 @@
             metaLang: "繁 / 简 / EN 三语即时切换",
             tabOverview: "概览计时",
             tabDisguise: "图标伪装",
-            tabSocial: "好友 PK",
             mockScoreLabel: "本周节律评分",
             mockScoreStatus: "节律稳定 · 身心平衡",
             mockScoreSub: "近 7 日平均 18.4 分钟",
@@ -1373,9 +1339,6 @@
             iconMushroom: "蘑菇战士",
             iconOyster: "鲍鱼战士",
             mockPinNote: "本地 PIN 锁采用 SHA-256 单向哈希，仅存于设备本地 localStorage，永不同步至云端。",
-            mockSocialTitle: "选配 Supabase 社群与 PK",
-            mockSocialNote:
-              "排行榜与好友 PK 仅采计由计时器真实产生的记录，手动补录仅供个人回顾。跨用户数据一律经由 SECURITY DEFINER RPC 安全查询。",
             featHeading: "为私密记录与日常觉察而设计",
             featSub: "从即时悬浮计时、日历热力图到 Android 原生图标伪装，每个细节都围绕“低干扰、可信赖、数据自主”打造。",
             f1Title: "双模式记录与跨应用悬浮计时",
@@ -1390,20 +1353,20 @@
             f3Title: "PIN 锁保护与桌面图标伪装",
             f3Desc:
               "内置本地 PIN 码锁定，哈希值仅保存于设备本地。Android 支持在“经典图标”、“蘑菇战士”与“鲍鱼战士”间动态切换桌面图标与名称。",
-            f4Title: "选配 Supabase 云端同步与好友圈",
+            f4Title: "完全离线、零账号",
             f4Desc:
-              "未配置任何后端密钥即可纯离线使用；连接 Supabase 后支持多端记录同步（含防误覆盖保护）、好友叮嘱提醒、好友 PK 对战与真实计时排行榜。",
+              "没有账号、云端同步、社群或分析追踪，也不加载在线字体。唯一的联网行为是检查新版本；提醒通知全部由设备本地排程。",
             privHeading: "写进架构里的隐私红线",
             privSub: "LUVSIC 将隐私与离线可用性视为不可妥协的工程底线，而不只是宣传口号。",
             p1Title: "无云端依赖、零账号也能用",
             p1Desc:
-              "所有记录默认存储于本地 localStorage（Zustand 持久化与版本自动迁移），未配置 Supabase 时所有本地功能皆可独立正常运行。",
+              "所有记录默认存储于本地 localStorage（Zustand 持久化与版本自动迁移），App 不需要任何后端即可完整运行。",
             p2Title: "密码锁哈希绝不上传",
             p2Desc:
-              "settings.lock.passwordHash 严格限定仅存于设备本地，同步模块在任何情况下都不会将密码锁信息写入 Supabase。",
-            p3Title: "严格隔离的社群查询",
+              "settings.lock.passwordHash 严格限定仅存于设备本地，App 没有任何上传数据的通道。",
+            p3Title: "唯一联网：检查更新",
             p3Desc:
-              "不开放跨用户直接 SELECT 记录数据表；好友搜索、排行榜与 PK 统计一律通过 SECURITY DEFINER PostgreSQL RPC 仅返回必要聚合字段。",
+              "App 只会读取公开的 version.json 确认是否有新版本，不会发送任何记录或个人数据；离线时检查失败也不影响使用。",
             stackHeading: "现代化跨平台技术栈",
             stackSub: "一套代码同时驱动 GitHub Pages Web PWA 与 Capacitor 8 Android 原生应用，并通过 GitHub Actions 自动构建与发版。",
             s1Note: "Tailwind CSS 3.4 暖色主题系统与 Lucide 图标",
@@ -1424,7 +1387,7 @@
             heroTitle: "A Private, Local-First Rhythm Diary",
             heroSubtitle: "Record, reflect, and stay in tune with yourself.",
             heroDesc:
-              "Privacy-first personal rhythm tracking and mindfulness journal. Installable as a Web PWA or native Android APK (Capacitor 8) with a system floating timer, icon disguise, and optional Supabase cloud sync.",
+              "Privacy-first personal rhythm tracking and mindfulness journal. Installable as a Web PWA or native Android APK (Capacitor 8) with a system floating timer and icon disguise. All your data stays on your device.",
             ctaPwa: "Launch Web PWA",
             ctaApk: "Download Android APK",
             ctaChangelog: "Changelog",
@@ -1433,7 +1396,6 @@
             metaLang: "Live zh-TW / zh-CN / EN",
             tabOverview: "Overview",
             tabDisguise: "Icon Disguise",
-            tabSocial: "Friends PK",
             mockScoreLabel: "Weekly Rhythm Score",
             mockScoreStatus: "Steady · Balanced",
             mockScoreSub: "7-day avg: 18.4 min",
@@ -1447,9 +1409,6 @@
             iconMushroom: "Mushroom",
             iconOyster: "Abalone",
             mockPinNote: "Local PIN uses SHA-256 hashing stored strictly in localStorage — never synced to the cloud.",
-            mockSocialTitle: "Optional Supabase Social & PK",
-            mockSocialNote:
-              "Leaderboards & PK duels only count real timer sessions (isTimerEntry = true). Cross-user queries run through SECURITY DEFINER RPCs.",
             featHeading: "Crafted for Private Reflection",
             featSub: "From a floating timer capsule and calendar heatmaps to Android launcher icon disguise — built around calm, trust, and data ownership.",
             f1Title: "Dual-Mode Logging & Floating Timer",
@@ -1464,20 +1423,20 @@
             f3Title: "Local PIN Lock & Icon Disguise",
             f3Desc:
               "Protect your diary with a local SHA-256 PIN lock. On Android, dynamically disguise your app icon and label between Classic, Mushroom Warrior, and Abalone Warrior.",
-            f4Title: "Optional Supabase Sync & Friends",
+            f4Title: "Fully Offline, No Account",
             f4Desc:
-              "Run completely offline with zero backend keys. When Supabase is configured, enjoy multi-device sync with overwrite protection, friend nudges, PK duels, and verified leaderboards.",
+              "No accounts, cloud sync, social features, analytics, or web fonts. The only network request is the update check; reminders are scheduled locally on the device.",
             privHeading: "Privacy Invariants Built into Code",
             privSub: "Privacy and offline resilience are enforced at the architecture level, not just in copy.",
             p1Title: "Zero-Account Local-First",
             p1Desc:
-              "All records live in localStorage with automatic Zustand schema migrations. Every core local feature works out of the box without Supabase.",
+              "All records live in localStorage with automatic Zustand schema migrations. The app needs no backend at all.",
             p2Title: "PIN Hash Never Leaves Device",
             p2Desc:
-              "settings.lock.passwordHash is strictly local-only and excluded from all cloud sync payloads.",
-            p3Title: "Isolated Cross-User RPCs",
+              "settings.lock.passwordHash is strictly local-only; the app has no channel that uploads data.",
+            p3Title: "Only Network Use: Update Check",
             p3Desc:
-              "Direct cross-user SELECT on records is forbidden by RLS. Friend search, leaderboards, and PK stats run exclusively via SECURITY DEFINER RPCs.",
+              "The app only fetches the public version.json to see if a new release exists. No records or personal data are ever sent, and it works fine offline.",
             stackHeading: "Modern Cross-Platform Stack",
             stackSub: "One codebase powers both the GitHub Pages Web PWA and Capacitor 8 Android app, automated via GitHub Actions.",
             s1Note: "Tailwind CSS 3.4 warm themes & Lucide icons",

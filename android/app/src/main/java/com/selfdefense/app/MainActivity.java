@@ -13,7 +13,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    /** 深链 scheme：与前端 emailRedirectTo 保持一致 */
+    /** 深链 scheme：供悬浮窗计时、计时通知等本机入口拉起 App */
     private static final String DEEPLINK_SCHEME = "com.selfdefense.app";
 
     @Override
@@ -24,7 +24,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FloatingTimerPlugin.class);
         super.onCreate(savedInstanceState);
         applySavedIcon();
-        // 冷启动若由邮件深链拉起，launch intent 里带 data
+        // 冷启动若由深链拉起（悬浮窗/通知），launch intent 里带 data
         handleDeepLinkIntent(getIntent());
     }
 
@@ -32,7 +32,7 @@ public class MainActivity extends BridgeActivity {
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        // App 已在后台运行时，点邮件链接会走这里
+        // App 已在后台运行时，由悬浮窗/通知深链拉起会走这里
         handleDeepLinkIntent(intent);
     }
 
@@ -45,7 +45,7 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * 捕获深链 intent，把完整 URL 注入 WebView 交给 JS 处理。
-     * 邮件验证回跳形如：com.selfdefense.app://auth/callback#access_token=...&type=signup
+     * 深链形如：com.selfdefense.app://...（悬浮窗计时 / 计时通知等本机入口）
      */
     private void handleDeepLinkIntent(Intent intent) {
         if (intent == null) return;

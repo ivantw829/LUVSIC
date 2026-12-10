@@ -44,7 +44,7 @@ export default function TimerStopSheet() {
       forms: timer.forms,
       tools: timer.tools,
       note: note.trim() || undefined,
-      isTimerEntry: true, // 计时按钮来的 —— 真实时长，计入排行榜
+      isTimerEntry: true, // 计时按钮来的 —— 真实时长
     });
     toast(t('timerStop.save'), "success");
     setSaving(false);

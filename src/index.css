@@ -22,7 +22,7 @@
     margin: 0;
     background-color: #15131a;
     color: #ede7e0;
-    font-family: "Noto Sans SC", system-ui, sans-serif;
+    font-family: system-ui, "PingFang TC", "PingFang SC", "Noto Sans CJK TC", "Noto Sans SC", "Microsoft JhengHei", sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

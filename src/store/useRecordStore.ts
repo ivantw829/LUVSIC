@@ -81,7 +81,7 @@ interface RecordState {
   importData: (records: RecordEntry[]) => void;
   exportData: () => RecordEntry[];
 
-  /** 危险：彻底清空本地记录/设置/预设 + 清 zwba_deleted。删除账户时使用 */
+  /** 危险：彻底清空本地记录/设置/预设（并清除旧版遗留的 zwba_deleted） */
   resetAll: () => void;
 }
 
@@ -119,19 +119,10 @@ export const useRecordStore = create<RecordState>()(
           ),
         })),
 
-      deleteRecord: (id) => {
-        // 记录到删除列表，供云同步时软删除云端数据
-        try {
-          const deleted: string[] = JSON.parse(localStorage.getItem("zwba_deleted") || "[]");
-          if (!deleted.includes(id)) deleted.push(id);
-          localStorage.setItem("zwba_deleted", JSON.stringify(deleted));
-        } catch {
-          // localStorage 不可用时静默跳过
-        }
+      deleteRecord: (id) =>
         set((state) => ({
           records: state.records.filter((r) => r.id !== id),
-        }));
-      },
+        })),
 
       restoreRecord: (record) =>
         set((state) => {

@@ -2,18 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   X,
   ChevronLeft,
-  Cloud,
   RefreshCw,
   Download,
   FileSpreadsheet,
   FileJson,
   Upload,
-  Users,
-  Search,
-  BarChart3,
   Globe,
   Heart,
-  Info,
   Palette,
   Timer,
   Image as ImageIcon,
@@ -26,15 +21,8 @@ import {
   Pencil,
   Eye,
   EyeOff,
-  Bell,
-  AlertTriangle,
-  Trash2,
   ShieldCheck,
   ShieldAlert,
-  UserX,
-  CloudOff,
-  History,
-  Settings,
 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -43,39 +31,23 @@ import {
   requestOverlayPermission,
   syncOverlayTimer,
 } from "@/lib/floatingOverlay";
-import { useAuthStore } from "@/store/useAuthStore";
-import { useProfileStore } from "@/store/useProfileStore";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useThemeStore, THEMES } from "@/store/useThemeStore";
-import { useUIStore } from "@/store/useUIStore";
 import { useI18nStore, LOCALES } from "@/store/useI18nStore";
 import { toast } from "@/store/useToastStore";
 import { exportRecordsXls } from "@/lib/exportExcel";
 import { saveFile } from "@/lib/saveFile";
-import { uploadToCloud, downloadFromCloud, getCloudRecordCount } from "@/lib/sync";
-import {
-  startAutoSync,
-  triggerAutoSync,
-  getAutoSyncStatus,
-  getAutoSyncError,
-  onAutoSyncStatusChange,
-  type AutoSyncStatus,
-} from "@/lib/autoSync";
 import { APP_VERSION, checkUpdate, type VersionInfo } from "@/config/appVersion";
 import { cn, isValidPin, sha256Hex } from "@/lib/utils";
 import { t } from "@/store/useI18nStore";
 import type { AppIconType } from "@/lib/iconSwitch";
-import { switchAppIcon, getCurrentAppIcon, restartApp } from "@/lib/iconSwitch";
+import { switchAppIcon, restartApp } from "@/lib/iconSwitch";
 import ReminderSettings from "@/components/ReminderSettings";
 import DonateSheet from "@/components/DonateSheet";
-import { useNotification } from "@/hooks/useNotification";
-import type { ReminderMode } from "@/types";
 
 /* ==================== 子面板类型 ==================== */
 export type SubPanel =
-  | "cloud"     // 云同步
   | "backup"    // 数据备份
-  | "privacy"   // 社交隐私
   | "appearance"// 外观与偏好
   | "keepalive" // 后台保活
   | "about"     // 关于
@@ -115,9 +87,7 @@ export default function OtherSettingsSheet({
   if (!open) return null;
 
   const titleMap: Record<SubPanel, string> = {
-    cloud: t("settings.cloudSync.title"),
     backup: t("settings.dataExport.title"),
-    privacy: t("settings.socialPrivacy.title"),
     appearance: t("profile.appearanceTheme"),
     keepalive: t("keepalive.title"),
     about: t("settings.about.title"),
@@ -160,9 +130,7 @@ export default function OtherSettingsSheet({
         </div>
         {/* 内容区：自动占满剩余空间，内容多时可滚；min-h-0 保证 flex 内部滚动生效 */}
         <div className="min-h-0 flex-1 overflow-y-auto space-y-5 p-5 pb-10">
-          {panel === "cloud" && <CloudPanel />}
           {panel === "backup" && <BackupPanel />}
-          {panel === "privacy" && <PrivacyPanel />}
           {panel === "keepalive" && <KeepAlivePanel />}
           {panel === "appearance" && (
             <AppearancePanel
@@ -179,355 +147,6 @@ export default function OtherSettingsSheet({
         </div>
       </div>
     </div>
-  );
-}
-
-/* ==================== 列表条目 Row ==================== */
-function ListRow({
-  icon,
-  iconBg,
-  label,
-  desc,
-  onClick,
-  danger,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  desc: string;
-  onClick: () => void;
-  iconBg?: string;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-3 p-4 text-left transition-colors",
-        danger ? "hover:bg-red-500/5" : "hover:bg-ink-800/50",
-      )}
-    >
-      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-mist", iconBg || "bg-ink-800")}>
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className={cn("text-sm font-medium", danger ? "text-red-200" : "text-cream")}>
-          {label}
-        </div>
-        <div className={cn("text-xs truncate", danger ? "text-red-300/70" : "text-muted")}>
-          {desc}
-        </div>
-      </div>
-      <ChevronRight />
-    </button>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-      className="shrink-0 text-muted">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
-
-/* ==================== 一级列表 ==================== */
-function ListPanel({ onPick }: { onPick: (p: SubPanel) => void }) {
-  const appearanceDesc = useThemeStore((s) => {
-    const th = THEMES.find((t) => t.id === s.themeId);
-    return th ? th.name : t("profile.customColor");
-  });
-  const reminder = useRecordStore((s) => s.settings.reminder);
-  const reminderDesc = summarize(reminder);
-  const lock = useRecordStore((s) => s.settings.lock);
-  const lockDesc = lock.enabled
-    ? t("settings.passwordLock.desc")
-    : t("settings.passwordLock.notEnabled");
-
-  return (
-    <div className="surface -mx-1 divide-y divide-line/40 overflow-hidden rounded-2xl">
-      <ListRow
-        icon={<Cloud size={18} className="text-sky-300" />}
-        iconBg="bg-sky-500/15"
-        label={t("profile.dataSync")}
-        desc={t("profile.dataSyncDesc")}
-        onClick={() => onPick("cloud")}
-      />
-      <ListRow
-        icon={<Lock size={18} />}
-        label={t("profile.passwordLock")}
-        desc={lockDesc}
-        onClick={() => onPick("password")}
-      />
-      <ListRow
-        icon={<Bell size={18} />}
-        label={t("profile.reminder")}
-        desc={reminderDesc}
-        onClick={() => onPick("reminder")}
-      />
-      <ListRow
-        icon={<Palette size={18} />}
-        label={t("profile.appearanceTheme")}
-        desc={appearanceDesc + " · " + t("profile.appearanceDesc")}
-        onClick={() => onPick("appearance")}
-      />
-      <ListRow
-        icon={<FileJson size={18} />}
-        label={t("profile.dataExport")}
-        desc={t("profile.dataExportDesc")}
-        onClick={() => onPick("backup")}
-      />
-      <ListRow
-        icon={<ShieldCheck size={18} className="text-teal-300" />}
-        iconBg="bg-teal-500/15"
-        label={t("profile.socialPrivacy")}
-        desc={t("profile.socialPrivacyDesc")}
-        onClick={() => onPick("privacy")}
-      />
-      <ListRow
-        icon={<Heart size={18} className="text-amber-glow" />}
-        iconBg="bg-amber/15"
-        label={t("profile.supportAuthor")}
-        desc={t("profile.supportAuthorDesc")}
-        onClick={() => onPick("support")}
-      />
-      <ListRow
-        icon={<Info size={18} />}
-        label={t("profile.about")}
-        desc={t("profile.aboutDesc") + " · v" + APP_VERSION}
-        onClick={() => onPick("about")}
-      />
-    </div>
-  );
-}
-
-const WEEKDAY_KEYS = ["calendar.weekday7", "calendar.weekday1", "calendar.weekday2", "calendar.weekday3", "calendar.weekday4", "calendar.weekday5", "calendar.weekday6"];
-function summarize(r: ReturnType<typeof useRecordStore.getState>["settings"]["reminder"]): string {
-  if (!r.enabled) return t("reminder.offWhenClosed");
-  if (r.mode === "daily") return t("reminder.dailyAt", r.time);
-  if (r.mode === "weekly") {
-    const days = r.weekdays.length
-      ? [...r.weekdays].sort().map((w) => t(WEEKDAY_KEYS[w])).join("、")
-      : t("common.none");
-    return t("reminder.weeklyAt", days, r.time);
-  }
-  return t("reminder.everyNHours", r.intervalHours);
-}
-
-/* ==================== 云同步面板 ==================== */
-function CloudPanel() {
-  const user = useAuthStore((s) => s.user);
-  const session = useAuthStore((s) => s.session);
-  const signOut = useAuthStore((s) => s.signOut);
-  const openAuth = useUIStore((s) => s.openAuth);
-  const records = useRecordStore((s) => s.records);
-
-  const [confirm, setConfirm] = useState<"upload" | "download" | "logout" | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [cloudCount, setCloudCount] = useState<number | null>(null);
-  const [autoStatus, setAutoStatus] = useState<AutoSyncStatus>(getAutoSyncStatus());
-
-  useEffect(() => {
-    startAutoSync();
-    return onAutoSyncStatusChange(setAutoStatus);
-  }, []);
-
-  const refreshCloudCount = async () => {
-    if (!user) return;
-    const n = await getCloudRecordCount(user.id);
-    setCloudCount(n);
-  };
-  useEffect(() => {
-    if (session && user) void refreshCloudCount();
-  }, [session, user?.id]);
-
-  const doUpload = async () => {
-    setConfirm(null);
-    setLoading(true);
-    try {
-      const undo = await uploadToCloud(user!.id);
-      toast(t("settings.cloudSync.uploadSuccess"), "success", undo ? { label: t("common.undo"), onAction: async () => {
-        await undo();
-        toast(t("settings.cloudSync.uploadUndone"), "success");
-        void refreshCloudCount();
-      } } : undefined);
-      void refreshCloudCount();
-    } catch (e: any) {
-      toast(e?.message || t("settings.cloudSync.uploadFailed"), "warn");
-    } finally { setLoading(false); }
-  };
-  const doDownload = async () => {
-    setConfirm(null);
-    setLoading(true);
-    try {
-      const undo = await downloadFromCloud(user!.id);
-      toast(t("settings.cloudSync.downloadSuccess"), "success", undo ? { label: t("common.undo"), onAction: () => {
-        undo();
-        toast(t("settings.cloudSync.downloadUndone"), "success");
-        void refreshCloudCount();
-      } } : undefined);
-      void refreshCloudCount();
-    } catch (e: any) {
-      toast(e?.message || t("settings.cloudSync.downloadFailed"), "warn");
-    } finally { setLoading(false); }
-  };
-
-  if (!session || !user) {
-    return (
-      <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/15 text-sky-300">
-            <Cloud size={18} />
-          </div>
-          <div>
-            <div className="text-sm text-cream">{t("settings.cloudSync.notLoggedIn")}</div>
-            <div className="text-xs text-muted">{t("settings.cloudSync.notLoggedIn")}</div>
-          </div>
-        </div>
-        <p className="mb-3 text-xs leading-relaxed text-muted">
-          {t("settings.auth.syncHint")} {t("settings.auth.passwordLockLocalOnly")}
-        </p>
-        <button
-          onClick={openAuth}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 text-sm text-sky-300 transition-colors hover:bg-sky-500/20"
-        >
-          <Cloud size={15} />
-          {t("auth.loginOrRegister")}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300">
-            <Cloud size={18} className={cn(
-              autoStatus === "syncing" && "animate-spin",
-              autoStatus === "waiting" && "opacity-70",
-              autoStatus === "error" && "text-rose-300",
-            )} />
-            <span className={cn(
-              "absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-ink-900",
-              autoStatus === "synced"  && "bg-emerald-400",
-              autoStatus === "syncing" && "bg-amber animate-pulse",
-              autoStatus === "waiting" && "bg-amber/70",
-              autoStatus === "error"   && "bg-rose-400",
-              autoStatus === "idle"    && "bg-emerald-400/60",
-            )} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-sm text-cream">
-              {t("settings.cloudSync.connected")}
-              <AutoStatusBadge status={autoStatus} />
-            </div>
-            <div className="truncate text-xs text-muted">{t("settings.auth.email", user.email || "")}</div>
-          </div>
-        </div>
-        {autoStatus === "error" && (
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2">
-            <div className="truncate text-[11px] text-rose-200">
-              {t("settings.cloudSync.syncFailed")}：{getAutoSyncError() || t("common.unknownError")}
-            </div>
-            <button
-              onClick={() => triggerAutoSync({ full: false })}
-              className="shrink-0 rounded-md bg-rose-500/15 px-2 py-1 text-[10px] font-medium text-rose-200 ring-1 ring-rose-500/30 hover:bg-rose-500/25"
-            >
-              {t("common.retry")}
-            </button>
-          </div>
-        )}
-        <div className="mb-3 flex items-center justify-between text-xs text-muted">
-          <span>{t("settings.cloudSync.localCount", records.length)}</span>
-          <span>{t("settings.cloudSync.cloudCount", cloudCount !== null ? cloudCount : 0)}</span>
-        </div>
-        <div className="mb-3 rounded-xl border border-dashed border-emerald-500/25 bg-emerald-500/5 p-2.5">
-          <div className="flex items-center gap-2 text-[11px] text-emerald-200/90">
-            <RefreshCw size={12} />
-            <span>{t("settings.cloudSync.autoSyncHint")}</span>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <button
-            onClick={() => triggerAutoSync({ full: false })}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500/15 px-4 py-2.5 text-sm text-emerald-300 transition-colors hover:bg-emerald-500/25 disabled:opacity-60"
-          >
-            <RefreshCw size={14} />
-            {loading ? t("common.processing") : t("settings.cloudSync.syncIncremental")}
-          </button>
-          <button
-            onClick={() => setConfirm("upload")}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-ink-800 px-4 py-2.5 text-sm text-mist transition-colors hover:border-emerald-500/40 hover:text-emerald-300 disabled:opacity-60"
-          >
-            {loading ? t("common.processing") : t("settings.cloudSync.forceUpload")}
-          </button>
-          <button
-            onClick={() => setConfirm("download")}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-ink-800 px-4 py-2.5 text-sm text-mist transition-colors hover:border-emerald-500/40 hover:text-emerald-300 disabled:opacity-60"
-          >
-            {loading ? t("common.processing") : t("settings.cloudSync.downloadFromCloud")}
-          </button>
-          <button
-            onClick={() => setConfirm("logout")}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-ink-800 px-4 py-2.5 text-sm text-rose-300/80 transition-colors hover:border-rose-500/40 hover:text-rose-300"
-          >
-            {t("settings.auth.logout")}
-          </button>
-        </div>
-      </div>
-      {confirm === "upload" && (
-        <ConfirmDialog
-          title={t("settings.cloudSync.uploadTitle")}
-          message={t("settings.cloudSync.uploadMessage")}
-          confirmLabel={t("settings.cloudSync.confirmUpload")}
-          onConfirm={doUpload}
-          onCancel={() => setConfirm(null)}
-        />
-      )}
-      {confirm === "download" && (
-        <ConfirmDialog
-          title={t("settings.cloudSync.downloadTitle")}
-          message={t("settings.cloudSync.downloadMessage")}
-          confirmLabel={t("settings.cloudSync.confirmDownload")}
-          onConfirm={doDownload}
-          onCancel={() => setConfirm(null)}
-        />
-      )}
-      {confirm === "logout" && (
-        <ConfirmDialog
-          title={t("settings.cloudSync.logoutTitle")}
-          message={t("settings.cloudSync.logoutMessage")}
-          confirmLabel={t("settings.auth.logout")}
-          onConfirm={async () => {
-            setConfirm(null);
-            await signOut();
-            toast(t("auth.logoutSuccess"), "success");
-          }}
-          onCancel={() => setConfirm(null)}
-        />
-      )}
-    </div>
-  );
-}
-
-function AutoStatusBadge({ status }: { status: AutoSyncStatus }) {
-  const cfg: Record<AutoSyncStatus, { text: string; cls: string }> = {
-    idle:    { text: t("settings.cloudSync.idle"),    cls: "bg-ink-800 text-muted ring-1 ring-line/60" },
-    waiting: { text: t("settings.cloudSync.waiting"), cls: "bg-amber/15 text-amber-glow ring-1 ring-amber/30" },
-    syncing: { text: t("settings.cloudSync.syncing"), cls: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30" },
-    synced:  { text: t("settings.cloudSync.synced"),  cls: "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/30" },
-    error:   { text: t("settings.cloudSync.failed"),  cls: "bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30" },
-  };
-  const c = cfg[status];
-  return (
-    <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-medium", c.cls)}>
-      {c.text}
-    </span>
   );
 }
 
@@ -627,117 +246,6 @@ function BackupPanel() {
       <p className="text-[11px] text-muted/80">
         {t("settings.dataExport.exportableCount", records.length)}
       </p>
-    </div>
-  );
-}
-
-/* ==================== 社交隐私面板 ==================== */
-function PrivacyPanel() {
-  const searchable = useProfileStore((s) => s.searchable);
-  const showAgg = useProfileStore((s) => s.showAggregatesToFriends);
-  const setSearchable = useProfileStore((s) => s.setSearchable);
-  const setShowAggregates = useProfileStore((s) => s.setShowAggregatesToFriends);
-  const isLoggedIn = useAuthStore((s) => !!s.user?.id);
-  const openAuth = useUIStore((s) => s.openAuth);
-
-  if (!isLoggedIn) {
-    return (
-      <div className="rounded-xl border border-line bg-ink-900/60 p-4">
-        <div className="mb-3 flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-800 text-mist">
-            <Users size={18} />
-          </span>
-          <div>
-            <div className="text-sm font-medium text-cream">{t("profile.socialPrivacyLoginTip")}</div>
-            <div className="mt-0.5 text-xs text-muted">{t("profile.socialPrivacyDesc")}</div>
-          </div>
-        </div>
-        <button
-          onClick={openAuth}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-amber/40 bg-amber/10 px-4 py-2.5 text-sm text-amber-glow transition-colors hover:bg-amber/20"
-        >
-          {t("auth.loginOrRegister")}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3 rounded-xl border border-line bg-ink-900/60 p-4">
-      <PrivacyToggle
-        icon={<Search size={18} />}
-        title={t("settings.socialPrivacy.searchable")}
-        desc={searchable ? t("settings.socialPrivacy.searchableDesc") : t("settings.socialPrivacy.searchableOffDesc")}
-        checked={searchable}
-        onChange={(v) => {
-          setSearchable(v);
-          toast(v ? t("settings.socialPrivacy.searchableOn") : t("settings.socialPrivacy.searchableOff"), "success");
-        }}
-        accent="teal"
-      />
-      <PrivacyToggle
-        icon={<BarChart3 size={18} />}
-        title={t("settings.socialPrivacy.showAggregates")}
-        desc={showAgg ? t("settings.socialPrivacy.showAggregatesDesc") : t("settings.socialPrivacy.showAggregatesOffDesc")}
-        checked={showAgg}
-        onChange={(v) => {
-          setShowAggregates(v);
-          toast(v ? t("settings.socialPrivacy.showAggregatesOn") : t("settings.socialPrivacy.showAggregatesOff"), "success");
-        }}
-        accent="violet"
-      />
-      <p className="pt-1 text-[11px] leading-relaxed text-muted/80">
-        <Users size={11} className="-mt-0.5 mr-1 inline" />
-        {t("settings.socialPrivacy.syncReminder")}
-      </p>
-    </div>
-  );
-}
-
-interface PrivacyToggleProps {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  accent?: "amber" | "teal" | "violet";
-}
-function PrivacyToggle({ icon, title, desc, checked, onChange, accent = "amber" }: PrivacyToggleProps) {
-  const accentBg: Record<string, string> = {
-    amber: "bg-amber/15 text-amber-glow",
-    teal: "bg-teal-500/15 text-teal-300",
-    violet: "bg-violet-500/15 text-violet-300",
-  };
-  const accentSwitch: Record<string, string> = {
-    amber: "bg-amber",
-    teal: "bg-teal-500",
-    violet: "bg-violet-500",
-  };
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", accentBg[accent])}>
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm text-cream">{title}</div>
-          <div className="text-xs leading-relaxed text-muted">{desc}</div>
-        </div>
-      </div>
-      <button
-        onClick={() => onChange(!checked)}
-        role="switch"
-        aria-checked={checked}
-        className={cn(
-          "relative h-7 w-12 shrink-0 appearance-none rounded-full border-0 p-0 transition-colors",
-          checked ? accentSwitch[accent] : "bg-ink-700",
-        )}
-      >
-        <span className={cn(
-          "absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform",
-          checked ? "translate-x-5" : "translate-x-0",
-        )} />
-      </button>
     </div>
   );
 }
@@ -1634,47 +1142,6 @@ function PinRow({ label, value, onChange, show, onToggle, mismatch }: PinRowProp
       {mismatch && (
         <p className="ml-[4.75rem] mt-1 text-[11px] text-red-300/90">{t("settings.passwordLock.notMatch")}</p>
       )}
-    </div>
-  );
-}
-
-/* ==================== 通用小确认弹窗 ==================== */
-function ConfirmDialog({
-  title,
-  message,
-  confirmLabel,
-  onConfirm,
-  onCancel,
-}: {
-  title: string;
-  message: string;
-  confirmLabel: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-6" onClick={onCancel}>
-      <div
-        className="w-full max-w-sm rounded-2xl border border-line bg-ink-900 p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="mb-2 text-base font-medium text-cream">{title}</h3>
-        <p className="mb-5 text-sm leading-relaxed text-muted">{message}</p>
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 rounded-full border border-line bg-ink-800 py-2.5 text-sm text-mist transition-colors hover:bg-ink-700"
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 rounded-full bg-amber px-4 py-2.5 text-sm text-ink-950 transition-colors hover:bg-amber-glow"
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
