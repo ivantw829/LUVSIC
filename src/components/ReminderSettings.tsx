@@ -4,9 +4,12 @@ import { toast } from "@/store/useToastStore";
 import { useNotification } from "@/hooks/useNotification";
 import { t } from "@/store/useI18nStore";
 import { cn } from "@/lib/utils";
+import { weekdayShortByIndex } from "@/lib/date";
 import type { ReminderMode } from "@/types";
 
-const WEEKDAY_KEYS = ["calendar.weekday7", "calendar.weekday1", "calendar.weekday2", "calendar.weekday3", "calendar.weekday4", "calendar.weekday5", "calendar.weekday6"];
+
+/** 星期選擇器順序：週一 → 週日（值為 Date.getDay()，0=週日） */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const MODE_OPTIONS: { value: ReminderMode; labelKey: string; icon: typeof Clock }[] = [
   { value: "daily", labelKey: "reminder.frequencyDaily", icon: Clock },
@@ -20,7 +23,11 @@ function summarize(r: ReturnType<typeof useRecordStore.getState>["settings"]["re
   if (r.mode === "daily") return t("reminder.dailyAt", r.time);
   if (r.mode === "weekly") {
     const days = r.weekdays.length
-      ? [...r.weekdays].sort().map((w) => "周" + t(WEEKDAY_KEYS[w])).join("、")
+      ? [...r.weekdays]
+          // 週一排最前、週日排最後
+          .sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+          .map((w) => t("date.weekdayLabel", weekdayShortByIndex(w)))
+          .join(t("common.listSeparator"))
       : t("common.none");
     return t("reminder.weeklyAt", days, r.time);
   }
@@ -150,7 +157,7 @@ export default function ReminderSettings() {
                 {t("reminder.weekdays")}
               </div>
               <div className="flex gap-1.5">
-                {WEEKDAY_KEYS.map((key, w) => {
+                {WEEK_ORDER.map((w) => {
                   const active = reminder.weekdays.includes(w);
                   return (
                     <button
@@ -163,7 +170,7 @@ export default function ReminderSettings() {
                           : "border-line bg-ink-800 text-muted hover:border-amber/40",
                       )}
                     >
-                      {t(key)}
+                      {weekdayShortByIndex(w)}
                     </button>
                   );
                 })}

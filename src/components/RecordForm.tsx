@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Check, Plus, Sparkles, X } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
@@ -139,44 +139,48 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     <div className="surface animate-riseIn p-5">
       <div className="mb-5 flex items-center justify-between">
         <h3 className="font-display text-xl text-cream">{editing ? t("record.editEntry") : t("record.newEntry")}</h3>
-        <button onClick={onCancel} className="text-sm text-muted hover:text-mist">
+        <button onClick={onCancel} className="btn-ghost -mr-2 py-1.5">
           {t("common.cancel")}
         </button>
       </div>
 
       {/* 时间 */}
-      <Field label={t("record.time")}>
+      <Field label={t("record.time")} htmlFor="rf-when">
         <input
+          id="rf-when"
           type="datetime-local"
           value={when}
           onChange={(e) => setWhen(e.target.value)}
-          className="w-full rounded-lg border border-line bg-ink-900 px-3 py-2.5 text-cream outline-none transition-colors focus:border-amber/50 [color-scheme:dark]"
+          className="field-input [color-scheme:dark]"
         />
       </Field>
 
       {/* 时长 */}
-      <Field label={t("record.duration")}>
-        <div className="flex items-center gap-3">
+      <Field label={t("record.duration")} htmlFor="rf-duration">
+        <div className="mb-2.5 flex items-center gap-2">
           <input
+            id="rf-duration"
             type="number"
+            inputMode="decimal"
             min={0}
             step={0.1}
             value={duration}
             onChange={(e) => setDuration(Number(e.target.value))}
-            className="w-24 rounded-lg border border-line bg-ink-900 px-3 py-2.5 text-center font-mono text-lg text-cream outline-none transition-colors focus:border-amber/50"
+            className="field-input w-28 text-center font-mono text-lg"
           />
-          <span className="text-xs text-muted">{t("record.minutes")}</span>
-          <div className="flex flex-wrap gap-2">
-            {QUICK_DURATIONS.map((d) => (
-              <button
-                key={d}
-                onClick={() => setDuration(d)}
-                className={cn("chip text-xs", duration === d && "chip-active")}
-              >
-                {d}{t("record.minuteShort")}
-              </button>
-            ))}
-          </div>
+          <span className="text-sm text-muted">{t("record.minutes")}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {QUICK_DURATIONS.map((d) => (
+            <button
+              key={d}
+              onClick={() => setDuration(d)}
+              aria-pressed={duration === d}
+              className={cn("chip px-3 py-1 text-xs", duration === d && "chip-active")}
+            >
+              {d}{t("record.minuteShort")}
+            </button>
+          ))}
         </div>
       </Field>
 
@@ -188,7 +192,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
               <div key={p.id} className="group relative">
                 <button
                   onClick={() => applyPreset(p.id)}
-                  className="flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] px-3 py-1.5 text-xs text-amber-glow transition-colors hover:bg-amber/[0.18]"
+                  className="flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] py-1.5 pl-3 pr-7 text-xs text-amber-glow transition-colors hover:bg-amber/[0.18]"
                 >
                   <Sparkles size={12} />
                   {p.name}
@@ -198,39 +202,57 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
                     removePreset(p.id);
                     toast(t("record.presetDeleted", p.name), "success");
                   }}
-                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-ink-800 text-muted opacity-0 transition-opacity hover:text-red-300 group-hover:opacity-100"
+                  className="absolute right-1 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-amber-glow/60 transition-colors hover:bg-red-500/20 hover:text-red-300"
                   title={t("common.delete")}
+                  aria-label={`${t("common.delete")} ${p.name}`}
                 >
-                  <X size={10} />
+                  <X size={11} />
                 </button>
               </div>
             ))}
           </div>
-          {hasSelection && (
-            <button
-              onClick={() => setShowSavePreset(true)}
-              className="flex items-center gap-1 text-xs text-amber-dim hover:text-amber-glow"
-            >
-              <Plus size={12} />
-              {t("record.savePreset")}
-            </button>
-          )}
-          {showSavePreset && (
-            <div className="mt-2 flex items-center gap-2">
+        </Field>
+      )}
+
+      {/* 刺激形式 */}
+      <Field label={t("record.forms")}>
+        <ChipPicker items={forms} selected={selectedForms} onToggle={toggleForm} />
+        <AddInline
+          value={newForm}
+          onChange={setNewForm}
+          onAdd={handleAddForm}
+          placeholder={t("record.addCustomForm")}
+        />
+      </Field>
+
+      {/* 辅助道具 */}
+      <Field label={t("record.tools")}>
+        <ChipPicker items={tools} selected={selectedTools} onToggle={toggleTool} />
+        <AddInline
+          value={newTool}
+          onChange={setNewTool}
+          onAdd={handleAddTool}
+          placeholder={t("record.addCustomTool")}
+        />
+      </Field>
+
+      {/* 儲存目前選擇為預設 */}
+      {hasSelection && (
+        <div className="-mt-2 mb-5">
+          {showSavePreset ? (
+            <div className="flex items-center gap-2">
               <input
                 value={presetName}
                 onChange={(e) => setPresetName(e.target.value)}
                 placeholder={t("record.presetName")}
-                className="flex-1 rounded-md border border-line bg-ink-900 px-2 py-1 text-xs outline-none focus:border-amber/40"
+                className="field-input flex-1 py-2"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSavePreset();
+                  if (e.key === "Escape") setShowSavePreset(false);
                 }}
                 autoFocus
               />
-              <button
-                onClick={handleSavePreset}
-                className="rounded-full bg-amber px-3 py-1 text-xs text-ink-950"
-              >
+              <button onClick={handleSavePreset} className="btn bg-amber px-4 py-2 text-ink-950">
                 {t("common.save")}
               </button>
               <button
@@ -238,124 +260,110 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
                   setShowSavePreset(false);
                   setPresetName("");
                 }}
-                className="text-xs text-muted hover:text-mist"
+                className="btn-ghost px-2"
               >
                 {t("common.cancel")}
               </button>
             </div>
+          ) : (
+            <button
+              onClick={() => setShowSavePreset(true)}
+              className="flex items-center gap-1 text-xs text-amber-dim transition-colors hover:text-amber-glow"
+            >
+              <Plus size={12} />
+              {t("record.savePreset")}
+            </button>
           )}
-        </Field>
+        </div>
       )}
 
-      {/* 刺激形式 */}
-      <Field label={t("record.forms")}>
-        <div className="mb-2 flex flex-wrap gap-2">
-          {forms.map((f) => {
-            const on = selectedForms.includes(f);
-            return (
-              <button
-                key={f}
-                onClick={() => toggleForm(f)}
-                className={cn("chip", on && "chip-active")}
-              >
-                {on && <Check size={14} />}
-                {f}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            value={newForm}
-            onChange={(e) => setNewForm(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleAddForm();
-            }}
-            placeholder={t("record.addCustomForm")}
-            className="flex-1 rounded-md border border-line bg-ink-900 px-3 py-1.5 text-xs outline-none focus:border-amber/40"
-          />
-          <button
-            onClick={handleAddForm}
-            className="rounded-full border border-line px-3 py-1.5 text-xs text-mist hover:border-amber/40 hover:text-amber-glow"
-          >
-            {t("record.add")}
-          </button>
-        </div>
-      </Field>
-
-      {/* 辅助道具 */}
-      <Field label={t("record.tools")}>
-        <div className="mb-2 flex flex-wrap gap-2">
-          {tools.map((tool) => {
-            const on = selectedTools.includes(tool);
-            return (
-              <button
-                key={tool}
-                onClick={() => toggleTool(tool)}
-                className={cn("chip", on && "chip-active")}
-              >
-                {on && <Check size={14} />}
-                {tool}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            value={newTool}
-            onChange={(e) => setNewTool(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleAddTool();
-            }}
-            placeholder={t("record.addCustomTool")}
-            className="flex-1 rounded-md border border-line bg-ink-900 px-3 py-1.5 text-xs outline-none focus:border-amber/40"
-          />
-          <button
-            onClick={handleAddTool}
-            className="rounded-full border border-line px-3 py-1.5 text-xs text-mist hover:border-amber/40 hover:text-amber-glow"
-          >
-            {t("record.add")}
-          </button>
-        </div>
-      </Field>
-
       {/* 备注 */}
-      <Field label={t("record.note")}>
+      <Field label={t("record.note")} htmlFor="rf-note">
         <textarea
+          id="rf-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           placeholder={t("record.notePlaceholder")}
-          className="w-full resize-none rounded-lg border border-line bg-ink-900 px-3 py-2.5 text-sm text-cream outline-none transition-colors placeholder:text-muted/60 focus:border-amber/50"
+          className="field-input resize-none"
         />
       </Field>
 
-      <div className="mt-6 flex items-center gap-3">
-        <button
-          onClick={handleSubmit}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-amber px-5 py-3 font-medium text-ink-950 shadow-glow transition-all hover:bg-amber-glow"
-        >
-          <Plus size={18} strokeWidth={2.2} />
-          {editing ? t("record.saveChanges") : t("record.submit")}
-        </button>
-        {editing && (
-          <button
-            onClick={onCancel}
-            className="flex items-center justify-center gap-2 rounded-full border border-line px-4 py-3 text-mist transition-colors hover:bg-ink-800"
-          >
-            <Trash2 size={16} />
-          </button>
-        )}
-      </div>
+      <button onClick={handleSubmit} className="btn-primary mt-2 w-full text-base">
+        {editing ? <Check size={18} strokeWidth={2.2} /> : <Plus size={18} strokeWidth={2.2} />}
+        {editing ? t("record.saveChanges") : t("record.submit")}
+      </button>
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="mb-5">
-      <label className="label-eyebrow mb-2 block">{label}</label>
+      <label htmlFor={htmlFor} className="label-eyebrow mb-2 block">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function ChipPicker({
+  items,
+  selected,
+  onToggle,
+}: {
+  items: string[];
+  selected: string[];
+  onToggle: (v: string) => void;
+}) {
+  return (
+    <div className="mb-2.5 flex flex-wrap gap-2">
+      {items.map((item) => {
+        const on = selected.includes(item);
+        return (
+          <button
+            key={item}
+            onClick={() => onToggle(item)}
+            aria-pressed={on}
+            className={cn("chip", on && "chip-active")}
+          >
+            {on && <Check size={14} />}
+            {item}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function AddInline({
+  value,
+  onChange,
+  onAdd,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onAdd: () => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") onAdd();
+        }}
+        placeholder={placeholder}
+        className="field-input flex-1 py-2"
+      />
+      <button
+        onClick={onAdd}
+        disabled={!value.trim()}
+        className="btn shrink-0 border border-line px-3.5 py-2 text-xs text-mist hover:border-amber/40 hover:text-amber-glow"
+      >
+        {t("record.add")}
+      </button>
     </div>
   );
 }

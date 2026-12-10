@@ -1,3 +1,5 @@
+import { t } from "@/store/useI18nStore";
+
 interface HourHeatmapProps {
   buckets: number[]; // 长度 24
 }
@@ -19,7 +21,7 @@ export default function HourHeatmap({ buckets }: HourHeatmapProps) {
           return (
             <div
               key={h}
-              title={`${h}:00 - ${h}:59  共 ${c} 次`}
+              title={t("insights.hourTooltip", h, c)}
               className="group relative h-10 flex-1 rounded-sm transition-transform hover:scale-y-105"
               style={{ background: bg }}
             >

@@ -1,26 +1,23 @@
-import { useMemo, useState } from "react";
-import { Search, History as HistoryIcon } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import type { RecordEntry } from "@/types";
+import { Search, History as HistoryIcon, X } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import HistoryItem from "@/components/HistoryItem";
-import SectionTitle from "@/components/SectionTitle";
-import { formatDuration } from "@/lib/date";
+import { TIER_LEGEND } from "@/lib/durationTier";
+import { dayHeading, formatDuration, startOfDay, weekdayLabel } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { t } from "@/store/useI18nStore";
 
-/** 时长图例 */
-const TIERS = [
-  { label: t("history.moment"), desc: t("history.d1"), bar: "bg-amber/30" },
-  { label: t("history.d1Label"), desc: t("history.d2"), bar: "bg-amber/50" },
-  { label: t("history.d2Label"), desc: t("history.d3"), bar: "bg-amber/70" },
-  { label: t("history.d3Label"), desc: t("history.d4"), bar: "bg-amber-deep" },
-  { label: t("history.d4Label"), desc: t("history.d5"), bar: "bg-amber-deep shadow-glow" },
-];
+/** 一次最多渲染的筆數；紀錄很多時分批顯示，避免長清單卡頓 */
+const PAGE_SIZE = 60;
 
 export default function History() {
   const records = useRecordStore((s) => s.records);
   const openDetail = useUIStore((s) => s.openDetail);
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const openRecord = useCallback((rec: RecordEntry) => openDetail(rec.id), [openDetail]);
 
   const sorted = useMemo(
     () => [...records].sort((a, b) => b.timestamp - a.timestamp),
@@ -29,14 +26,30 @@ export default function History() {
 
   const filtered = useMemo(() => {
     if (!query.trim()) return sorted;
-    const q = query.trim();
+    const q = query.trim().toLowerCase();
     return sorted.filter(
       (r) =>
-        (r.forms ?? []).some((m) => m.includes(q)) ||
-        (r.tools ?? []).some((m) => m.includes(q)) ||
-        (r.note ?? "").includes(q),
+        (r.forms ?? []).some((m) => m.toLowerCase().includes(q)) ||
+        (r.tools ?? []).some((m) => m.toLowerCase().includes(q)) ||
+        (r.note ?? "").toLowerCase().includes(q),
     );
   }, [sorted, query]);
+
+  /** 依日期分組（已排序，相鄰同日即同組） */
+  const groups = useMemo(() => {
+    const out: { day: number; items: RecordEntry[]; minutes: number }[] = [];
+    for (const r of filtered.slice(0, limit)) {
+      const day = startOfDay(r.timestamp);
+      const last = out[out.length - 1];
+      if (last && last.day === day) {
+        last.items.push(r);
+        last.minutes += r.duration;
+      } else {
+        out.push({ day, items: [r], minutes: r.duration });
+      }
+    }
+    return out;
+  }, [filtered, limit]);
 
   // 总时长（分钟）
   const totalMinutes = useMemo(
@@ -47,58 +60,103 @@ export default function History() {
     records.length > 0 ? totalMinutes / records.length : 0;
 
   return (
-    <div className="animate-fadeIn space-y-8">
+    <div className="animate-fadeIn space-y-5">
       <header>
-        <p className="label-eyebrow mb-2">{t("history.title")}</p>
-        <h1 className="font-display text-4xl font-medium text-cream">
-          全部<em className="not-italic text-amber-glow">痕迹</em>
+        <h1 className="page-title">
+          {t("history.headingLead")}<em className="not-italic text-amber-glow">{t("history.headingEmphasis")}</em>
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          {t("history.summary", records.length, formatDuration(totalMinutes), formatDuration(avgMinutes))}
-        </p>
+        {records.length > 0 && (
+          <p className="mt-2 text-sm text-muted">
+            {t("history.summary", records.length, formatDuration(totalMinutes, { coarse: true }), formatDuration(avgMinutes, { coarse: true }))}
+          </p>
+        )}
       </header>
 
-      {/* 时长图例 */}
-      <section className="surface flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-        <span className="label-eyebrow w-full">{t("history.durationLegend")}</span>
-        {TIERS.map((tier) => (
-          <div key={tier.label} className="flex items-center gap-1.5">
-            <span className={cn("h-3 w-3 rounded-full", tier.bar)} />
-            <span className="text-xs text-mist">{tier.label}</span>
-            <span className="text-[10px] text-muted">{tier.desc}</span>
+      {records.length === 0 ? (
+        <div className="surface flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-line text-muted">
+            <HistoryIcon size={22} />
           </div>
-        ))}
-      </section>
-
-      {/* 搜索 */}
-      <section>
-        <SectionTitle eyebrow={t("history.recordList")} title={t("history.totalCount", filtered.length)} />
-        <div className="relative mb-4">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("history.searchPlaceholder")}
-            className="w-full rounded-full border border-line bg-ink-900 py-2.5 pl-9 pr-4 text-sm text-cream outline-none transition-colors placeholder:text-muted/60 focus:border-amber/40"
-          />
+          <p className="text-sm text-muted">{t("history.emptyTip")}</p>
         </div>
-
-        {records.length === 0 ? (
-          <div className="surface flex flex-col items-center gap-3 p-10 text-center">
-            <HistoryIcon size={22} className="text-muted" />
-            <p className="text-sm text-muted">{t("history.emptyTip")}</p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {filtered.map((r) => (
-              <HistoryItem key={r.id} record={r} onOpen={(rec) => openDetail(rec.id)} />
-            ))}
-            {filtered.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted">{t("history.noMatch")}</p>
+      ) : (
+        <>
+          {/* 搜索 */}
+          <div className="relative">
+            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(PAGE_SIZE);
+              }}
+              placeholder={t("history.searchPlaceholder")}
+              aria-label={t("history.searchPlaceholder")}
+              className="field-input rounded-full py-3 pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery("")}
+                className="icon-btn absolute right-1.5 top-1/2 h-8 w-8 -translate-y-1/2"
+                aria-label={t("history.clearSearch")}
+              >
+                <X size={15} />
+              </button>
             )}
           </div>
-        )}
-      </section>
+
+          {/* 时长图例 + 筆數 */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+            <span className="text-xs text-muted">
+              {query ? t("history.matchCount", filtered.length) : t("history.totalCount", filtered.length)}
+            </span>
+            <div className="flex items-center gap-2.5" aria-label={t("history.durationLegend")}>
+              {TIER_LEGEND.map((tier) => (
+                <span key={tier.label} className="flex items-center gap-1 text-[11px] text-muted" title={t(tier.desc)}>
+                  <span className={cn("h-2 w-2 rounded-full", tier.dot)} />
+                  {t(tier.label)}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="py-10 text-center">
+              <p className="text-sm text-muted">{t("history.noMatch")}</p>
+              <button onClick={() => setQuery("")} className="btn-ghost mt-2 text-amber-dim">
+                {t("history.clearSearch")}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {groups.map((g) => (
+                <section key={g.day} aria-label={dayHeading(g.day)}>
+                  <div className="sticky top-[calc(env(safe-area-inset-top,0px)+3.5rem)] z-10 -mx-4 mb-2 flex items-baseline justify-between bg-ink-950/90 px-5 py-2 backdrop-blur-md">
+                    <h2 className="text-sm font-medium text-cream">
+                      {dayHeading(g.day)}
+                      <span className="ml-1.5 text-xs font-normal text-muted">{weekdayLabel(g.day)}</span>
+                    </h2>
+                    <span className="text-xs text-muted">
+                      {t("calendar.timesUnit", g.items.length)} · {formatDuration(g.minutes, { coarse: true })}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {g.items.map((r) => (
+                      <HistoryItem key={r.id} record={r} onOpen={openRecord} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {filtered.length > limit && (
+                <button onClick={() => setLimit((n) => n + PAGE_SIZE)} className="btn-secondary w-full">
+                  {t("history.loadMore", filtered.length - limit)}
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

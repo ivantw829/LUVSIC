@@ -13,6 +13,4 @@
 export const DONATE_ALIPAY_URL = "";
 export const DONATE_WECHAT_URL = "";
 
-export const DONATE_TITLE = "如果它陪你度过了一些时刻";
-export const DONATE_SUBTITLE = "App 功能完全免费（非强制付费）";
-export const DONATE_FOOTER = "长按图片可保存到相册";
+// 彈窗文案已移至三語字典（donate.headline / donate.subtitle / donate.footer）

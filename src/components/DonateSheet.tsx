@@ -6,9 +6,6 @@ import { t } from "@/store/useI18nStore";
 import {
   DONATE_ALIPAY_URL,
   DONATE_WECHAT_URL,
-  DONATE_TITLE,
-  DONATE_SUBTITLE,
-  DONATE_FOOTER,
 } from "@/config/donate";
 
 type Channel = "alipay" | "wechat";
@@ -80,9 +77,9 @@ export default function DonateSheet() {
                 <div className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber/15 text-amber-glow">
                   <Heart size={22} />
                 </div>
-                <p className="font-display text-lg text-cream">{DONATE_TITLE}</p>
+                <p className="font-display text-lg text-cream">{t("donate.headline")}</p>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                  {DONATE_SUBTITLE}
+                  {t("donate.subtitle")}
                 </p>
               </div>
 
@@ -134,7 +131,7 @@ export default function DonateSheet() {
 
               {/* 提示 */}
               <p className="mt-4 text-center text-[11px] text-muted/80">
-                {DONATE_FOOTER}
+                {t("donate.footer")}
               </p>
             </div>
           </div>,

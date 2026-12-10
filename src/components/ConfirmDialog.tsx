@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import { t } from "@/store/useI18nStore";
+import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -17,54 +19,67 @@ export default function ConfirmDialog({
   open,
   title,
   message,
-  confirmText = t("confirmDialog.confirm"),
-  cancelText = t("confirmDialog.cancel"),
+  confirmText,
+  cancelText,
   danger,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!open) return;
+    // 危險操作預設聚焦在「取消」，避免按 Enter 誤刪
+    cancelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onCancel();
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onCancel]);
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 pb-[72px] sm:pb-4 sm:items-center">
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
       <div
-        className="absolute inset-0 animate-fadeIn bg-ink-950/70 backdrop-blur-sm"
-        onClick={onCancel}
+        className="absolute inset-0 animate-fadeIn bg-ink-950/75 backdrop-blur-sm"
+        onPointerDown={onCancel}
+        aria-hidden
       />
-      <div className="surface relative w-full max-w-sm animate-riseIn p-6 shadow-card">
-        <div className="mb-3 flex items-center gap-2">
-          {danger && <AlertTriangle size={18} className="text-red-300" />}
-          <h3 className="font-display text-xl text-cream">{title}</h3>
-        </div>
-        <p className="mb-6 text-sm leading-relaxed text-muted">{message}</p>
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="rounded-full border border-line px-4 py-2 text-sm text-mist transition-colors hover:bg-ink-800"
-          >
-            {cancelText}
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative w-full max-w-sm animate-riseIn rounded-[24px] border border-line/80 bg-ink-900 p-6 shadow-card"
+      >
+        {danger && (
+          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-500/15 text-red-300">
+            <AlertTriangle size={20} />
+          </div>
+        )}
+        <h3 id={titleId} className="font-display text-xl text-cream">{title}</h3>
+        <p className="mb-6 mt-2 text-sm leading-relaxed text-muted">{message}</p>
+        <div className="flex gap-2.5">
+          <button ref={cancelRef} onClick={onCancel} className="btn-secondary flex-1 py-3">
+            {cancelText ?? t("confirmDialog.cancel")}
           </button>
           <button
             onClick={onConfirm}
-            className={
-              danger
-                ? "rounded-full bg-red-500/90 px-4 py-2 text-sm text-white transition-colors hover:bg-red-500"
-                : "rounded-full bg-amber px-4 py-2 text-sm text-ink-950 transition-colors hover:bg-amber-glow"
-            }
+            className={cn(
+              "btn flex-1 py-3",
+              danger ? "bg-red-500/90 text-white hover:bg-red-500" : "bg-amber text-ink-950 hover:bg-amber-glow",
+            )}
           >
-            {confirmText}
+            {confirmText ?? t("confirmDialog.confirm")}
           </button>
-        </div>
+                </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

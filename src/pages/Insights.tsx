@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { Lightbulb } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import {
   dailyStats,
@@ -9,7 +10,7 @@ import {
   regularityScore,
   totalStats,
 } from "@/lib/stats";
-import { formatDuration, formatInterval } from "@/lib/date";
+import { formatDuration, formatElapsed } from "@/lib/date";
 import { t } from "@/store/useI18nStore";
 import StatCard from "@/components/StatCard";
 import SectionTitle from "@/components/SectionTitle";
@@ -17,14 +18,9 @@ import TrendChart from "@/components/charts/TrendChart";
 import HourHeatmap from "@/components/charts/HourHeatmap";
 import MaterialBars from "@/components/charts/MaterialBars";
 import ScoreRing from "@/components/charts/ScoreRing";
-import BackupBar from "@/components/BackupBar";
-import ConfirmDialog from "@/components/ConfirmDialog";
-import ReminderSettings from "@/components/ReminderSettings";
 
 export default function Insights() {
   const records = useRecordStore((s) => s.records);
-  const clearAll = useRecordStore((s) => s.clearAll);
-  const [confirmClear, setConfirmClear] = useState(false);
 
   const now = useMemo(() => new Date(), []);
   const totals = useMemo(() => totalStats(records), [records]);
@@ -33,18 +29,15 @@ export default function Insights() {
   const forms = useMemo(() => formFrequency(records), [records]);
   const tools = useMemo(() => toolFrequency(records), [records]);
   const score = useMemo(() => regularityScore(records, now), [records, now]);
-  const advice = useMemo(
-    () => regularityAdvice(score, totals.avgIntervalMs),
-    [score, totals.avgIntervalMs],
-  );
+  // 文案依語系產生，不做 memo（成本極低），切換語系時即時更新
+  const advice = regularityAdvice(score, totals.avgIntervalMs);
 
   if (records.length === 0) {
     return (
       <div className="animate-fadeIn">
-        <header className="mb-8">
-          <p className="label-eyebrow mb-2">{t('insights.title')}</p>
-          <h1 className="font-display text-4xl font-medium text-cream">
-            {t('insights.seeRhythm').slice(0, 2)}<em className="not-italic text-amber-glow">{t('insights.seeRhythm').slice(2)}</em>
+        <header className="mb-6">
+          <h1 className="page-title">
+            {t('insights.headingLead')}<em className="not-italic text-amber-glow">{t('insights.headingEmphasis')}</em>
           </h1>
         </header>
         <div className="surface mb-4 flex flex-col items-center gap-3 p-12 text-center">
@@ -53,43 +46,35 @@ export default function Insights() {
             {t('insights.needMoreData')}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber/20 bg-amber/5 px-4 py-3 text-xs leading-relaxed text-amber-glow/90">
-          <span className="mr-1">✨</span>
-          {t('insights.healthTip')}
-        </div>
+        <HealthTip />
       </div>
     );
   }
 
   return (
-    <div className="animate-fadeIn space-y-8">
+    <div className="animate-fadeIn space-y-6">
       <header>
-        <p className="label-eyebrow mb-2">{t('insights.title')}</p>
-        <h1 className="font-display text-4xl font-medium text-cream">
-          {t('insights.seeRhythm').slice(0, 2)}<em className="not-italic text-amber-glow">{t('insights.seeRhythm').slice(2)}</em>
+        <h1 className="page-title">
+          {t('insights.headingLead')}<em className="not-italic text-amber-glow">{t('insights.headingEmphasis')}</em>
         </h1>
       </header>
 
       {/* 总览 */}
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-2.5">
         <StatCard label={t('insights.totalCount')} value={totals.count} unit={t('insights.countUnit')} accent />
-        <StatCard label={t('insights.totalDuration')} value={formatDuration(totals.totalMinutes)} />
+        <StatCard label={t('insights.totalDuration')} value={formatDuration(totals.totalMinutes, { coarse: true })} />
         <StatCard
           label={t('insights.avgDuration')}
-          value={totals.avgMinutes}
-          unit={t('insights.minuteUnit')}
+          value={formatDuration(totals.count > 0 ? totals.totalMinutes / totals.count : 0, { coarse: true })}
         />
         <StatCard
           label={t('insights.avgInterval')}
-          value={totals.avgIntervalMs > 0 ? formatInterval(totals.avgIntervalMs) : "—"}
+          value={totals.avgIntervalMs > 0 ? formatElapsed(totals.avgIntervalMs) : "—"}
         />
       </section>
 
       {/* 小提示 */}
-      <div className="animate-fadeIn rounded-2xl border border-amber/20 bg-amber/5 px-4 py-3 text-xs leading-relaxed text-amber-glow/90">
-        <span className="mr-1">✨</span>
-        {t('insights.healthTip')}
-      </div>
+      <HealthTip />
 
       {/* 规律性评分 */}
       <section className="surface flex flex-col items-center gap-4 p-6 sm:flex-row sm:items-center sm:gap-8">
@@ -133,37 +118,17 @@ export default function Insights() {
         <MaterialBars data={tools} />
       </section>
 
-      {/* 每日习惯 */}
-      <section>
-        <SectionTitle eyebrow={t('insights.habit')} title={t('insights.dailyReminderGoal')} />
-        <div className="surface p-5">
-          <ReminderSettings />
-        </div>
-      </section>
+    </div>
+  );
+}
 
-      {/* 数据管理 */}
-      <section>
-        <SectionTitle eyebrow={t('insights.data')} title={t('insights.backupClear')} />
-        <div className="surface p-5">
-          <p className="mb-4 text-xs leading-relaxed text-muted">
-            {t('insights.localOnlyWarning')}
-          </p>
-          <BackupBar onClearAll={() => setConfirmClear(true)} />
-        </div>
-      </section>
-
-      <ConfirmDialog
-        open={confirmClear}
-        danger
-        title={t('insights.clearAllConfirm')}
-        message={t('insights.clearAllWarning')}
-        confirmText={t('insights.confirmClear')}
-        onConfirm={() => {
-          clearAll();
-          setConfirmClear(false);
-        }}
-        onCancel={() => setConfirmClear(false)}
-      />
+/** 健康小提示 */
+function HealthTip() {
+  const text = t("insights.healthTip");
+  return (
+    <div className="flex items-start gap-2.5 rounded-2xl border border-amber/20 bg-amber/[0.05] px-4 py-3 text-xs leading-relaxed text-amber-glow/90">
+      <Lightbulb size={15} className="mt-px shrink-0" />
+      <span>{text}</span>
     </div>
   );
 }

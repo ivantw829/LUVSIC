@@ -43,6 +43,7 @@ public class FileSavePlugin extends Plugin {
             call.reject("filename and contentBase64 are required");
             return;
         }
+        filename = sanitizeFilename(filename);
 
         byte[] bytes;
         try {
@@ -85,15 +86,22 @@ public class FileSavePlugin extends Plugin {
         }
 
         OutputStream os = null;
+        android.net.Uri uri = null;
+        boolean ok = false;
         try {
-            android.net.Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
             if (uri == null) throw new IOException("Failed to create MediaStore entry");
             os = resolver.openOutputStream(uri);
             if (os == null) throw new IOException("Failed to open output stream");
             os.write(bytes);
             os.flush();
+            ok = true;
             return uri.toString();
         } finally {
+            // 寫入失敗時刪除已建立的空白項目，避免「下載」裡留下 0 位元組的殘檔
+            if (!ok && uri != null) {
+                try { resolver.delete(uri, null, null); } catch (Exception ignored) {}
+            }
             if (os != null) {
                 try { os.close(); } catch (IOException ignored) {}
             }
@@ -121,6 +129,13 @@ public class FileSavePlugin extends Plugin {
                 try { fos.close(); } catch (IOException ignored) {}
             }
         }
+    }
+
+    /** 只保留檔名本身：移除路徑分隔符與控制字元，避免寫到 Download 目錄以外 */
+    private static String sanitizeFilename(String name) {
+        String cleaned = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        while (cleaned.startsWith(".")) cleaned = cleaned.substring(1);
+        return cleaned.isEmpty() ? "export_" + System.currentTimeMillis() : cleaned;
     }
 
     /** 如果 Download 目录已存在同名文件，追加 (1)(2)... 避免覆盖 */

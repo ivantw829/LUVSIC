@@ -8,12 +8,22 @@ export default defineConfig({
   base: './',
   build: {
     sourcemap: 'hidden',
+    rollupOptions: {
+      output: {
+        // React 執行環境獨立成 vendor chunk：App 版本更新時檔名 hash 不變，
+        // PWA / Service Worker 更新只需重新下載變動的應用程式碼
+        manualChunks: {
+          react: ['react', 'react-dom', 'scheduler'],
+        },
+      },
+    },
   },
   plugins: [
     react(),
     tsconfigPaths(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // prompt：有新版時由 PWAUpdatePrompt 詢問使用者，避免填寫紀錄時被自動重新整理
+      registerType: 'prompt',
       includeAssets: ['favicon.ico', 'icon-source.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: '自卫吧 · 节律日记',
