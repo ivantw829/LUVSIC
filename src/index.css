@@ -183,6 +183,16 @@
   .tag-tool {
     @apply rounded-full bg-ink-700/80 px-2 py-0.5 text-[11px] leading-4 text-mist;
   }
+  /* 多人紀錄：對象、行為與類型徽章 */
+  .tag-partner {
+    @apply rounded-full border border-rose-300/30 bg-rose-400/10 px-2 py-0.5 text-[11px] leading-4 text-rose-200;
+  }
+  .tag-act {
+    @apply rounded-full bg-rose-400/[0.08] px-2 py-0.5 text-[11px] leading-4 text-rose-100/80;
+  }
+  .tag-kind-partner {
+    @apply inline-flex items-center gap-1 rounded-full bg-rose-400/15 px-2 py-0.5 text-[11px] leading-4 text-rose-200 ring-1 ring-rose-300/30;
+  }
 
   /* 主畫面標題 */
   .page-title {

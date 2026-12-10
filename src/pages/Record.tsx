@@ -6,6 +6,7 @@ import type { RecordEntry } from "@/types";
 import SubTabs from "@/components/SubTabs";
 import History from "@/pages/History";
 import Metric from "@/components/Metric";
+import RecordTags from "@/components/RecordTags";
 import { Play, ChevronDown, NotebookPen, ShieldCheck, Square, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -163,12 +164,7 @@ function TimerCard() {
         <div className="stat-number relative mt-3 text-6xl font-medium tabular-nums text-cream" role="timer">
           {formatClock(elapsed)}
         </div>
-        {(timer.forms.length > 0 || timer.tools.length > 0) && (
-          <div className="relative mt-3 flex flex-wrap gap-1.5">
-            {timer.forms.map((f) => <span key={`f-${f}`} className="tag-form">{f}</span>)}
-            {timer.tools.map((tool) => <span key={`t-${tool}`} className="tag-tool">{tool}</span>)}
-          </div>
-        )}
+        <RecordTags {...timer} className="relative mt-3 gap-1.5" />
         <button
           onClick={finishTimer}
           className="btn relative mt-6 w-full bg-red-400 py-3.5 text-base text-red-950 hover:bg-red-300"

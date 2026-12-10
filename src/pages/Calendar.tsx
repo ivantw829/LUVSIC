@@ -6,6 +6,8 @@ import { addDays, isSameDay, weekdayShort, weekdayLabel, monthShort, formatDateC
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
+import RecordTags from "@/components/RecordTags";
+import type { RecordEntry } from "@/types";
 
 type CalendarView = "week" | "month" | "year";
 
@@ -444,7 +446,7 @@ function DayDetailDrawer({
 }: {
   dayTs: number;
   info: DayInfo;
-  records: { id: string; timestamp: number; duration: number; forms: string[]; tools: string[]; note?: string }[];
+  records: RecordEntry[];
   onClose: () => void;
   onRecordClick: (id: string) => void;
 }) {
@@ -483,16 +485,7 @@ function DayDetailDrawer({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-sm text-cream">{formatDuration(r.duration)}</div>
-                {(r.forms.length > 0 || r.tools.length > 0) && (
-                  <div className="mt-1 flex flex-wrap items-center gap-1">
-                    {r.forms.map((f) => (
-                      <span key={`f-${f}`} className="tag-form">{f}</span>
-                    ))}
-                    {r.tools.map((tool) => (
-                      <span key={`t-${tool}`} className="tag-tool">{tool}</span>
-                    ))}
-                  </div>
-                )}
+                <RecordTags {...r} className="mt-1" />
                 {r.note && <p className="mt-1 truncate text-xs text-muted/80">{r.note}</p>}
               </div>
               <ChevronRight size={16} className="shrink-0 text-muted transition-colors group-hover:text-amber-glow" />

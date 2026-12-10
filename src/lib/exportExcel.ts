@@ -13,7 +13,10 @@ export async function exportRecordsXls(records: RecordEntry[]): Promise<void> {
   rows.push(
     [
       t('settings.dataExport.excelHeaders.dateTime'),
+      t('settings.dataExport.excelHeaders.kind'),
       t('settings.dataExport.excelHeaders.durationMinutes'),
+      t('settings.dataExport.excelHeaders.partners'),
+      t('settings.dataExport.excelHeaders.acts'),
       t('settings.dataExport.excelHeaders.forms'),
       t('settings.dataExport.excelHeaders.tools'),
       t('settings.dataExport.excelHeaders.note'),
@@ -25,7 +28,10 @@ export async function exportRecordsXls(records: RecordEntry[]): Promise<void> {
     rows.push(
       [
         formatDateTime(r.timestamp),
+        r.kind === "partner" ? t("recordKind.partner") : t("recordKind.solo"),
         r.duration > 0 ? String(r.duration) : "",
+        r.partners.join("、"),
+        r.acts.join("、"),
         (r.forms ?? []).join("、"),
         (r.tools ?? []).join("、"),
         r.note ?? "",

@@ -17,7 +17,7 @@ export default function MaterialBars({ data }: MaterialBarsProps) {
         const pct = (d.count / max) * 100;
         return (
           <div key={d.name} className="flex items-center gap-3">
-            <span className="w-12 shrink-0 text-sm text-mist">{d.name}</span>
+            <span className="w-14 shrink-0 truncate text-sm text-mist" title={d.name}>{d.name}</span>
             <div className="relative h-6 flex-1 overflow-hidden rounded-full bg-ink-800">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-amber-deep to-amber transition-all duration-500"

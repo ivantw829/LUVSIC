@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import {
@@ -6,6 +6,10 @@ import {
   hourlyDistribution,
   formFrequency,
   toolFrequency,
+  partnerFrequency,
+  actFrequency,
+  filterByKind,
+  kindCounts,
   regularityAdvice,
   regularityScore,
   totalStats,
@@ -18,9 +22,16 @@ import TrendChart from "@/components/charts/TrendChart";
 import HourHeatmap from "@/components/charts/HourHeatmap";
 import MaterialBars from "@/components/charts/MaterialBars";
 import ScoreRing from "@/components/charts/ScoreRing";
+import KindFilter, { type KindFilterValue } from "@/components/KindFilter";
 
 export default function Insights() {
-  const records = useRecordStore((s) => s.records);
+  const allRecords = useRecordStore((s) => s.records);
+  const [kindValue, setKind] = useState<KindFilterValue>("all");
+  const counts = useMemo(() => kindCounts(allRecords), [allRecords]);
+  const hasPartner = counts.partner > 0;
+  // 沒有多人紀錄時不顯示篩選列，也不套用篩選
+  const kind: KindFilterValue = hasPartner ? kindValue : "all";
+  const records = useMemo(() => filterByKind(allRecords, kind), [allRecords, kind]);
 
   const now = useMemo(() => new Date(), []);
   const totals = useMemo(() => totalStats(records), [records]);
@@ -28,6 +39,17 @@ export default function Insights() {
   const hours = useMemo(() => hourlyDistribution(records), [records]);
   const forms = useMemo(() => formFrequency(records), [records]);
   const tools = useMemo(() => toolFrequency(records), [records]);
+  const partners = useMemo(() => partnerFrequency(records), [records]);
+  const acts = useMemo(() => actFrequency(records), [records]);
+  const kindBars = useMemo(
+    () => [
+      { name: t("recordKind.solo"), count: counts.solo },
+      { name: t("recordKind.partner"), count: counts.partner },
+    ],
+    [counts],
+  );
+  const showSolo = kind !== "partner";
+  const showPartner = kind !== "solo" && hasPartner;
   const score = useMemo(() => regularityScore(records, now), [records, now]);
   // 文案依語系產生，不做 memo（成本極低），切換語系時即時更新
   const advice = regularityAdvice(score, totals.avgIntervalMs);
@@ -39,6 +61,7 @@ export default function Insights() {
           <h1 className="page-title">
             {t('insights.headingLead')}<em className="not-italic text-amber-glow">{t('insights.headingEmphasis')}</em>
           </h1>
+          {hasPartner && <KindFilter value={kind} onChange={setKind} className="mt-3" />}
         </header>
         <div className="surface mb-4 flex flex-col items-center gap-3 p-12 text-center">
           <ScoreRing score={0} />
@@ -46,7 +69,7 @@ export default function Insights() {
             {t('insights.needMoreData')}
           </p>
         </div>
-        <HealthTip />
+        <HealthTip partner={kind === "partner"} />
       </div>
     );
   }
@@ -57,6 +80,7 @@ export default function Insights() {
         <h1 className="page-title">
           {t('insights.headingLead')}<em className="not-italic text-amber-glow">{t('insights.headingEmphasis')}</em>
         </h1>
+        {hasPartner && <KindFilter value={kind} onChange={setKind} className="mt-3" />}
       </header>
 
       {/* 总览 */}
@@ -74,7 +98,15 @@ export default function Insights() {
       </section>
 
       {/* 小提示 */}
-      <HealthTip />
+      <HealthTip partner={kind === "partner"} />
+
+      {/* 類型分布：全部檢視且有多人紀錄時才顯示 */}
+      {kind === "all" && hasPartner && (
+        <section className="surface p-5">
+          <SectionTitle eyebrow={t('insights.kindEyebrow')} title={t('insights.kindSplit')} />
+          <MaterialBars data={kindBars} />
+        </section>
+      )}
 
       {/* 规律性评分 */}
       <section className="surface flex flex-col items-center gap-4 p-6 sm:flex-row sm:items-center sm:gap-8">
@@ -106,11 +138,27 @@ export default function Insights() {
         <HourHeatmap buckets={hours} />
       </section>
 
-      {/* 形式偏好 */}
-      <section className="surface p-5">
-        <SectionTitle eyebrow={t('insights.preference')} title={t('insights.formPreference')} />
-        <MaterialBars data={forms} />
-      </section>
+      {/* 對象與行為（多人） */}
+      {showPartner && (
+        <>
+          <section className="surface p-5">
+            <SectionTitle eyebrow={t('insights.preference')} title={t('insights.partnerPreference')} />
+            <MaterialBars data={partners} />
+          </section>
+          <section className="surface p-5">
+            <SectionTitle eyebrow={t('insights.preference')} title={t('insights.actPreference')} />
+            <MaterialBars data={acts} />
+          </section>
+        </>
+      )}
+
+      {/* 形式偏好（自慰） */}
+      {showSolo && (
+        <section className="surface p-5">
+          <SectionTitle eyebrow={t('insights.preference')} title={t('insights.formPreference')} />
+          <MaterialBars data={forms} />
+        </section>
+      )}
 
       {/* 道具偏好 */}
       <section className="surface p-5">
@@ -122,9 +170,9 @@ export default function Insights() {
   );
 }
 
-/** 健康小提示 */
-function HealthTip() {
-  const text = t("insights.healthTip");
+/** 健康小提示（多人檢視時改為安全性行為提醒） */
+function HealthTip({ partner = false }: { partner?: boolean }) {
+  const text = partner ? t("insights.healthTipPartner") : t("insights.healthTip");
   return (
     <div className="flex items-start gap-2.5 rounded-2xl border border-amber/20 bg-amber/[0.05] px-4 py-3 text-xs leading-relaxed text-amber-glow/90">
       <Lightbulb size={15} className="mt-px shrink-0" />

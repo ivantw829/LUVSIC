@@ -1,4 +1,4 @@
-import { Clock, Pencil, Timer, Trash2, NotebookPen } from "lucide-react";
+import { Clock, Pencil, Timer, Trash2, NotebookPen, User, Users } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { formatDuration, formatDateCN, formatTime, weekdayLabel } from "@/lib/date";
 import { t } from "@/lib/i18n";
@@ -20,6 +20,7 @@ export default function RecordDetailSheet({
 }: RecordDetailSheetProps) {
   if (!record) return null;
 
+  const isPartner = record.kind === "partner";
   const hasForms = record.forms && record.forms.length > 0;
   const hasTools = record.tools && record.tools.length > 0;
   const totalSec = Math.round(record.duration * 60);
@@ -54,11 +55,48 @@ export default function RecordDetailSheet({
           <Metric value={formatDuration(record.duration)} numClass="text-4xl" unitClass="text-sm" className="text-amber-glow" />
           <span className="text-xs text-muted">{t("recordDetail.secondUnit", totalSec)}</span>
         </div>
-        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink-800 px-2.5 py-1 text-[11px] text-muted">
-          {record.isTimerEntry ? <Timer size={12} /> : <NotebookPen size={12} />}
-          {record.isTimerEntry ? t("recordDetail.sourceTimer") : t("recordDetail.sourceManual")}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {isPartner ? (
+            <span className="tag-kind-partner px-2.5 py-1">
+              <Users size={12} />
+              {t("recordKind.partner")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-800 px-2.5 py-1 text-[11px] text-muted">
+              <User size={12} />
+              {t("recordKind.solo")}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-800 px-2.5 py-1 text-[11px] text-muted">
+            {record.isTimerEntry ? <Timer size={12} /> : <NotebookPen size={12} />}
+            {record.isTimerEntry ? t("recordDetail.sourceTimer") : t("recordDetail.sourceManual")}
+          </span>
         </div>
       </div>
+
+      {/* 對象（多人） */}
+      {isPartner && record.partners.length > 0 && (
+        <div className="mb-4">
+          <span className="label-eyebrow">{t("recordDetail.partners")}</span>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {record.partners.map((p) => (
+              <span key={`p-${p}`} className="tag-partner px-2.5 py-1 text-xs">{p}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 行為（多人） */}
+      {isPartner && record.acts.length > 0 && (
+        <div className="mb-4">
+          <span className="label-eyebrow">{t("recordDetail.acts")}</span>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {record.acts.map((a) => (
+              <span key={`a-${a}`} className="tag-act px-2.5 py-1 text-xs">{a}</span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 形式 */}
       {hasForms && (

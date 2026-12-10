@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import Sheet from "@/components/Sheet";
 import Metric from "@/components/Metric";
+import RecordTags from "@/components/RecordTags";
 
 export default function TimerStopSheet() {
   const open = useUIStore((s) => s.showTimerStop);
@@ -36,9 +37,12 @@ export default function TimerStopSheet() {
     savingRef.current = true;
     addRecord({
       timestamp: Date.now(),
+      kind: timer.kind,
       duration: timerDuration,
       forms: timer.forms,
       tools: timer.tools,
+      partners: timer.partners,
+      acts: timer.acts,
       note: note.trim() || undefined,
       isTimerEntry: true, // 计时按钮来的 —— 真实时长
     });
@@ -57,9 +61,6 @@ export default function TimerStopSheet() {
     toast(t("timerStop.discarded"), "warn");
     closeTimerStop();
   };
-
-  const hasForms = timer.forms.length > 0;
-  const hasTools = timer.tools.length > 0;
 
   return (
     <Sheet
@@ -94,16 +95,7 @@ export default function TimerStopSheet() {
       {/* 时长显示 */}
       <div className="mb-4 rounded-2xl border border-amber/25 bg-amber/[0.07] px-4 py-5 text-center">
         <Metric value={formatDuration(timerDuration)} numClass="text-4xl" unitClass="text-sm" className="justify-center text-amber-glow" />
-        {(hasForms || hasTools) && (
-          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-            {timer.forms.map((f) => (
-              <span key={`f-${f}`} className="tag-form">{f}</span>
-            ))}
-            {timer.tools.map((tool) => (
-              <span key={`t-${tool}`} className="tag-tool">{tool}</span>
-            ))}
-          </div>
-        )}
+        <RecordTags {...timer} className="mt-3 justify-center gap-1.5" />
       </div>
 
       {/* 备注 */}

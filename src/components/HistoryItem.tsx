@@ -5,6 +5,7 @@ import { formatDurationCompact, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import Metric from "@/components/Metric";
+import RecordTags from "@/components/RecordTags";
 import { durationTier } from "@/lib/durationTier";
 
 interface HistoryItemProps {
@@ -14,8 +15,6 @@ interface HistoryItemProps {
 
 function HistoryItem({ record, onOpen }: HistoryItemProps) {
   const tier = durationTier(record.duration);
-  const hasForms = record.forms && record.forms.length > 0;
-  const hasTools = record.tools && record.tools.length > 0;
 
   return (
     <button
@@ -38,16 +37,7 @@ function HistoryItem({ record, onOpen }: HistoryItemProps) {
             {record.isTimerEntry && <Timer size={12} className="text-muted" aria-label={t("recordDetail.sourceTimer")} />}
           </div>
 
-          {(hasForms || hasTools) && (
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {record.forms.map((f) => (
-                <span key={`f-${f}`} className="tag-form">{f}</span>
-              ))}
-              {record.tools.map((tool) => (
-                <span key={`t-${tool}`} className="tag-tool">{tool}</span>
-              ))}
-            </div>
-          )}
+          <RecordTags {...record} className="mt-1.5" />
 
           {record.note && (
             <p className="mt-1.5 line-clamp-2 text-xs text-mist/90">{t("recordItem.noteFormat", record.note)}</p>

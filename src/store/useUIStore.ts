@@ -1,11 +1,34 @@
 import { create } from "zustand";
-import type { ViewKey } from "@/types";
+import type { RecordKind, ViewKey } from "@/types";
 
-interface TimerState {
-  running: boolean;
-  startTime: number | null;
+/** 計時開始時選定的內容（類型、形式、道具、對象、行為） */
+export interface TimerSelection {
+  kind: RecordKind;
   forms: string[];
   tools: string[];
+  partners: string[];
+  acts: string[];
+}
+
+interface TimerState extends TimerSelection {
+  running: boolean;
+  startTime: number | null;
+}
+
+const EMPTY_SELECTION: TimerSelection = { kind: "solo", forms: [], tools: [], partners: [], acts: [] };
+
+const strList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+/** 把 localStorage 讀到的任意物件正規化為 TimerSelection（相容只有 forms/tools 的舊格式） */
+function toSelection(p: Record<string, unknown>): TimerSelection {
+  return {
+    kind: p.kind === "partner" ? "partner" : "solo",
+    forms: strList(p.forms),
+    tools: strList(p.tools),
+    partners: strList(p.partners),
+    acts: strList(p.acts),
+  };
 }
 
 /* ---------------------------------------------------------------------------
@@ -28,13 +51,13 @@ function hydrateTimer(): TimerState {
         Array.isArray(p.tools) &&
         p.startTime <= Date.now() + 5000
       ) {
-        return { running: true, startTime: p.startTime, forms: p.forms, tools: p.tools };
+        return { running: true, startTime: p.startTime, ...toSelection(p) };
       }
     }
   } catch {
     /* ignore */
   }
-  return { running: false, startTime: null, forms: [], tools: [] };
+  return { running: false, startTime: null, ...EMPTY_SELECTION };
 }
 
 function persistTimer(timer: TimerState) {
@@ -46,29 +69,26 @@ function persistTimer(timer: TimerState) {
   }
 }
 
-function persistLastSelection(forms: string[], tools: string[]) {
+function persistLastSelection(selection: TimerSelection) {
   try {
-    localStorage.setItem(TIMER_LAST_KEY, JSON.stringify({ forms, tools }));
+    localStorage.setItem(TIMER_LAST_KEY, JSON.stringify(selection));
   } catch {
     /* ignore */
   }
 }
 
-/** 读取上次计时使用的形式/道具（供"一键直接开始计时"复用） */
-export function getLastTimerSelection(): { forms: string[]; tools: string[] } {
+/** 读取上次计时使用的类型与选项（供开始计时时预填） */
+export function getLastTimerSelection(): TimerSelection {
   try {
     const raw = localStorage.getItem(TIMER_LAST_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      return {
-        forms: Array.isArray(p.forms) ? p.forms : [],
-        tools: Array.isArray(p.tools) ? p.tools : [],
-      };
+      if (p && typeof p === "object") return toSelection(p);
     }
   } catch {
     /* ignore */
   }
-  return { forms: [], tools: [] };
+  return { ...EMPTY_SELECTION };
 }
 
 interface UIState {
@@ -114,7 +134,7 @@ interface UIState {
   openTimerStart: () => void;
   closeTimerStart: () => void;
 
-  startTimerWithSelection: (forms: string[], tools: string[]) => void;
+  startTimerWithSelection: (selection: TimerSelection) => void;
   openTimerStop: (duration: number) => void;
   closeTimerStop: () => void;
 }
@@ -162,10 +182,10 @@ export const useUIStore = create<UIState>((set, get) => ({
   openTimerStart: () => set({ showTimerStart: true }),
   closeTimerStart: () => set({ showTimerStart: false }),
 
-  startTimerWithSelection: (forms, tools) => {
-    const timer = { running: true, startTime: Date.now(), forms, tools };
+  startTimerWithSelection: (selection) => {
+    const timer: TimerState = { running: true, startTime: Date.now(), ...selection };
     persistTimer(timer);
-    persistLastSelection(forms, tools);
+    persistLastSelection(selection);
     set({ showTimerStart: false, timer });
   },
 
@@ -179,7 +199,7 @@ export const useUIStore = create<UIState>((set, get) => ({
   },
 
   closeTimerStop: () => {
-    const timer = { running: false, startTime: null, forms: [], tools: [] };
+    const timer: TimerState = { running: false, startTime: null, ...EMPTY_SELECTION };
     persistTimer(timer);
     set({ showTimerStop: false, timer });
   },

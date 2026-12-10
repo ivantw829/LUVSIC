@@ -3,6 +3,7 @@ import type { RecordEntry } from "@/types";
 import { formatDurationCompact, relativeTime } from "@/lib/date";
 import { t } from "@/lib/i18n";
 import Metric from "@/components/Metric";
+import RecordTags from "@/components/RecordTags";
 
 interface RecordItemProps {
   record: RecordEntry;
@@ -10,8 +11,6 @@ interface RecordItemProps {
 }
 
 export default function RecordItem({ record, onOpen }: RecordItemProps) {
-  const hasForms = record.forms && record.forms.length > 0;
-  const hasTools = record.tools && record.tools.length > 0;
 
   return (
     <button
@@ -27,16 +26,7 @@ export default function RecordItem({ record, onOpen }: RecordItemProps) {
           <span className="truncate">{relativeTime(record.timestamp)}</span>
           {record.isTimerEntry && <Timer size={12} className="shrink-0 text-muted" aria-label={t("recordDetail.sourceTimer")} />}
         </div>
-        {(hasForms || hasTools) && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {record.forms.map((f) => (
-              <span key={`f-${f}`} className="tag-form">{f}</span>
-            ))}
-            {record.tools.map((tool) => (
-              <span key={`t-${tool}`} className="tag-tool">{tool}</span>
-            ))}
-          </div>
-        )}
+        <RecordTags {...record} className="mt-1.5" />
         {record.note && (
           <p className="mt-1.5 truncate text-xs text-muted">{t('recordItem.noteFormat', record.note)}</p>
         )}

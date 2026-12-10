@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Plus, Sparkles, X } from "lucide-react";
-import type { RecordEntry } from "@/types";
+import type { RecordEntry, RecordKind } from "@/types";
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
 import { t } from "@/lib/i18n";
@@ -9,6 +9,8 @@ import {
   toDatetimeLocalValue,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
+import KindSwitch from "@/components/KindSwitch";
+import ChipPicker, { AddInline } from "@/components/ChipPicker";
 
 interface RecordFormProps {
   editing: RecordEntry | null;
@@ -21,38 +23,53 @@ const QUICK_DURATIONS = [5, 10, 15, 20, 30, 45, 60];
 export default function RecordForm({ editing, onDone, onCancel }: RecordFormProps) {
   const forms = useRecordStore((s) => s.settings.forms);
   const tools = useRecordStore((s) => s.settings.tools);
+  const partners = useRecordStore((s) => s.settings.partners);
+  const acts = useRecordStore((s) => s.settings.acts);
   const presets = useRecordStore((s) => s.settings.presets);
   const addForm = useRecordStore((s) => s.addForm);
   const addTool = useRecordStore((s) => s.addTool);
+  const addPartner = useRecordStore((s) => s.addPartner);
+  const addAct = useRecordStore((s) => s.addAct);
   const addPreset = useRecordStore((s) => s.addPreset);
   const removePreset = useRecordStore((s) => s.removePreset);
 
   const addRecord = useRecordStore((s) => s.addRecord);
   const updateRecord = useRecordStore((s) => s.updateRecord);
 
+  const [kind, setKind] = useState<RecordKind>("solo");
   const [when, setWhen] = useState(() => toDatetimeLocalValue(Date.now()));
   const [duration, setDuration] = useState(15);
   const [selectedForms, setSelectedForms] = useState<string[]>([]);
   const [selectedTools, setSelectedTools] = useState<string[]>([]);
+  const [selectedPartners, setSelectedPartners] = useState<string[]>([]);
+  const [selectedActs, setSelectedActs] = useState<string[]>([]);
   const [note, setNote] = useState("");
 
   const [newForm, setNewForm] = useState("");
   const [newTool, setNewTool] = useState("");
+  const [newPartner, setNewPartner] = useState("");
+  const [newAct, setNewAct] = useState("");
   const [presetName, setPresetName] = useState("");
   const [showSavePreset, setShowSavePreset] = useState(false);
 
   useEffect(() => {
     if (editing) {
+      setKind(editing.kind);
       setWhen(toDatetimeLocalValue(editing.timestamp));
       setDuration(editing.duration);
       setSelectedForms(editing.forms);
       setSelectedTools(editing.tools);
+      setSelectedPartners(editing.partners);
+      setSelectedActs(editing.acts);
       setNote(editing.note ?? "");
     } else {
+      setKind("solo");
       setWhen(toDatetimeLocalValue(Date.now()));
       setDuration(15);
       setSelectedForms([]);
       setSelectedTools([]);
+      setSelectedPartners([]);
+      setSelectedActs([]);
       setNote("");
     }
   }, [editing]);
@@ -62,6 +79,12 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
 
   const toggleTool = (tool: string) =>
     setSelectedTools((cur) => (cur.includes(tool) ? cur.filter((x) => x !== tool) : [...cur, tool]));
+
+  const togglePartner = (p: string) =>
+    setSelectedPartners((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
+
+  const toggleAct = (a: string) =>
+    setSelectedActs((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
 
   const applyPreset = (id: string) => {
     const p = presets.find((p) => p.id === id);
@@ -87,6 +110,22 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     setNewTool("");
   };
 
+  const handleAddPartner = () => {
+    const trimmed = newPartner.trim();
+    if (!trimmed) return;
+    addPartner(trimmed);
+    setSelectedPartners((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
+    setNewPartner("");
+  };
+
+  const handleAddAct = () => {
+    const trimmed = newAct.trim();
+    if (!trimmed) return;
+    addAct(trimmed);
+    setSelectedActs((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
+    setNewAct("");
+  };
+
   const handleSavePreset = () => {
     const name = presetName.trim();
     if (!name) return;
@@ -107,24 +146,24 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       return;
     }
     const dur = Math.max(0, Math.round(duration * 60) / 60); // 保留到秒精度
+    const isPartner = kind === "partner";
     // RecordForm = 手动补录表单 → isTimerEntry 固定 false
+    // 自慰紀錄不帶對象 / 行為；多人紀錄不帶刺激形式（道具兩者共用）
     const payload = {
       timestamp: ts,
+      kind,
       duration: dur,
-      forms: selectedForms,
+      forms: isPartner ? [] : selectedForms,
       tools: selectedTools,
+      partners: isPartner ? selectedPartners : [],
+      acts: isPartner ? selectedActs : [],
       note: note.trim() || undefined,
       isTimerEntry: false,
     };
     if (editing) {
       // 编辑时不修改 isTimerEntry（保留原始来源标记）
-      updateRecord(editing.id, {
-        timestamp: payload.timestamp,
-        duration: payload.duration,
-        forms: payload.forms,
-        tools: payload.tools,
-        note: payload.note,
-      });
+      const { isTimerEntry: _keepSource, ...patch } = payload;
+      updateRecord(editing.id, patch);
       toast(t("record.updated"), "success");
     } else {
       addRecord(payload);
@@ -133,7 +172,9 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     onDone();
   };
 
-  const hasSelection = selectedForms.length > 0 || selectedTools.length > 0;
+  const isPartner = kind === "partner";
+  // 預設組合只適用於自慰紀錄（形式 + 道具）
+  const hasSelection = !isPartner && (selectedForms.length > 0 || selectedTools.length > 0);
 
   return (
     <div className="surface animate-riseIn p-5">
@@ -143,6 +184,11 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
           {t("common.cancel")}
         </button>
       </div>
+
+      {/* 類型 */}
+      <Field label={t("recordKind.label")}>
+        <KindSwitch value={kind} onChange={setKind} />
+      </Field>
 
       {/* 时间 */}
       <Field label={t("record.time")} htmlFor="rf-when">
@@ -184,8 +230,36 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </div>
       </Field>
 
+      {/* 多人：對象與行為 */}
+      {isPartner && (
+        <>
+          <Field label={t("record.partners")}>
+            {partners.length === 0 && (
+              <p className="mb-2 text-xs text-muted">{t("record.partnersEmpty")}</p>
+            )}
+            <ChipPicker items={partners} selected={selectedPartners} onToggle={togglePartner} />
+            <AddInline
+              value={newPartner}
+              onChange={setNewPartner}
+              onAdd={handleAddPartner}
+              placeholder={t("record.addPartner")}
+            />
+          </Field>
+
+          <Field label={t("record.acts")}>
+            <ChipPicker items={acts} selected={selectedActs} onToggle={toggleAct} />
+            <AddInline
+              value={newAct}
+              onChange={setNewAct}
+              onAdd={handleAddAct}
+              placeholder={t("record.addAct")}
+            />
+          </Field>
+        </>
+      )}
+
       {/* 预设快捷栏 */}
-      {presets.length > 0 && (
+      {!isPartner && presets.length > 0 && (
         <Field label={t("record.quickCombo")}>
           <div className="mb-2 flex flex-wrap gap-2">
             {presets.map((p) => (
@@ -214,16 +288,18 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </Field>
       )}
 
-      {/* 刺激形式 */}
-      <Field label={t("record.forms")}>
-        <ChipPicker items={forms} selected={selectedForms} onToggle={toggleForm} />
-        <AddInline
-          value={newForm}
-          onChange={setNewForm}
-          onAdd={handleAddForm}
-          placeholder={t("record.addCustomForm")}
-        />
-      </Field>
+      {/* 刺激形式（僅自慰） */}
+      {!isPartner && (
+        <Field label={t("record.forms")}>
+          <ChipPicker items={forms} selected={selectedForms} onToggle={toggleForm} />
+          <AddInline
+            value={newForm}
+            onChange={setNewForm}
+            onAdd={handleAddForm}
+            placeholder={t("record.addCustomForm")}
+          />
+        </Field>
+      )}
 
       {/* 辅助道具 */}
       <Field label={t("record.tools")}>
@@ -302,68 +378,6 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; 
     <div className="mb-5">
       <label htmlFor={htmlFor} className="label-eyebrow mb-2 block">{label}</label>
       {children}
-    </div>
-  );
-}
-
-function ChipPicker({
-  items,
-  selected,
-  onToggle,
-}: {
-  items: string[];
-  selected: string[];
-  onToggle: (v: string) => void;
-}) {
-  return (
-    <div className="mb-2.5 flex flex-wrap gap-2">
-      {items.map((item) => {
-        const on = selected.includes(item);
-        return (
-          <button
-            key={item}
-            onClick={() => onToggle(item)}
-            aria-pressed={on}
-            className={cn("chip", on && "chip-active")}
-          >
-            {on && <Check size={14} />}
-            {item}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function AddInline({
-  value,
-  onChange,
-  onAdd,
-  placeholder,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  onAdd: () => void;
-  placeholder: string;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onAdd();
-        }}
-        placeholder={placeholder}
-        className="field-input flex-1 py-2"
-      />
-      <button
-        onClick={onAdd}
-        disabled={!value.trim()}
-        className="btn shrink-0 border border-line px-3.5 py-2 text-xs text-mist hover:border-amber/40 hover:text-amber-glow"
-      >
-        {t("record.add")}
-      </button>
     </div>
   );
 }

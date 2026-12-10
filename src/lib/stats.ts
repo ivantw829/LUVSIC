@@ -1,4 +1,4 @@
-import type { RecordEntry } from "@/types";
+import type { RecordEntry, RecordKind } from "@/types";
 import { addDays, isSameDay, lastNDays, startOfDay } from "./date";
 import { t } from "@/lib/i18n";
 
@@ -87,6 +87,28 @@ export function formFrequency(records: RecordEntry[]): { name: string; count: nu
 /** 道具使用频次，返回 [{ name, count }] 按次数降序 */
 export function toolFrequency(records: RecordEntry[]): { name: string; count: number }[] {
   return frequency(records.map((r) => r.tools));
+}
+
+/** 對象出現次數（僅多人紀錄有值），按次數降序 */
+export function partnerFrequency(records: RecordEntry[]): { name: string; count: number }[] {
+  return frequency(records.map((r) => r.partners));
+}
+
+/** 行為出現次數（僅多人紀錄有值），按次數降序 */
+export function actFrequency(records: RecordEntry[]): { name: string; count: number }[] {
+  return frequency(records.map((r) => r.acts));
+}
+
+/** 依類型篩選紀錄；"all" 回傳原陣列（保留參照以利 memo） */
+export function filterByKind(records: RecordEntry[], kind: "all" | RecordKind): RecordEntry[] {
+  return kind === "all" ? records : records.filter((r) => r.kind === kind);
+}
+
+/** 各類型的筆數 */
+export function kindCounts(records: RecordEntry[]): Record<RecordKind, number> {
+  const out: Record<RecordKind, number> = { solo: 0, partner: 0 };
+  for (const r of records) out[r.kind]++;
+  return out;
 }
 
 /**

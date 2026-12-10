@@ -4,6 +4,8 @@ import { Search, History as HistoryIcon, X } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import HistoryItem from "@/components/HistoryItem";
+import KindFilter, { type KindFilterValue } from "@/components/KindFilter";
+import { filterByKind } from "@/lib/stats";
 import { TIER_LEGEND } from "@/lib/durationTier";
 import { dayHeading, formatDuration, startOfDay, weekdayLabel } from "@/lib/date";
 import { cn } from "@/lib/utils";
@@ -16,12 +18,16 @@ export default function History() {
   const records = useRecordStore((s) => s.records);
   const openDetail = useUIStore((s) => s.openDetail);
   const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<KindFilterValue>("all");
+  const hasPartner = useMemo(() => records.some((r) => r.kind === "partner"), [records]);
+  // 沒有多人紀錄時不顯示篩選列，也不套用篩選
+  const kindFilter: KindFilterValue = hasPartner ? kind : "all";
   const [limit, setLimit] = useState(PAGE_SIZE);
   const openRecord = useCallback((rec: RecordEntry) => openDetail(rec.id), [openDetail]);
 
   const sorted = useMemo(
-    () => [...records].sort((a, b) => b.timestamp - a.timestamp),
-    [records],
+    () => [...filterByKind(records, kindFilter)].sort((a, b) => b.timestamp - a.timestamp),
+    [records, kindFilter],
   );
 
   const filtered = useMemo(() => {
@@ -31,6 +37,8 @@ export default function History() {
       (r) =>
         (r.forms ?? []).some((m) => m.toLowerCase().includes(q)) ||
         (r.tools ?? []).some((m) => m.toLowerCase().includes(q)) ||
+        r.partners.some((m) => m.toLowerCase().includes(q)) ||
+        r.acts.some((m) => m.toLowerCase().includes(q)) ||
         (r.note ?? "").toLowerCase().includes(q),
     );
   }, [sorted, query]);
@@ -106,10 +114,20 @@ export default function History() {
             )}
           </div>
 
+          {hasPartner && (
+            <KindFilter
+              value={kind}
+              onChange={(v) => {
+                setKind(v);
+                setLimit(PAGE_SIZE);
+              }}
+            />
+          )}
+
           {/* 时长图例 + 筆數 */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
             <span className="text-xs text-muted">
-              {query ? t("history.matchCount", filtered.length) : t("history.totalCount", filtered.length)}
+              {query || kindFilter !== "all" ? t("history.matchCount", filtered.length) : t("history.totalCount", filtered.length)}
             </span>
             <div className="flex items-center gap-2.5" aria-label={t("history.durationLegend")}>
               {TIER_LEGEND.map((tier) => (
@@ -124,8 +142,14 @@ export default function History() {
           {filtered.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-sm text-muted">{t("history.noMatch")}</p>
-              <button onClick={() => setQuery("")} className="btn-ghost mt-2 text-amber-dim">
-                {t("history.clearSearch")}
+              <button
+                onClick={() => {
+                  setQuery("");
+                  setKind("all");
+                }}
+                className="btn-ghost mt-2 text-amber-dim"
+              >
+                {t("history.clearFilters")}
               </button>
             </div>
           ) : (

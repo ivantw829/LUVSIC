@@ -1,9 +1,11 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { RecordEntry, Settings, Preset } from "@/types";
+import type { RecordEntry, RecordKind, Settings, Preset } from "@/types";
 
 const DEFAULT_FORMS = ["视频", "图片", "文字", "音频", "想象"];
 const DEFAULT_TOOLS = ["手", "玩具", "其他"];
+/** 多人紀錄的預設行為選項（對象庫預設為空，由使用者自行新增暱稱） */
+const DEFAULT_ACTS = ["親吻", "愛撫", "口交", "插入", "戴套"];
 
 const DEFAULT_PRESETS: Preset[] = [
   { id: "p1", name: "视频 + 手", forms: ["视频"], tools: ["手"] },
@@ -14,6 +16,8 @@ const DEFAULT_PRESETS: Preset[] = [
 const DEFAULT_SETTINGS: Settings = {
   forms: [...DEFAULT_FORMS],
   tools: [...DEFAULT_TOOLS],
+  partners: [],
+  acts: [...DEFAULT_ACTS],
   presets: DEFAULT_PRESETS,
   reminder: {
     enabled: false,
@@ -73,12 +77,17 @@ function normalizeRecord(raw: unknown): RecordEntry | null {
   const { forms: f2, tools: t2 } = splitMaterials(toStringList(r.materials));
   const createdAt = Number(r.createdAt);
   const duration = Number(r.duration);
+  // v7 之前沒有類型欄位：一律視為自慰（solo）
+  const kind: RecordKind = r.kind === "partner" ? "partner" : "solo";
   return {
     id: typeof r.id === "string" && r.id ? r.id : genId(),
     timestamp,
+    kind,
     duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
     forms: [...new Set([...toStringList(r.forms), ...f2])],
     tools: [...new Set([...toStringList(r.tools), ...t2])],
+    partners: [...new Set(toStringList(r.partners))],
+    acts: [...new Set(toStringList(r.acts))],
     note: typeof r.note === "string" && r.note ? r.note : undefined,
     createdAt: isValidTs(createdAt) ? createdAt : timestamp,
     // 旧数据（v5 之前）没有来源标记，一律按"补录"计
@@ -113,6 +122,8 @@ interface RecordState {
   removeForm: (name: string) => void;
   addTool: (name: string) => void;
   removeTool: (name: string) => void;
+  addPartner: (name: string) => void;
+  addAct: (name: string) => void;
 
   addPreset: (name: string, forms: string[], tools: string[]) => void;
   removePreset: (id: string) => void;
@@ -221,6 +232,24 @@ export const useRecordStore = create<RecordState>()(
           settings: { ...state.settings, tools: state.settings.tools.filter((t) => t !== name) },
         })),
 
+      addPartner: (name) =>
+        set((state) => {
+          const trimmed = name.trim();
+          if (!trimmed || state.settings.partners.includes(trimmed)) return state;
+          return {
+            settings: { ...state.settings, partners: [...state.settings.partners, trimmed] },
+          };
+        }),
+
+      addAct: (name) =>
+        set((state) => {
+          const trimmed = name.trim();
+          if (!trimmed || state.settings.acts.includes(trimmed)) return state;
+          return {
+            settings: { ...state.settings, acts: [...state.settings.acts, trimmed] },
+          };
+        }),
+
       addPreset: (name, forms, tools) =>
         set((state) => {
           const trimmed = name.trim();
@@ -260,7 +289,7 @@ export const useRecordStore = create<RecordState>()(
     }),
     {
       name: "zwba_store",
-      version: 6,
+      version: 7,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ records: state.records, settings: state.settings }),
       migrate: (persistedRaw: unknown) => {
@@ -277,6 +306,9 @@ export const useRecordStore = create<RecordState>()(
           ...restSettings,
           forms: Array.isArray(s.forms) && s.forms.length > 0 ? s.forms : [...DEFAULT_FORMS],
           tools: Array.isArray(s.tools) && s.tools.length > 0 ? s.tools : [...DEFAULT_TOOLS],
+          // v7：新增多人紀錄的對象庫與行為庫
+          partners: toStringList(s.partners),
+          acts: Array.isArray(s.acts) && s.acts.length > 0 ? toStringList(s.acts) : [...DEFAULT_ACTS],
           presets: Array.isArray(s.presets) && s.presets.length > 0 ? s.presets : DEFAULT_PRESETS,
           showFloatingTimer: typeof s.showFloatingTimer === "boolean" ? s.showFloatingTimer : true,
           overlayTimer: typeof s.overlayTimer === "boolean" ? s.overlayTimer : true,
@@ -301,7 +333,8 @@ export const useRecordStore = create<RecordState>()(
           },
         };
 
-        // 迁移 records：materials 拆分为 forms/tools、补齐 isTimerEntry（v5）、过滤无效时间戳
+        // 迁移 records：materials 拆分为 forms/tools、补齐 isTimerEntry（v5）、
+        // 补齐 kind / partners / acts（v7）、过滤无效时间戳
         const migratedRecords = normalizeRecords(persisted.records);
 
         return {
