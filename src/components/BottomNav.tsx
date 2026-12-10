@@ -1,6 +1,6 @@
 import { LayoutDashboard, NotebookPen, UserCircle } from "lucide-react";
 import { useUIStore } from "@/store/useUIStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import type { ViewKey } from "@/types";
 import { cn } from "@/lib/utils";
 

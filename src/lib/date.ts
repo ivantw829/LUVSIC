@@ -1,5 +1,5 @@
 // 日期与时间相关工具
-import { t, useI18nStore } from "@/store/useI18nStore";
+import { t, LOCALE } from "@/lib/i18n";
 
 /** Date.getDay()（0=週日）→ 字典 key（calendar.weekday1=週一 … weekday7=週日） */
 const WEEKDAY_KEYS = [
@@ -65,9 +65,8 @@ export function weekdayShortByIndex(day: number): string {
 
 /** 月份短名（3月 / Mar），month 為 1–12 */
 export function monthShort(month: number): string {
-  const locale = useI18nStore.getState().locale;
   try {
-    return new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2000, month - 1, 1));
+    return new Intl.DateTimeFormat(LOCALE, { month: "short" }).format(new Date(2000, month - 1, 1));
   } catch {
     return String(month);
   }

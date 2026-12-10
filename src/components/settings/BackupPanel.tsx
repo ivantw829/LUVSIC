@@ -4,7 +4,7 @@ import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
 import { exportRecordsXls } from "@/lib/exportExcel";
 import { exportBackupJson, importBackupFile } from "@/lib/backup";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
 /** 資料備份：匯出 Excel / JSON、匯入 JSON，以及清空全部記錄 */

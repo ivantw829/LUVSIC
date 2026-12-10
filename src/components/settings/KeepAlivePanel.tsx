@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, ShieldAlert } from "lucide-react";
 import { toast } from "@/store/useToastStore";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import OverlayTimerCard from "@/components/settings/OverlayTimerCard";
 
 /** 後台保活：電池最佳化白名單與各廠牌 ROM 設定指引 */

@@ -8,7 +8,7 @@ import History from "@/pages/History";
 import Metric from "@/components/Metric";
 import { Play, ChevronDown, NotebookPen, ShieldCheck, Square, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import { formatDuration } from "@/lib/date";
 import { streakDays } from "@/lib/stats";
 import { useElapsed, formatClock } from "@/hooks/useElapsed";

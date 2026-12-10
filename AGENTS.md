@@ -13,7 +13,7 @@
 - `src/pages/`：三大主視圖（`Overview`、`Record`、`Profile`）與子頁面（`Calendar`、`History`、`Insights`）。由 `useUIStore.view` 切換，無複雜 URL 路由依賴（相容 GitHub Pages `/LUVSIC/` 與 Capacitor 本地協定）。
 - `src/store/`：Zustand 狀態管理。核心紀錄與設定位於 `useRecordStore.ts`（`localStorage` key: `zwba_store`）。
 - `src/lib/`：統計工具與原生橋接封裝（`floatingOverlay.ts`、`keepAlive.ts`、`saveFile.ts`、`timerNotify.ts`）。
-- `src/locales/`：三語字典（`zh-TW.json`、`zh-CN.json`、`en.json`），由 `useI18nStore.ts` 的 `t()` 讀取。
+- `src/locales/zh-TW.json`：介面文案字典（**僅繁體中文，無語言切換**），由 `src/lib/i18n.ts` 的 `t()` 讀取。
 - `android/app/src/main/java/com/selfdefense/app/`：Android 原生層，包含 `MainActivity`（深鏈注入）及 3 個自訂 Capacitor Java Plugins（`FileSavePlugin`、`BackgroundKeepAlivePlugin`、`FloatingTimerPlugin` + `FloatingTimerService`）。
 - `scripts/`：`sync-version.mjs`（全專案 6 處版本同步）與 `build-apk.sh`（macOS / Linux 一鍵打包 APK）。
 
@@ -23,7 +23,7 @@
 
 > **macOS 環境提示**：若非互動式 Shell 找不到 `node` 或 `java`，請確保 `PATH` 包含 `/opt/homebrew/bin`，Android Gradle 編譯需指定 JDK 17（`/opt/homebrew/opt/openjdk@17` 或 Android Studio JBR，`scripts/build-apk.sh` 已自動處理）。
 
-- **型別與字典檢查**：`npm run check`（`tsc -b --noEmit` + `npm run i18n:check` 三語 key / 佔位符一致性檢查）
+- **型別與字典檢查**：`npm run check`（`tsc -b --noEmit` + `npm run i18n:check` 檢查程式碼引用的字典 key 是否存在）
 - **程式碼檢查**：`npm run lint`（`eslint .`）
 - **前端建置**：`npm run build`（產出至 `dist/`）
 - **版本號同步**：`npm run version:sync -- <semver> "<notes>"`
@@ -40,9 +40,9 @@
    - 允許的連網行為僅限「檢查更新」（`VERSION_CHECK_URL` 的 `version.json` 與 PWA Service Worker 更新）；檢查失敗時必須靜默降級，不得影響本機功能。
    - **密碼鎖 PIN hash（`settings.lock.passwordHash`）僅能存於本機**。
 
-2. **多語系三檔同步（i18n Parity）**
-   - 新增或修改任何 UI 顯示字串時，**必須同時更新** `src/locales/zh-TW.json`、`src/locales/zh-CN.json` 與 `src/locales/en.json` 三個語言檔，禁止在元件內寫死單一語系文案。`npm run i18n:check` 會自動檢查三檔的 key 與 `{0}` 佔位符是否一致。
-   - 需要隨語系變動的文案請在渲染時呼叫 `t()`，勿於模組頂層常數中預先翻譯（切換語言後不會更新）。
+2. **介面文案集中於繁體中文字典**
+   - App 只提供繁體中文（臺灣），**不再提供語言切換**，請勿重新加入簡體中文、英文等語系檔或語言選單。
+   - 新增或修改 UI 顯示字串時，寫入 `src/locales/zh-TW.json` 並以 `t("key")` 取用，不要在元件內寫死文案；`npm run i18n:check` 會檢查程式碼中以常值呼叫的 key 是否都存在。
 
 3. **時間單位與紀錄來源規則**
    - 本地 `RecordEntry.duration` 單位為**分鐘（float）**。

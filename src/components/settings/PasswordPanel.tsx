@@ -3,7 +3,7 @@ import { X, Check, Lock, LockKeyhole, Pencil, Eye, EyeOff } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
 import { cn, isValidPin, sha256Hex } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 密碼鎖：設定、修改、停用 PIN（僅以 SHA-256 雜湊存於本機） */
 type PinStage = "idle" | "create" | "change" | "disable";

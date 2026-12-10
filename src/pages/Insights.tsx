@@ -11,7 +11,7 @@ import {
   totalStats,
 } from "@/lib/stats";
 import { formatDuration, formatElapsed } from "@/lib/date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import StatCard from "@/components/StatCard";
 import SectionTitle from "@/components/SectionTitle";
 import TrendChart from "@/components/charts/TrendChart";

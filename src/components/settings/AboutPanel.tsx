@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import UpdateDialog from "@/components/UpdateDialog";
 import { toast } from "@/store/useToastStore";
 import { APP_VERSION, checkUpdate, type VersionInfo } from "@/config/appVersion";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 關於：目前版本與檢查更新 */
 export default function AboutPanel() {

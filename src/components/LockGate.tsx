@@ -4,7 +4,7 @@ import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import { toast } from "@/store/useToastStore";
 import { cn, isValidPin, sha256Hex } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 export default function LockGate() {
   const lock = useRecordStore((s) => s.settings.lock);

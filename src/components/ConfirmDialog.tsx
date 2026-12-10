@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {

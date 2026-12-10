@@ -4,7 +4,7 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useRecordStore } from "@/store/useRecordStore";
 import type { ReminderConfig } from "@/types";
-import { t, useLocale } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 export type NotificationPermission = "default" | "granted" | "denied" | "unsupported";
 
@@ -86,7 +86,6 @@ interface UseNotificationOptions {
 export function useNotification({ scheduler = false }: UseNotificationOptions = {}) {
   const permission = usePermissionStore((s) => s.permission);
   const setPermission = usePermissionStore((s) => s.setPermission);
-  const locale = useLocale();
 
   // 前台已发标记：daily/weekly 用日期 key，interval 用时间戳
   const lastNotifiedKeyRef = useRef<string>("");
@@ -305,10 +304,9 @@ export function useNotification({ scheduler = false }: UseNotificationOptions = 
       // 权限未授予时也先清掉旧的
       void cancelAllReminders();
     }
-    // reminder 為不可變物件，只有提醒設定變動時才會換參考；
-    // locale 變動時重新排程，讓背景通知文案跟著切換語言
+    // reminder 為不可變物件，只有提醒設定變動時才會換參考
     // （interval 模式也會在 App 啟動、權限授予時於此補排，避免一次性通知用完）
-  }, [scheduler, reminder, permission, locale, scheduleReminder, cancelAllReminders]);
+  }, [scheduler, reminder, permission, scheduleReminder, cancelAllReminders]);
 
   return {
     permission,

@@ -1,7 +1,7 @@
 import type { RecordEntry } from "@/types";
 import { formatDateTime } from "./date";
 import { saveFile } from "./saveFile";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /**
  * 导出记录为可被 Excel / WPS 直接打开的 .xls（HTML Table）文件。

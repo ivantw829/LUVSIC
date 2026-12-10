@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { useUIStore } from "@/store/useUIStore";
 import { useRecordStore } from "@/store/useRecordStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useElapsed, formatClock } from "@/hooks/useElapsed";
 

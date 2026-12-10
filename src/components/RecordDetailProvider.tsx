@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useUIStore } from "@/store/useUIStore";
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import RecordDetailSheet from "@/components/RecordDetailSheet";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { RecordEntry } from "@/types";

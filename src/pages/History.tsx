@@ -7,7 +7,7 @@ import HistoryItem from "@/components/HistoryItem";
 import { TIER_LEGEND } from "@/lib/durationTier";
 import { dayHeading, formatDuration, startOfDay, weekdayLabel } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 一次最多渲染的筆數；紀錄很多時分批顯示，避免長清單卡頓 */
 const PAGE_SIZE = 60;

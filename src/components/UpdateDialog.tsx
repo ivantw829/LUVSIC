@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import type { VersionInfo } from "@/config/appVersion";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 有新版本時的提示：版本號、更新內容與下載按鈕 */
 export default function UpdateDialog({ info, onClose }: { info: VersionInfo; onClose: () => void }) {

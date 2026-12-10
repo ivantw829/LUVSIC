@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
 
 // 各面板按需載入：開啟哪個面板才下載哪段程式碼

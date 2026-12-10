@@ -319,11 +319,6 @@
       "dangerZone": "危險操作",
       "cleared": "已清空全部記錄"
     },
-    "language": {
-      "title": "語言 · Language",
-      "label": "介面顯示語言",
-      "desc": "切換應用程式介面顯示的語言，即時生效"
-    },
     "supportAuthor": {
       "title": "支持作者",
       "desc": "App 功能完全免費，我只是一個討口子 OVO（非強制付費）"

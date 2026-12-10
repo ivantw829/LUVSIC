@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 interface SplashProps {
   onDone: () => void;

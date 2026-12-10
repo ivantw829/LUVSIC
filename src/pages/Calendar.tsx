@@ -4,7 +4,7 @@ import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import { addDays, isSameDay, weekdayShort, weekdayLabel, monthShort, formatDateCN, formatTime, formatDuration } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
 
 type CalendarView = "week" | "month" | "year";

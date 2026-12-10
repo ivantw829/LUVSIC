@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useUIStore } from "@/store/useUIStore";
 import { useRecordStore } from "@/store/useRecordStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import {
   hasOverlayPermission,
   syncOverlayTimer,

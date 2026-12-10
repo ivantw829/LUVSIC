@@ -3,7 +3,7 @@ import { ChevronRight, Timer } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { formatDurationCompact, formatTime } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Metric from "@/components/Metric";
 import { durationTier } from "@/lib/durationTier";
 

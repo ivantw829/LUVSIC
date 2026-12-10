@@ -1,12 +1,11 @@
-import { Globe, Palette, Timer } from "lucide-react";
+import { Palette, Timer } from "lucide-react";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useThemeStore, THEMES } from "@/store/useThemeStore";
-import { useI18nStore, LOCALES } from "@/store/useI18nStore";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import OverlayTimerCard from "@/components/settings/OverlayTimerCard";
 
-/** 外觀與偏好：主題色、浮動計時按鈕、顯示語言 */
+/** 外觀與偏好：主題色、浮動計時按鈕 */
 export default function AppearancePanel() {
   const themeId = useThemeStore((s) => s.themeId);
   const setTheme = useThemeStore((s) => s.setTheme);
@@ -14,8 +13,6 @@ export default function AppearancePanel() {
   const setCustomColor = useThemeStore((s) => s.setCustomColor);
   const showFloatingTimer = useRecordStore((s) => s.settings.showFloatingTimer);
   const setShowFloatingTimer = useRecordStore((s) => s.setShowFloatingTimer);
-  const locale = useI18nStore((s) => s.locale);
-  const setLocale = useI18nStore((s) => s.setLocale);
 
   return (
     <div className="space-y-4">
@@ -118,41 +115,6 @@ export default function AppearancePanel() {
 
       {/* 全局悬浮窗（应用外显示计时胶囊，仅原生） */}
       <OverlayTimerCard />
-
-      {/* 语言 */}
-      <section>
-        <div className="rounded-xl border border-line bg-ink-900/60 p-4">
-          <div className="mb-3 flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-800 text-mist">
-              <Globe size={18} />
-            </span>
-            <div className="flex-1">
-              <div className="text-sm font-medium text-cream">{t("settings.language.label")}</div>
-              <div className="mt-0.5 text-xs text-muted">{t("settings.language.desc")}</div>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {LOCALES.map((opt) => {
-              const selected = locale === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  onClick={() => setLocale(opt.code)}
-                  className={cn(
-                    "flex flex-col items-center gap-1 rounded-lg border px-2 py-3 text-center transition-all",
-                    selected
-                      ? "border-amber/60 bg-amber/10 text-amber-glow"
-                      : "border-line bg-ink-800/40 text-mist hover:border-amber/30 hover:text-cream",
-                  )}
-                >
-                  <span className="text-base font-semibold">{opt.nativeName}</span>
-                  <span className="text-[10px] text-muted/80">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -26,16 +26,16 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.ico', 'icon-source.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: '自卫吧 · 节律日记',
-        short_name: '自卫吧',
-        description: '一本私密的节律日记。记录、觉察、与自己的身体好好相处。',
+        name: '自衛吧 · 節律日記',
+        short_name: '自衛吧',
+        description: '一本私密的節律日記。記錄、覺察、與自己的身體好好相處。',
         theme_color: '#15131A',
         background_color: '#15131A',
         display: 'standalone',
         orientation: 'portrait',
         start_url: './',
         scope: './',
-        lang: 'zh-CN',
+        lang: 'zh-TW',
         icons: [
           {
             src: 'pwa-192x192.png',

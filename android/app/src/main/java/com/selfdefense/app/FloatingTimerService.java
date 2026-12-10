@@ -71,8 +71,8 @@ public class FloatingTimerService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startAt = 0L;
     private ObjectAnimator pulseAnim;
-    private String notifTitle = "自卫吧 · 计时中";
-    private String notifBody = "点击结束计时并记录感受";
+    private String notifTitle = "自衛吧 · 計時中";
+    private String notifBody = "點擊結束計時並記錄感受";
     private boolean overlayAdded = false;
 
     private final Runnable tick = new Runnable() {

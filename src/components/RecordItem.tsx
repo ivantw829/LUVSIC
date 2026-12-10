@@ -1,7 +1,7 @@
 import { ChevronRight, Timer } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { formatDurationCompact, relativeTime } from "@/lib/date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Metric from "@/components/Metric";
 
 interface RecordItemProps {

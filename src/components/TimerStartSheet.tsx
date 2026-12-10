@@ -4,7 +4,7 @@ import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore, getLastTimerSelection } from "@/store/useUIStore";
 import { toast } from "@/store/useToastStore";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
 
 export default function TimerStartSheet() {

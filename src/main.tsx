@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { applyTheme, useThemeStore } from './store/useThemeStore'
 import { setupTimerNotification } from './lib/timerNotify'
-import { loadLocale, useI18nStore } from './store/useI18nStore'
 import { Capacitor } from '@capacitor/core'
 import './index.css'
 
@@ -31,5 +30,11 @@ function start() {
   )
 }
 
-// 先載入目前語系字典（本機資源，幾乎無延遲）再啟動；即使載入失敗也照常啟動
-loadLocale(useI18nStore.getState().locale).catch(() => undefined).finally(start)
+// 語言切換已移除（只提供繁體中文），清掉舊版遺留的語系設定
+try {
+  localStorage.removeItem('zwba-i18n')
+} catch {
+  /* ignore */
+}
+
+start()

@@ -1,6 +1,6 @@
 import type { RecordEntry } from "@/types";
 import { addDays, isSameDay, lastNDays, startOfDay } from "./date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 export interface DayCount {
   day: number; // 当天 0 点时间戳

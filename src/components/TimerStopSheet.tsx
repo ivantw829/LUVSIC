@@ -4,7 +4,7 @@ import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore } from "@/store/useUIStore";
 import { toast } from "@/store/useToastStore";
 import { formatDuration } from "@/lib/date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import Sheet from "@/components/Sheet";
 import Metric from "@/components/Metric";

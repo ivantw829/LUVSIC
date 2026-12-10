@@ -16,7 +16,7 @@ import TimerStopSheet from "@/components/TimerStopSheet";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
 import AutoUpdateCheck from "@/components/AutoUpdateCheck";
 import { useNotification } from "@/hooks/useNotification";
-import { useLocale } from "@/store/useI18nStore";
+import { LOCALE } from "@/lib/i18n";
 
 export default function App() {
   const view = useUIStore((s) => s.view);
@@ -25,14 +25,12 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   // 固定參考：避免 App 重繪時 Splash 的計時器被重設
   const hideSplash = useCallback(() => setShowSplash(false), []);
-  // 訂閱語系：切換語言時整棵樹重新渲染，所有 t() 文案即時更新
-  const locale = useLocale();
   // 唯一負責提醒排程的地方
   useNotification({ scheduler: true });
 
   useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+    document.documentElement.lang = LOCALE;
+  }, []);
 
   useEffect(() => {
     applyTheme(themeId, customColor);

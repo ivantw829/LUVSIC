@@ -1,5 +1,5 @@
 import { Heart } from "lucide-react";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import DonateSheet from "@/components/DonateSheet";
 
 /** 支持作者 */

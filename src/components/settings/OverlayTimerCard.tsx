@@ -8,7 +8,7 @@ import {
 } from "@/lib/floatingOverlay";
 import { useRecordStore } from "@/store/useRecordStore";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 全局懸浮窗卡片（外觀面板與後台保活面板共用，僅原生顯示） */
 export default function OverlayTimerCard() {

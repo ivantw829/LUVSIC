@@ -3,7 +3,7 @@ import { Check, Plus, Sparkles, X } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import {
   fromDatetimeLocalValue,
   toDatetimeLocalValue,

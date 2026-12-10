@@ -1,20 +1,18 @@
 #!/usr/bin/env node
 /**
- * 三語字典一致性檢查（AGENTS.md 紅線 2：i18n Parity）
+ * 字典檢查（AGENTS.md 紅線 2）：本 App 只提供繁體中文，所有 UI 文案集中於 src/locales/zh-TW.json。
  *
- * 檢查項目：
- *   1. zh-TW / zh-CN / en 三個語言檔的 key 完全一致
- *   2. 同一個 key 在三種語言中的值型別一致（字串 / 字串陣列）
- *   3. 同一個 key 使用的佔位符（{0}、{1}…）集合一致，避免翻譯漏參數
+ * 檢查項目：程式碼中以字串常值呼叫的 t("a.b.c") key，都必須存在於 zh-TW.json 且為字串。
+ * （t(`themes.${id}`, …) 等動態 key 無法靜態檢查，略過）
  *
  * 用法：node scripts/check-i18n.mjs（已併入 npm run check）
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOCALES = ["zh-TW", "zh-CN", "en"];
+const SRC = join(ROOT, "src");
 
 /** 攤平成 { "a.b.c": value } */
 function flatten(obj, prefix = "", out = {}) {
@@ -26,33 +24,28 @@ function flatten(obj, prefix = "", out = {}) {
   return out;
 }
 
-const placeholders = (v) => {
-  const text = Array.isArray(v) ? v.join("\n") : String(v);
-  return [...new Set(text.match(/\{\d+\}/g) ?? [])].sort().join(",");
-};
-const kind = (v) => (Array.isArray(v) ? "array" : typeof v);
+function* walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) yield* walk(p);
+    else if (/\.(ts|tsx)$/.test(name)) yield p;
+  }
+}
 
-const dicts = Object.fromEntries(
-  LOCALES.map((l) => [l, flatten(JSON.parse(readFileSync(join(ROOT, "src/locales", `${l}.json`), "utf8")))]),
-);
+const dict = flatten(JSON.parse(readFileSync(join(SRC, "locales", "zh-TW.json"), "utf8")));
 
 const errors = [];
-const allKeys = new Set(LOCALES.flatMap((l) => Object.keys(dicts[l])));
-
-for (const key of [...allKeys].sort()) {
-  const missing = LOCALES.filter((l) => !(key in dicts[l]));
-  if (missing.length) {
-    errors.push(`缺少 key「${key}」：${missing.join("、")}`);
-    continue;
-  }
-  const kinds = new Set(LOCALES.map((l) => kind(dicts[l][key])));
-  if (kinds.size > 1) {
-    errors.push(`型別不一致「${key}」：${LOCALES.map((l) => `${l}=${kind(dicts[l][key])}`).join("、")}`);
-    continue;
-  }
-  const ph = LOCALES.map((l) => placeholders(dicts[l][key]));
-  if (new Set(ph).size > 1) {
-    errors.push(`佔位符不一致「${key}」：${LOCALES.map((l, i) => `${l}=[${ph[i]}]`).join("、")}`);
+let used = 0;
+const CALL = /\bt\(\s*(["'`])([A-Za-z0-9_.]+)\1/g;
+for (const file of walk(SRC)) {
+  const text = readFileSync(file, "utf8");
+  for (const m of text.matchAll(CALL)) {
+    used++;
+    const key = m[2];
+    if (typeof dict[key] !== "string") {
+      const line = text.slice(0, m.index).split("\n").length;
+      errors.push(`${relative(ROOT, file)}:${line} 找不到 key「${key}」`);
+    }
   }
 }
 
@@ -61,4 +54,4 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`✓ i18n 檢查通過：${LOCALES.join(" / ")} 共 ${allKeys.size} 個 key 一致`);
+console.log(`✓ i18n 檢查通過：zh-TW 共 ${Object.keys(dict).length} 個 key，程式碼引用 ${used} 處皆存在`);

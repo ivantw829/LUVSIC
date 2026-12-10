@@ -1,7 +1,7 @@
 import { Clock, Pencil, Timer, Trash2, NotebookPen } from "lucide-react";
 import type { RecordEntry } from "@/types";
 import { formatDuration, formatDateCN, formatTime, weekdayLabel } from "@/lib/date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
 import Metric from "@/components/Metric";
 

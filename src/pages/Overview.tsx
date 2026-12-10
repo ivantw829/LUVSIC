@@ -9,7 +9,7 @@ import {
   streakDays,
 } from "@/lib/stats";
 import { formatDateCN, formatDuration, formatElapsed, greeting } from "@/lib/date";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import StatCard from "@/components/StatCard";
 import SectionTitle from "@/components/SectionTitle";
 import WeekBars from "@/components/charts/WeekBars";

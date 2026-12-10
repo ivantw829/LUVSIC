@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/store/useToastStore";
 import Avatar from "@/components/Avatar";
 import { buildTextAvatar, avatarKind } from "@/lib/avatar";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import type { SubPanel } from "@/components/OtherSettingsSheet";
 import { fileToAvatarDataUrl, AvatarImageError } from "@/lib/avatarImage";
 

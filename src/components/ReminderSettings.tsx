@@ -2,7 +2,7 @@ import { Bell, BellOff, Clock, Volume2, VolumeX, Radio, CalendarDays, Repeat } f
 import { useRecordStore } from "@/store/useRecordStore";
 import { toast } from "@/store/useToastStore";
 import { useNotification } from "@/hooks/useNotification";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { weekdayShortByIndex } from "@/lib/date";
 import type { ReminderMode } from "@/types";

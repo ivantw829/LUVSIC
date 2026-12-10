@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useUIStore } from "@/store/useUIStore";
 import { useRecordStore } from "@/store/useRecordStore";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /* ============================================================================
  * 全局悬浮计时窗（仅应用退后台后显示）—— JS 侧桥接

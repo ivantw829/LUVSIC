@@ -1,4 +1,4 @@
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 interface HourHeatmapProps {
   buckets: number[]; // 长度 24

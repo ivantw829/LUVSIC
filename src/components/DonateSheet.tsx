@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Heart, ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 import {
   DONATE_ALIPAY_URL,
   DONATE_WECHAT_URL,

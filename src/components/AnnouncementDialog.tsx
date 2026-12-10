@@ -1,6 +1,6 @@
 import { Megaphone } from "lucide-react";
 import type { Announcement } from "@/config/appVersion";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 /** 開發者公告：內容來自 version.json，以純文字顯示 */
 export default function AnnouncementDialog({ announcement, onClose }: { announcement: Announcement; onClose: () => void }) {

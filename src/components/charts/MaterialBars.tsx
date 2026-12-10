@@ -1,4 +1,4 @@
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 interface MaterialBarsProps {
   data: { name: string; count: number }[];

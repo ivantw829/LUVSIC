@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { t } from "@/store/useI18nStore";
+import { t } from "@/lib/i18n";
 
 export default function PWAUpdatePrompt() {
   const [dismissed, setDismissed] = useState(false);
