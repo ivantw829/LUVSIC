@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.selfdefense.app',
   appName: '解放倡議手帳',
   webDir: 'dist',
-  version: '0.2.0',
+  version: '0.3.0',
 };
 
 export default config;

@@ -10,6 +10,8 @@
 
 ### [Unreleased]
 
+### [0.3.0] - 2026-12-10
+
 #### Added
 - Android App 啟動或從背景返回時自動檢查更新（一天最多成功檢查一次），有新版才跳出提示；離線或檢查失敗時不顯示任何訊息。
 - 開發者公告：在 `version.json` 加上 `announcement` 欄位，App 與網頁版開啟時會顯示一次，同一個公告 id 看過就不再出現。
@@ -18,7 +20,7 @@
 - App 更名為「解放倡議手帳」：網頁標題、PWA manifest、Android App 名稱、通知標題、開場畫面與介紹頁一併更新。內部識別碼（`applicationId`、`localStorage` key、深鏈事件名稱）不變，既有資料與安裝不受影響。
 - 重新設計 App 圖示：一本附書籤緞帶的手帳，節律線從外框右上角的開口穿出，末端是一顆光點。Web PWA、favicon、Android launcher 與 splash 皆由 `npm run icons:generate` 重新產生。
 - 開場動畫改為與新圖示一致：手帳外框描出、書籤落下、節律線畫出並穿出開口，最後光點亮起向外擴散（取代原本的香檳動畫）。
-- Android 打包產出的檔名由 `ziweiba.apk` 改為 `liberate.apk`（下一次發版起生效）。
+- Android 打包產出的檔名由 `ziweiba.apk` 改為 `liberate.apk`。
 
 #### Removed
 - 移除語言切換，介面只保留繁體中文（臺灣）：刪除簡體中文與英文字典，「外觀與偏好」不再有語言選項；舊版存下的語系設定會在啟動時清除。`npm run i18n:check` 改為檢查程式碼引用的 key 是否存在於 `zh-TW.json`。
