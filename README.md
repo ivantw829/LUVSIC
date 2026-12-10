@@ -29,7 +29,7 @@
 
 解放倡議手帳（專案代號 LUVSIC）可以在瀏覽器裡當 PWA 使用，也有 Android 原生 App。紀錄、設定與個人資料全部存在裝置本機，不需要註冊帳號，沒有雲端同步，也不做任何分析追蹤，App 只有在檢查更新與讀取開發者公告時會連網，而且只下載、不上傳。
 
-> 自 `v0.1.0` 起由 `ivantw829` 接手維護，原作者時期 `v1.0.0` ～ `v1.2.6` 的更新紀錄完整保留在 [CHANGELOG.md](./CHANGELOG.md)。
+> 本專案改編自 [sillyrun2luv/LUVSIC](https://github.com/sillyrun2luv/LUVSIC)，自 `v0.1.0` 起由 `ivantw829` 接手維護，原作者時期 `v1.0.0` ～ `v1.2.6` 的更新紀錄完整保留在 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 目錄
 
@@ -42,6 +42,7 @@
 - [部署與發版](#部署與發版)
 - [發布開發者公告](#發布開發者公告)
 - [AI 輔助維護](#ai-輔助維護)
+- [授權](#授權)
 
 ## 功能
 
@@ -163,3 +164,7 @@ App 沒有推播伺服器，要對使用者發布消息時，在 `public/version
 | :--- | :--- | :--- |
 | 發版與版本號同步 | [`.agents/skills/release-version/SKILL.md`](./.agents/skills/release-version/SKILL.md) | `/release` |
 | Android 原生層與 APK 打包 | [`.agents/skills/android-capacitor/SKILL.md`](./.agents/skills/android-capacitor/SKILL.md) | `/android-build` |
+
+## 授權
+
+本專案以 [MIT 授權條款](./LICENSE) 釋出。原始專案 [sillyrun2luv/LUVSIC](https://github.com/sillyrun2luv/LUVSIC) 的著作權屬於原作者 sillyrun2luv，`v0.1.0` 之後的修改由 ivantw829 維護。散布或修改本專案時，請保留 `LICENSE` 中的著作權聲明與授權條款。
