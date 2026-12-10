@@ -529,5 +529,9 @@
     "moss": "苔蘚",
     "rose": "玫瑰",
     "violet": "紫羅蘭"
+  },
+  "announcement": {
+    "title": "開發者公告",
+    "gotIt": "知道了"
   }
 }

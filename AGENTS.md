@@ -4,7 +4,7 @@
 
 ## 1. 專案定位與核心架構
 
-- **產品型態**：注重隱私、**離線優先（Local-First）** 的個人節律記錄 Web PWA 與 Capacitor 8 Android 原生應用。**純本機運作，無帳號、雲端同步與社群功能**；唯一的連網行為是「檢查更新」（`src/config/appVersion.ts` 讀取 `version.json`，以及 PWA Service Worker 更新）。通知一律為本機排程通知（`@capacitor/local-notifications` / Web Notification），不經任何推播伺服器。
+- **產品型態**：注重隱私、**離線優先（Local-First）** 的個人節律記錄 Web PWA 與 Capacitor 8 Android 原生應用。**純本機運作，無帳號、雲端同步與社群功能**；唯一的連網行為是「檢查更新」（`src/config/appVersion.ts` 讀取 `version.json`，以及 PWA Service Worker 更新）；開發者公告也放在同一個 `version.json` 的 `announcement` 欄位，不另外連線。通知一律為本機排程通知（`@capacitor/local-notifications` / Web Notification），不經任何推播伺服器。
 - **維護與版本脈絡**：自 `v0.1.0` 起由 `ivantw829` 接手維護；過往原作者時期 `v1.0.0` ～ `v1.2.6` 紀錄完整保存於 `CHANGELOG.md` 與既有 Git tags，**嚴禁刪除或覆寫舊版歷史紀錄與 legacy Git tags**。
 - **溝通與文件語言**：與維護者對話、撰寫文件（`README.md`、`CHANGELOG.md`、註解、Commit 說明）預設使用**繁體中文（台灣慣用詞彙）**。
 

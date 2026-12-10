@@ -21,7 +21,7 @@ LUVSIC 是注重隱私、離線優先（Local-First）的個人節律記錄與�
   - 內建繁體中文、簡體中文、English 三語即時切換與多款主題配色。
 - **完全離線、零帳號**
   - 無雲端同步、無社群、無分析追蹤，也不載入線上字型；通知皆為裝置本機排程。
-  - 僅「關於 → 檢查更新」與 PWA Service Worker 會連網確認是否有新版本。
+  - 僅「檢查更新」（Android App 啟動時自動檢查，或「關於 → 檢查更新」手動檢查）、開發者公告（同樣讀取 `version.json`）與 PWA Service Worker 會連網，且只下載、不上傳任何資料。
 
 ## 技術架構
 
@@ -69,6 +69,24 @@ npm run dev
 **自動部署與發版**：每次推送到 `main` 分支時，[deploy.yml](./.github/workflows/deploy.yml) 會自動：
 - 建置並部署最新 Web PWA 至 **GitHub Pages**
 - 編譯固定簽章 Android APK（`ziweiba.apk`），讀取 `public/version.json` 建立/更新對應 `v<version>` 的 **GitHub Release**
+
+## 發布開發者公告
+
+App 沒有推播伺服器。要對使用者說話，請在 `public/version.json` 加上 `announcement` 欄位後推送到 `main`：
+
+```json
+"announcement": {
+  "id": "2026-12-maintenance",
+  "title": "服務公告",
+  "text": "公告內容，可用 \n 換行"
+}
+```
+
+- Android App 與網頁版在啟動或從背景返回時讀取（一天最多一次），所以使用者最晚約一天後、下次開啟時才會看到。
+- 同一個 `id` 只會顯示一次；要發新公告請換一個新的 `id`，撤下公告就刪除整個欄位。
+- `title` 可省略（預設顯示「開發者公告」）；內容以純文字顯示，不支援連結或 HTML，最長 2000 字。
+- 有新版本時，原生 App 會先顯示更新提示，關閉後才顯示公告。
+- `npm run version:sync` 會保留這個欄位，發版時記得確認公告是否還要留著。
 
 ## AI 輔助維護（Antigravity & Claude Code）
 

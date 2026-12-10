@@ -529,5 +529,9 @@
     "moss": "Moss",
     "rose": "Rose",
     "violet": "Violet"
+  },
+  "announcement": {
+    "title": "Announcement",
+    "gotIt": "Got it"
   }
 }

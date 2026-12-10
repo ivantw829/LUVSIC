@@ -6,10 +6,18 @@ export const VERSION_CHECK_URL =
   import.meta.env.VITE_VERSION_CHECK_URL ||
   "https://liberate.asdtw.org/version.json";
 
+/** 開發者公告：同一個 id 只會顯示一次，要發新公告請換一個 id */
+export interface Announcement {
+  id: string;
+  title?: string;
+  text: string;
+}
+
 export interface VersionInfo {
   version: string;
   apkUrl: string;
   notes?: string;
+  announcement?: Announcement;
 }
 
 /** 比較版本號，回傳 true 表示 remote 比 local 新 */
@@ -23,6 +31,18 @@ export function isNewerVersion(remote: string, local: string): boolean {
     if (rv < lv) return false;
   }
   return false;
+}
+
+const MAX_ANNOUNCEMENT_LENGTH = 2000;
+
+/** 驗證公告欄位；格式不對就當作沒有公告，不影響版本檢查 */
+function parseAnnouncement(data: unknown): Announcement | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const a = data as Record<string, unknown>;
+  if (typeof a.id !== "string" || !a.id.trim() || a.id.length > 64) return undefined;
+  if (typeof a.text !== "string" || !a.text.trim()) return undefined;
+  const title = typeof a.title === "string" && a.title.trim() ? a.title.trim().slice(0, 100) : undefined;
+  return { id: a.id, title, text: a.text.trim().slice(0, MAX_ANNOUNCEMENT_LENGTH) };
 }
 
 /** 驗證遠端 version.json 內容，只接受合法版本號與 https 下載連結 */
@@ -40,27 +60,30 @@ function parseVersionInfo(data: unknown): VersionInfo | null {
     version: d.version,
     apkUrl: d.apkUrl,
     notes: typeof d.notes === "string" ? d.notes : undefined,
+    announcement: parseAnnouncement(d.announcement),
   };
 }
 
 /** 逾時（毫秒）：網路不佳時不讓「檢查中」卡住 */
 const CHECK_TIMEOUT_MS = 8000;
 
-/** 檢查更新（任何失敗皆靜默回傳無更新，不影響本機功能） */
-export async function checkUpdate(): Promise<{ hasUpdate: boolean; info?: VersionInfo }> {
+/**
+ * 檢查更新（任何失敗皆靜默回傳無更新，不影響本機功能）
+ * `failed` 表示沒能取得有效的版本資訊（離線、逾時、格式錯誤）
+ * 成功時一律回傳 `info`（公告不論有無新版都要讀），是否有新版看 `hasUpdate`
+ */
+export async function checkUpdate(): Promise<{ hasUpdate: boolean; failed?: boolean; info?: VersionInfo }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
   try {
     // ?t= 繞過 CDN 快取，no-store 繞過瀏覽器 HTTP 快取
     const res = await fetch(`${VERSION_CHECK_URL}?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
-    if (!res.ok) return { hasUpdate: false };
+    if (!res.ok) return { hasUpdate: false, failed: true };
     const info = parseVersionInfo(await res.json());
-    if (info && isNewerVersion(info.version, APP_VERSION)) {
-      return { hasUpdate: true, info };
-    }
-    return { hasUpdate: false };
+    if (!info) return { hasUpdate: false, failed: true };
+    return { hasUpdate: isNewerVersion(info.version, APP_VERSION), info };
   } catch {
-    return { hasUpdate: false };
+    return { hasUpdate: false, failed: true };
   } finally {
     clearTimeout(timer);
   }

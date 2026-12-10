@@ -14,6 +14,7 @@ import FloatingTimer from "@/components/FloatingTimer";
 import TimerStartSheet from "@/components/TimerStartSheet";
 import TimerStopSheet from "@/components/TimerStopSheet";
 import PWAUpdatePrompt from "@/components/PWAUpdatePrompt";
+import AutoUpdateCheck from "@/components/AutoUpdateCheck";
 import { useNotification } from "@/hooks/useNotification";
 import { useLocale } from "@/store/useI18nStore";
 
@@ -56,6 +57,8 @@ export default function App() {
       <TimerStopSheet />
       {/* Service Worker 僅用於 Web PWA；原生 App 的資源已內建於 APK */}
       {!Capacitor.isNativePlatform() && <PWAUpdatePrompt />}
+      {/* 讀 version.json：原生 App 檢查新版，雙端都顯示開發者公告；等啟動畫面結束再提示 */}
+      {!showSplash && <AutoUpdateCheck />}
       <Toaster />
     </div>
   );
