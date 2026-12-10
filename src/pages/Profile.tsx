@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Check,
   Pencil,
@@ -10,6 +10,7 @@ import {
   Palette,
   ShieldAlert,
   FileJson,
+  ImagePlus,
 } from "lucide-react";
 import { useProfileStore, AVATAR_OPTIONS } from "@/store/useProfileStore";
 import { useRecordStore } from "@/store/useRecordStore";
@@ -20,6 +21,7 @@ import { toast } from "@/store/useToastStore";
 import Avatar, { buildTextAvatar, avatarKind } from "@/components/Avatar";
 import { t } from "@/store/useI18nStore";
 import OtherSettingsSheet, { type SubPanel } from "@/components/OtherSettingsSheet";
+import { fileToAvatarDataUrl, AvatarImageError } from "@/lib/avatarImage";
 
 export default function Profile() {
   const name = useProfileStore((s) => s.name);
@@ -33,6 +35,8 @@ export default function Profile() {
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(name);
   const [showAvatars, setShowAvatars] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 二级面板开关（无中间「设置列表」层，点设置项直接进对应子面板，返回/遮罩=直接关）
   const [openOtherSettings, setOpenOtherSettings] = useState(false);
@@ -42,6 +46,25 @@ export default function Profile() {
     const trimmed = nameInput.trim();
     if (trimmed && trimmed !== name) setName(trimmed);
     setEditingName(false);
+  };
+
+  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // 清空 value，讓使用者重選同一張圖時仍會觸發 onChange
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    try {
+      const dataUrl = await fileToAvatarDataUrl(file);
+      setAvatar(dataUrl);
+      setShowAvatars(false);
+      toast(t("toast.photoAvatarSet"), "success");
+    } catch (err) {
+      const reason = err instanceof AvatarImageError ? err.reason : "decode";
+      toast(t(`profile.uploadError.${reason}`), "warn");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -99,20 +122,37 @@ export default function Profile() {
         </div>
         {showAvatars && (
           <div className="rounded-xl border border-line bg-ink-850/80 p-2.5">
-            <div className="mb-2.5 flex items-center justify-between px-1">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="text-[11px] text-muted">{t("profile.emojiAvatarCount", AVATAR_OPTIONS.length)}</div>
-              <button
-                onClick={() => {
-                  const textAva = buildTextAvatar(name || "我");
-                  setAvatar(textAva);
-                  setShowAvatars(false);
-                  toast(t("toast.textAvatarSwitched"), "success");
-                }}
-                className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2.5 py-1 text-[11px] text-violet-200 ring-1 ring-violet-500/30 hover:bg-violet-500/25"
-              >
-                <Avatar value={buildTextAvatar(name || "我")} size={14} ringClass="ring-0" emojiScale={0.85} />
-                {t("profile.generateFromInitial")}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber/15 px-2.5 py-1 text-[11px] text-amber ring-1 ring-amber/30 hover:bg-amber/25 disabled:opacity-60"
+                >
+                  <ImagePlus size={13} />
+                  {uploading ? t("profile.processing") : t("profile.uploadPhoto")}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleAvatarFile}
+                />
+                <button
+                  onClick={() => {
+                    const textAva = buildTextAvatar(name || "我");
+                    setAvatar(textAva);
+                    setShowAvatars(false);
+                    toast(t("toast.textAvatarSwitched"), "success");
+                  }}
+                  className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2.5 py-1 text-[11px] text-violet-200 ring-1 ring-violet-500/30 hover:bg-violet-500/25"
+                >
+                  <Avatar value={buildTextAvatar(name || "我")} size={14} ringClass="ring-0" emojiScale={0.85} />
+                  {t("profile.generateFromInitial")}
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-9 gap-1.5">
               {AVATAR_OPTIONS.map((a) => (
@@ -127,6 +167,11 @@ export default function Profile() {
                   {a}
                 </button>
               ))}
+              {avatarKind(avatar) === "image" && (
+                <div title={t("common.current")} className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber/20 ring-1 ring-amber/60">
+                  <Avatar value={avatar} size={28} ringClass="ring-0" />
+                </div>
+              )}
               {avatarKind(avatar) === "text" && (
                 <div title={t("common.current")} className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber/20 ring-1 ring-amber/60">
                   <Avatar value={avatar} size={28} ringClass="ring-0" />

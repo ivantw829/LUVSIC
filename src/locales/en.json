@@ -100,7 +100,14 @@
     "about": "About",
     "aboutDesc": "Version info and updates",
     "currentTextAvatar": "Current: initial gradient",
-    "pickColor": "Pick color"
+    "pickColor": "Pick color",
+    "uploadPhoto": "Upload photo",
+    "uploadError": {
+      "notImage": "Please choose an image file",
+      "tooLarge": "Image is too large. Please choose a file under 20 MB",
+      "decode": "Couldn't read this image. Try a JPG or PNG"
+    },
+    "settings": "Settings"
   },
   "keepalive": {
     "title": "Keep App Alive",
@@ -462,7 +469,9 @@
     "relativeYesterday": "Yesterday {0}"
   },
   "toast": {
-    "actionLabel": "{0}"
+    "actionLabel": "{0}",
+    "photoAvatarSet": "Photo avatar set",
+    "textAvatarSwitched": "Switched to nickname initial avatar"
   },
   "confirmDialog": {
     "confirm": "Confirm",

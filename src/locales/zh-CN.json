@@ -103,7 +103,13 @@
     "about": "关于",
     "aboutDesc": "版本信息与更新",
     "currentTextAvatar": "当前：首字母渐变",
-    "pickColor": "选取颜色"
+    "pickColor": "选取颜色",
+    "uploadPhoto": "上传照片",
+    "uploadError": {
+      "notImage": "请选择图片文件",
+      "tooLarge": "图片太大，请选择 20 MB 以下的文件",
+      "decode": "无法读取这张图片，请换成 JPG 或 PNG"
+    }
   },
   "keepalive": {
     "title": "后台保活",
@@ -468,7 +474,8 @@
   },
   "toast": {
     "actionLabel": "{0}",
-    "textAvatarSwitched": "已切换为昵称首字渐变头像"
+    "textAvatarSwitched": "已切换为昵称首字渐变头像",
+    "photoAvatarSet": "已换成照片头像"
   },
   "confirmDialog": {
     "confirm": "确认",

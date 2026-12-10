@@ -100,7 +100,14 @@
     "about": "關於",
     "aboutDesc": "版本資訊與更新",
     "currentTextAvatar": "目前：首字母漸層",
-    "pickColor": "選取顏色"
+    "pickColor": "選取顏色",
+    "uploadPhoto": "上傳照片",
+    "uploadError": {
+      "notImage": "請選擇圖片檔",
+      "tooLarge": "圖片太大，請選擇 20 MB 以下的檔案",
+      "decode": "無法讀取這張圖片，請換成 JPG 或 PNG"
+    },
+    "settings": "設定"
   },
   "keepalive": {
     "title": "後台保活",
@@ -462,7 +469,9 @@
     "relativeYesterday": "昨天 {0}"
   },
   "toast": {
-    "actionLabel": "{0}"
+    "actionLabel": "{0}",
+    "photoAvatarSet": "已換成照片頭像",
+    "textAvatarSwitched": "已切換為暱稱首字漸層頭像"
   },
   "confirmDialog": {
     "confirm": "確認",

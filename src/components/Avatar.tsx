@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
  * 头像支持两种格式：
  *   1) 普通 emoji / 任何字符 → "🌙" / "🦊"
  *   2) 首字母渐变头像 → "text:XX"（冒号后是要显示的字，通常 1 字）
- *   3) data URI 图片（兼容未来图片上传方案）→ "data:image/..."
+ *   3) data URI 图片（使用者上传，见 lib/avatarImage.ts）→ "data:image/..."
  *
  * 字符 hash → 渐变 ID 是确定性的，同一个字颜色永远一样。
  */
