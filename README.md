@@ -124,6 +124,7 @@ npm run dev          # 啟動開發伺服器
 | `npm run lint` | ESLint 程式碼檢查 |
 | `npm run build` | 打包 PWA 到 `dist/` |
 | `npm run icons:generate` | 重新產生所有平台的 App 圖示 |
+| `npm run og:generate` | 依 `scripts/og/og.html` 重新產生分享預覽圖 `public/og-image.jpg`（需要 Google Chrome） |
 | `npm run version:sync -- <ver> [notes]` | 同步全專案 6 處版本號與更新說明 |
 | `npm run cap:sync` | 把 `dist/` 同步到 Capacitor Android 專案 |
 | `npm run apk:build` | 在 macOS／Linux 一鍵建置前端並打包 `liberate.apk` |

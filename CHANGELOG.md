@@ -10,6 +10,14 @@
 
 ### [Unreleased]
 
+#### Added
+- 分享預覽圖 `og-image.jpg`（1200×630），由 `npm run og:generate` 依 `scripts/og/og.html` 產生。
+- 網站首頁與介紹頁補齊分享與搜尋資訊：canonical、Open Graph、X（Twitter）卡片、結構化資料（JSON-LD）；新增 `robots.txt` 與 `sitemap.xml`，404 頁面標記為不索引。
+
+#### Fixed
+- 分享介紹頁（`/intro/`）時沒有預覽圖：原本 `og:image` 是相對路徑，社群平台無法讀取。
+- 介紹頁文案更新：標題與描述重寫、圖示說明改為新的手帳圖示、原生外掛數量更正為 3 個，並移除畫面上露出的反引號。
+
 ### [0.3.0] - 2026-12-10
 
 #### Added

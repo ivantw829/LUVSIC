@@ -1,26 +1,87 @@
 <!doctype html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-TW" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#15131A" />
-    <title>LUVSIC · 解放倡議手帳 — 私密、離線優先的節律日記</title>
+    <title>解放倡議手帳｜私密、離線優先的個人節律日記・功能介紹與下載</title>
     <meta
       name="description"
-      content="LUVSIC（解放倡議手帳）是一款注重隱私、離線優先的個人節律記錄與覺察應用，支援 Web PWA 與 Android 原生 APK。資料只存在裝置上，不需帳號、不上傳雲端。"
+      content="解放倡議手帳是一本私密的個人節律日記：即時計時或事後補錄、日曆熱力圖與趨勢統計、PIN 密碼鎖。免註冊帳號、不上傳雲端，紀錄只存在你的裝置上。可直接在瀏覽器使用並加到主畫面離線開啟，也提供 Android App 免費下載。"
     />
-    <meta property="og:title" content="LUVSIC · 解放倡議手帳 — 私密、離線優先的節律日記" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="ivantw829" />
+    <link rel="canonical" href="https://liberate.asdtw.org/intro/" />
+
+    <!-- Open Graph（Facebook、LINE、Threads、Discord 等分享預覽） -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="解放倡議手帳" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:url" content="https://liberate.asdtw.org/intro/" />
+    <meta property="og:title" content="解放倡議手帳｜與自己相處的片刻，值得被溫柔記錄" />
     <meta
       property="og:description"
-      content="記錄、覺察、與自己的身體好好相處。支援 Web PWA 與 Android 原生懸浮計時。"
+      content="私密、離線優先的個人節律日記。計時或補錄、日曆與趨勢統計、PIN 密碼鎖，免註冊帳號、不上傳雲端，資料只存在你的裝置上。網頁版免安裝即可使用，也有 Android App。"
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="../pwa-512x512.png" />
+    <meta property="og:image" content="https://liberate.asdtw.org/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="解放倡議手帳：與自己相處的片刻，值得被溫柔記錄。私密、離線優先的節律日記。" />
+
+    <!-- X（Twitter） -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="解放倡議手帳｜與自己相處的片刻，值得被溫柔記錄" />
+    <meta
+      name="twitter:description"
+      content="私密、離線優先的個人節律日記。免註冊帳號、不上傳雲端，資料只存在你的裝置上。網頁版免安裝即可使用，也有 Android App。"
+    />
+    <meta name="twitter:image" content="https://liberate.asdtw.org/og-image.jpg" />
+    <meta name="twitter:image:alt" content="解放倡議手帳：與自己相處的片刻，值得被溫柔記錄。私密、離線優先的節律日記。" />
 
     <link rel="icon" type="image/svg+xml" href="../icon-source.svg" />
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="../apple-touch-icon-180x180.png" />
 
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://liberate.asdtw.org/#website",
+            "url": "https://liberate.asdtw.org/",
+            "name": "解放倡議手帳",
+            "inLanguage": "zh-TW"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://liberate.asdtw.org/intro/#webpage",
+            "url": "https://liberate.asdtw.org/intro/",
+            "name": "解放倡議手帳｜私密、離線優先的個人節律日記・功能介紹與下載",
+            "description": "解放倡議手帳的功能介紹、隱私設計與下載方式。",
+            "inLanguage": "zh-TW",
+            "isPartOf": { "@id": "https://liberate.asdtw.org/#website" },
+            "about": { "@id": "https://liberate.asdtw.org/#app" },
+            "primaryImageOfPage": "https://liberate.asdtw.org/og-image.jpg"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://liberate.asdtw.org/#app",
+            "name": "解放倡議手帳",
+            "alternateName": "LUVSIC",
+            "description": "私密、離線優先的個人節律日記。免註冊帳號、不上傳雲端，紀錄只存在使用者的裝置上。",
+            "url": "https://liberate.asdtw.org/",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web, Android",
+            "inLanguage": "zh-TW",
+            "image": "https://liberate.asdtw.org/og-image.jpg",
+            "downloadUrl": "https://github.com/ivantw829/LUVSIC/releases/latest",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" }
+          }
+        ]
+      }
+    </script>
 
     <style>
       :root {
@@ -102,6 +163,16 @@
       a {
         color: inherit;
         text-decoration: none;
+      }
+
+      code {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.92em;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: rgba(21, 19, 26, 0.8);
+        border: 1px solid var(--line);
+        color: rgb(var(--accent-glow));
       }
 
       .font-display {
@@ -352,6 +423,7 @@
         line-height: 1.12;
         font-weight: 600;
         letter-spacing: -0.01em;
+        text-wrap: balance;
       }
 
       .hero-title-serif {
@@ -848,9 +920,9 @@
     <header class="nav-wrap">
       <div class="container nav">
         <a href="#top" class="brand">
-          <img src="../icon-source.svg" alt="LUVSIC Icon" class="brand-icon" />
+          <img src="../icon-source.svg" alt="" class="brand-icon" />
           <div class="brand-name">
-            <span class="brand-title">LUVSIC · <span>解放倡議手帳</span></span>
+            <span class="brand-title">解放倡議手帳</span>
             <span class="brand-sub">Rhythm Diary</span>
           </div>
         </a>
@@ -895,7 +967,7 @@
           <div>
             <div class="eyebrow">
               <span class="eyebrow-dot"></span>
-              <span id="version-badge">v0.1.0 · Local-First</span>
+              <span id="version-badge">Local-First · 離線優先</span>
             </div>
             <h1 class="hero-title">
               <span>一本私密的個人節律日記</span>
@@ -904,7 +976,7 @@
               </span>
             </h1>
             <p class="hero-desc">
-              注重隱私、離線優先（Local-First）的節律記錄與覺察應用。支援瀏覽器安裝為 Web PWA，亦提供 Capacitor 8 Android 原生懸浮計時。所有資料只存在你的裝置上。
+              用計時或補錄記下每一次與自己相處的片刻，再從日曆與趨勢裡看見自己的節律。不用註冊帳號，也不會上傳雲端，所有紀錄只存在你的裝置上。網頁版打開就能用，也有支援系統懸浮計時的 Android App。
             </p>
 
             <div class="hero-cta">
@@ -934,7 +1006,7 @@
             </div>
 
             <div class="hero-meta">
-              <span class="hero-meta-item">✦ <span>純本地亦可完整運作</span></span>
+              <span class="hero-meta-item">✦ <span>離線也能完整使用</span></span>
               <span class="hero-meta-item">✦ <span>Android 系統級懸浮窗</span></span>
             </div>
           </div>
@@ -946,7 +1018,7 @@
               <div class="phone-notch"></div>
               <div class="mockup-tabs">
                 <button class="mockup-tab active" data-tab="overview">概覽計時</button>
-                <button class="mockup-tab" data-tab="disguise">應用圖示</button>
+                <button class="mockup-tab" data-tab="disguise">低調圖示</button>
               </div>
 
               <!-- Panel 1: Overview & Floating Timer -->
@@ -1005,20 +1077,20 @@
               <!-- Panel 2: App Icon -->
               <div class="mockup-panel" data-panel="disguise">
                 <div class="mini-card">
-                  <div style="font-size: 12px; color: rgb(var(--accent-glow)); margin-bottom: 6px;">節律環圖示</div>
+                  <div style="font-size: 12px; color: rgb(var(--accent-glow)); margin-bottom: 6px;">手帳圖示</div>
                   <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
-                    開口圓環象徵週期，節律波由環內延伸，指向代表當下的光點。線條簡約，放在主畫面上也不張揚。
+                    一本附書籤緞帶的手帳，節律線從外框右上角的開口穿出，末端是一顆光點。線條簡約，放在主畫面上也不張揚。
                   </div>
                   <div class="disguise-grid">
                     <div class="disguise-item active">
-                      <img src="../icon-source.svg" alt="LUVSIC Icon" />
-                      <div class="disguise-label">節律環</div>
+                      <img src="../icon-source.svg" alt="解放倡議手帳的 App 圖示" />
+                      <div class="disguise-label">解放倡議手帳</div>
                     </div>
                   </div>
                 </div>
                 <div class="mini-card" style="font-size: 12px; color: var(--muted);">
                   <span style="color: rgb(var(--accent));">●</span>
-                  <span>本地 PIN 鎖採用 SHA-256 單向雜湊，僅存於裝置本機 localStorage，永不同步至雲端。</span>
+                  <span>PIN 密碼只以 SHA-256 雜湊存在裝置本機，不會同步到任何雲端。</span>
                 </div>
               </div>
 
@@ -1109,7 +1181,7 @@
             <div class="section-eyebrow">Privacy First</div>
             <h2 class="section-title">寫進架構裡的隱私紅線</h2>
             <p class="section-desc">
-              LUVSIC 將隱私與離線可用性視為不可妥協的工程底線，而不只是宣傳標語。
+              解放倡議手帳把隱私與離線可用當成不能退讓的工程底線，而不只是宣傳標語。
             </p>
           </div>
 
@@ -1118,7 +1190,7 @@
               <div class="privacy-num">01 / LOCAL-FIRST</div>
               <h3 class="feature-title">無雲端依賴、零帳號也能用</h3>
               <p class="feature-desc" style="margin: 0;">
-                所有紀錄預設儲存於本地 `localStorage`（Zustand 持久化與版本自動遷移），App 不需要任何後端即可完整運作。
+                所有紀錄都存在裝置本機的 <code>localStorage</code>，改版時會自動遷移舊資料。App 不需要任何後端伺服器就能完整運作。
               </p>
             </div>
 
@@ -1126,7 +1198,7 @@
               <div class="privacy-num">02 / ZERO-LEAK PIN</div>
               <h3 class="feature-title">密碼鎖雜湊絕不上傳</h3>
               <p class="feature-desc" style="margin: 0;">
-                `settings.lock.passwordHash` 嚴格限定僅存於裝置本機，App 沒有任何上傳資料的管道。
+                PIN 密碼只以雜湊值存在裝置本機。App 本身沒有任何上傳資料的管道。
               </p>
             </div>
 
@@ -1134,7 +1206,7 @@
               <div class="privacy-num">03 / OFFLINE ONLY</div>
               <h3 class="feature-title">唯一連網：檢查更新</h3>
               <p class="feature-desc" style="margin: 0;">
-                App 只會讀取公開的 `version.json` 確認是否有新版本，不會傳送任何紀錄或個人資料；離線時檢查失敗也不影響使用。
+                App 只會讀取公開的 <code>version.json</code> 確認有沒有新版本與開發者公告，不會傳送任何紀錄或個人資料；離線時檢查失敗也不影響使用。
               </p>
             </div>
           </div>
@@ -1167,7 +1239,7 @@
 
             <div class="surface stack-card reveal">
               <div class="stack-layer">Android Native</div>
-              <div class="stack-name">Capacitor 8 + 4 Custom Java Plugins</div>
+              <div class="stack-name">Capacitor 8 + 3 個自訂原生外掛</div>
               <div class="stack-note">懸浮計時窗、背景保活與 MediaStore 存檔</div>
             </div>
           </div>
@@ -1209,7 +1281,7 @@
     <footer>
       <div class="container footer-inner">
         <div>
-          LUVSIC（<span>解放倡議手帳</span>）· <span>由 ivantw829 接手維護</span>
+          解放倡議手帳（LUVSIC）· 由 ivantw829 維護
         </div>
         <div class="footer-links">
           <a href="../">Web PWA 應用</a>
