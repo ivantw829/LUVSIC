@@ -4,12 +4,12 @@ import { saveFile } from "./saveFile";
 import { t } from "@/lib/i18n";
 
 /**
- * 导出记录为可被 Excel / WPS 直接打开的 .xls（HTML Table）文件。
- * 不依赖任何第三方库，体积小兼容性好。
+ * 導出記錄為可被 Excel / WPS 直接打開的 .xls（HTML Table）文件。
+ * 不依賴任何第三方庫，體積小兼容性好。
  */
 export async function exportRecordsXls(records: RecordEntry[]): Promise<void> {
   const rows: string[] = [];
-  // 表头
+  // 表頭
   rows.push(
     [
       t('settings.dataExport.excelHeaders.dateTime'),
@@ -44,7 +44,7 @@ export async function exportRecordsXls(records: RecordEntry[]): Promise<void> {
 
   const body = rows.map((r) => `<tr><td>${r}</td></tr>`).join("");
 
-  // Excel 能识别 HTML 为 xls，需要带 <html xmlns:o...> 头才不弹提示
+  // Excel 能識別 HTML 為 xls，需要帶 <html xmlns:o...> 頭才不彈提示
   const html = `
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
@@ -52,7 +52,7 @@ export async function exportRecordsXls(records: RecordEntry[]): Promise<void> {
 <!--[if gte mso 9]>
 <xml>
 <x:ExcelWorkbook>
-<x:ExcelWorksheets><x:ExcelWorksheet><x:Name>记录</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets>
+<x:ExcelWorksheets><x:ExcelWorksheet><x:Name>記錄</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets>
 </x:ExcelWorkbook>
 </xml>
 <![endif]-->
@@ -66,7 +66,7 @@ tr:nth-child(1) td { background:#F5E6CE; font-weight:bold; }
 </body>
 </html>`.trim();
 
-  // BOM 让 Excel 正确识别 UTF-8
+  // BOM 讓 Excel 正確識別 UTF-8
   const content = "\uFEFF" + html;
   const date = new Date().toISOString().slice(0, 10);
   await saveFile({

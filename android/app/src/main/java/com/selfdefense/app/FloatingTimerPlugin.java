@@ -12,14 +12,14 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * 全局悬浮计时窗 Capacitor 插件
- * - hasPermission / requestPermission：悬浮窗（SYSTEM_ALERT_WINDOW）授权
- * - start / stop：启停 FloatingTimerService（前台服务 + 悬浮胶囊）
+ * 全局懸浮計時窗 Capacitor 插件
+ * - hasPermission / requestPermission：懸浮窗（SYSTEM_ALERT_WINDOW）授權
+ * - start / stop：啟停 FloatingTimerService（前台服務 + 懸浮膠囊）
  */
 @CapacitorPlugin(name = "FloatingTimer")
 public class FloatingTimerPlugin extends Plugin {
 
-    /** 是否已授予"显示在其他应用上层"权限 */
+    /** 是否已授予"顯示在其他應用上層"權限 */
     @PluginMethod
     public void hasPermission(PluginCall call) {
         JSObject ret = new JSObject();
@@ -27,7 +27,7 @@ public class FloatingTimerPlugin extends Plugin {
         call.resolve(ret);
     }
 
-    /** 跳到系统"悬浮窗权限"设置页（返回后前端需再次 hasPermission 轮询确认） */
+    /** 跳到系統"懸浮窗權限"設置頁（返回後前端需再次 hasPermission 輪詢確認） */
     @PluginMethod
     public void requestPermission(PluginCall call) {
         try {
@@ -40,7 +40,7 @@ public class FloatingTimerPlugin extends Plugin {
             ret.put("opened", true);
             call.resolve(ret);
         } catch (Exception e) {
-            // 极少数 ROM 禁止直达 → 退化为打开应用详情页
+            // 極少數 ROM 禁止直達 → 退化為打開應用詳情頁
             try {
                 Intent i = new Intent(
                         android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -58,7 +58,7 @@ public class FloatingTimerPlugin extends Plugin {
         }
     }
 
-    /** 启动悬浮窗服务（仅计时中调用；App 在前台，满足 FGS 启动限制） */
+    /** 啟動懸浮窗服務（僅計時中調用；App 在前台，滿足 FGS 啟動限制） */
     @PluginMethod
     public void start(PluginCall call) {
         if (!Settings.canDrawOverlays(getContext())) {
@@ -94,7 +94,7 @@ public class FloatingTimerPlugin extends Plugin {
         }
     }
 
-    /** 停止悬浮窗服务（用 stopService 直接停，规避 FGS 5 秒 startForeground 强制要求） */
+    /** 停止懸浮窗服務（用 stopService 直接停，規避 FGS 5 秒 startForeground 強制要求） */
     @PluginMethod
     public void stop(PluginCall call) {
         try {

@@ -20,7 +20,7 @@ export interface KeepAliveStatus {
   ignored: boolean;
 }
 
-/** 是否已加入电池优化白名单（原生环境真实查询，Web 端当 true）*/
+/** 是否已加入電池優化白名單（原生環境真實查詢，Web 端當 true）*/
 export async function checkKeepAliveStatus(): Promise<KeepAliveStatus> {
   if (!Capacitor.isNativePlatform()) return { ignored: true };
   try {
@@ -30,8 +30,8 @@ export async function checkKeepAliveStatus(): Promise<KeepAliveStatus> {
   }
 }
 
-/** 请求加入电池优化忽略白名单 → 返回 {ignored, opened}；
- *  opened=true 说明已弹系统弹窗（或跳系统设置页），后续要再 check 一次。
+/** 請求加入電池優化忽略白名單 → 返回 {ignored, opened}；
+ *  opened=true 說明已彈系統彈窗（或跳系統設置頁），後續要再 check 一次。
  */
 export async function requestIgnoreBatteryOptimizations(): Promise<{
   ignored: boolean; opened: boolean;
@@ -44,7 +44,7 @@ export async function requestIgnoreBatteryOptimizations(): Promise<{
   }
 }
 
-/** 打开应用详情页（用户手动设置 自启动 / 锁后台 / 无限制省电 / 后台弹出界面）*/
+/** 打開應用詳情頁（用戶手動設置 自啟動 / 鎖後台 / 無限制省電 / 後台彈出界面）*/
 export async function openAppInfo(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
   try {
@@ -55,7 +55,7 @@ export async function openAppInfo(): Promise<boolean> {
   }
 }
 
-/** 打开系统电池优化白名单列表（用户手动切换应用为「不优化」）*/
+/** 打開系統電池優化白名單列表（用戶手動切換應用為「不優化」）*/
 export async function openBatteryOptimizationSettings(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
   try {

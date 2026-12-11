@@ -33,8 +33,9 @@ let openCount = 0;
  * 通用底部抽屜：
  * - 手機貼齊底部（含安全區），平板 / 桌面置中為卡片
  * - 內容過長時只捲動中段，標題列與 footer 固定
- * - 背板用 pointerDown 關閉：開啟本 Sheet 的那次點按，其 trailing click
- *   會在 Sheet 渲染後才派發，若用 onClick 會被背板接住而立刻關閉
+ * - 背板需「按下與放開都在背板上」才關閉：
+ *   · 若只看 pointerDown 就關閉，手機上放開手指後的 click 會穿透到後方按鈕
+ *   · 若只看 click，開啟本 Sheet 那次點按的 trailing click 會被背板接住而立刻關閉
  */
 export default function Sheet({
   open,
@@ -55,6 +56,8 @@ export default function Sheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  /** 這次點按是否從背板開始 */
+  const pressedBackdrop = useRef(false);
 
   // Esc 關閉
   useEffect(() => {
@@ -69,6 +72,7 @@ export default function Sheet({
   // 鎖定背景捲動，並把焦點移入面板（螢幕閱讀器與鍵盤使用者）
   useEffect(() => {
     if (!open) return;
+    pressedBackdrop.current = false;
     openCount += 1;
     document.body.style.overflow = "hidden";
     const prevFocus = document.activeElement as HTMLElement | null;
@@ -95,7 +99,14 @@ export default function Sheet({
     <div className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-6" style={{ zIndex }}>
       <div
         className="absolute inset-0 animate-fadeIn bg-ink-950/75 backdrop-blur-sm"
-        onPointerDown={dismissible ? onClose : undefined}
+        onPointerDown={() => {
+          pressedBackdrop.current = true;
+        }}
+        onClick={() => {
+          const fromBackdrop = pressedBackdrop.current;
+          pressedBackdrop.current = false;
+          if (dismissible && fromBackdrop) onClose();
+        }}
         aria-hidden
       />
       <div

@@ -30,21 +30,21 @@ import android.widget.TextView;
 import androidx.core.app.NotificationCompat;
 
 /**
- * 全局悬浮计时窗（应用外可见）
+ * 全局懸浮計時窗（應用外可見）
  * ---------------------------------------------------------------------------
- * 设计要点（针对旧版 bug 的修正）：
- * 1. 时间由【原生服务自己按墙钟计算】（startAt 一次性传入），JS 不再每秒推送文本
- *    —— 解决 JS/Native 不同步、WebView 休眠后悬浮窗卡死不走的 bug。
- * 2. 前台服务 + specialUse 类型 —— 解决退出 App 后悬浮窗秒被系统杀掉的 bug；
- *    前台服务的常驻通知同时充当"计时中"兜底入口（点按 = 结束计时并回 App）。
- * 3. 所有交互只做一件事：拉起 MainActivity 并带上 deep link
- *    （com.selfdefense.app://floating/open|stop），数据操作全部交回 JS 处理，
- *    原生层零业务逻辑，杜绝状态不一致。
+ * 設計要點（針對舊版 bug 的修正）：
+ * 1. 時間由【原生服務自己按牆鐘計算】（startAt 一次性傳入），JS 不再每秒推送文本
+ *    —— 解決 JS/Native 不同步、WebView 休眠後懸浮窗卡死不走的 bug。
+ * 2. 前台服務 + specialUse 類型 —— 解決退出 App 後懸浮窗秒被系統殺掉的 bug；
+ *    前台服務的常駐通知同時充當"計時中"兜底入口（點按 = 結束計時並回 App）。
+ * 3. 所有交互只做一件事：拉起 MainActivity 並帶上 deep link
+ *    （com.selfdefense.app://floating/open|stop），數據操作全部交回 JS 處理，
+ *    原生層零業務邏輯，杜絕狀態不一致。
  * ---------------------------------------------------------------------------
  * 交互：
- *   - 拖动胶囊 → 移动位置（进程存活期内记忆位置）
- *   - 点胶囊本体 → 打开 App（floating/open）
- *   - 点右侧方块 → 结束计时：打开 App 并直接进入「记录感受」页（floating/stop）
+ *   - 拖動膠囊 → 移動位置（進程存活期內記憶位置）
+ *   - 點膠囊本體 → 打開 App（floating/open）
+ *   - 點右側方塊 → 結束計時：打開 App 並直接進入「記錄感受」頁（floating/stop）
  */
 public class FloatingTimerService extends Service {
 
@@ -60,7 +60,7 @@ public class FloatingTimerService extends Service {
     private static final String CHANNEL_ID = "ziweiba_timer_overlay";
     private static final int NOTIF_ID = 900002;
 
-    /** 进程存活期内记忆的悬浮窗位置（退出 App 再进来不漂移） */
+    /** 進程存活期內記憶的懸浮窗位置（退出 App 再進來不漂移） */
     private static int savedX = -1;
     private static int savedY = -1;
 
@@ -119,16 +119,16 @@ public class FloatingTimerService extends Service {
             if (b != null && !b.isEmpty()) notifBody = b;
         }
 
-        // 未授权悬浮窗 → 直接退出，不 crash
+        // 未授權懸浮窗 → 直接退出，不 crash
         if (!Settings.canDrawOverlays(this)) {
             stopSelf();
             return START_NOT_STICKY;
         }
 
-        // 1. 先升级为前台服务（5 秒内必须调用，否则 ANR/崩溃）
+        // 1. 先升級為前台服務（5 秒內必須調用，否則 ANR/崩潰）
         startAsForeground();
 
-        // 2. 再添加/更新悬浮窗
+        // 2. 再添加/更新懸浮窗
         try {
             if (overlayRoot == null) {
                 buildOverlay();
@@ -136,7 +136,7 @@ public class FloatingTimerService extends Service {
                 overlayAdded = true;
             }
         } catch (Exception e) {
-            // WindowManager 异常（极端 ROM 情况）→ 退化为纯前台服务（只剩通知入口）
+            // WindowManager 異常（極端 ROM 情況）→ 退化為純前台服務（只剩通知入口）
             overlayRoot = null;
             overlayAdded = false;
         }
@@ -219,7 +219,7 @@ public class FloatingTimerService extends Service {
         }
     }
 
-    /* ------------------------- 悬浮窗 UI ------------------------- */
+    /* ------------------------- 懸浮窗 UI ------------------------- */
 
     private int dp(int v) {
         return Math.round(TypedValue.applyDimension(
@@ -230,7 +230,7 @@ public class FloatingTimerService extends Service {
     private void buildOverlay() {
         Context ctx = this;
 
-        // ---- 胶囊容器 ----
+        // ---- 膠囊容器 ----
         LinearLayout capsule = new LinearLayout(ctx);
         capsule.setOrientation(LinearLayout.HORIZONTAL);
         int pad = dp(14);
@@ -238,12 +238,12 @@ public class FloatingTimerService extends Service {
         capsule.setGravity(Gravity.CENTER_VERTICAL);
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xE6261214);            // 暗红底
-        bg.setStroke(Math.max(1, dp(1)), 0x80F87171); // 红描边
+        bg.setColor(0xE6261214);            // 暗紅底
+        bg.setStroke(Math.max(1, dp(1)), 0x80F87171); // 紅描邊
         bg.setCornerRadius(dp(36));
         capsule.setBackground(bg);
 
-        // ---- 脉动红点 ----
+        // ---- 脈動紅點 ----
         View dot = new View(ctx);
         int dotSize = dp(10);
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
@@ -258,7 +258,7 @@ public class FloatingTimerService extends Service {
         pulseAnim.setRepeatCount(ObjectAnimator.INFINITE);
         pulseAnim.start();
 
-        // ---- 时间文本 ----
+        // ---- 時間文本 ----
         timeText = new TextView(ctx);
         timeText.setText("00:00");
         timeText.setTextColor(Color.WHITE);
@@ -270,7 +270,7 @@ public class FloatingTimerService extends Service {
         textLp.rightMargin = dp(10);
         timeText.setLayoutParams(textLp);
 
-        // ---- 方形停止按钮 ----
+        // ---- 方形停止按鈕 ----
         TextView square = new TextView(ctx);
         square.setText("■");
         square.setTextColor(0xFF450A0A);
@@ -288,7 +288,7 @@ public class FloatingTimerService extends Service {
         capsule.addView(timeText);
         capsule.addView(square);
 
-        // ---- WindowManager 参数 ----
+        // ---- WindowManager 參數 ----
         int overlayType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
@@ -304,14 +304,14 @@ public class FloatingTimerService extends Service {
         Point size = new Point();
         wm.getDefaultDisplay().getSize(size);
         if (savedX < 0 || savedY < 0) {
-            // 初始位置：屏幕右侧偏上
+            // 初始位置：屏幕右側偏上
             savedX = Math.max(0, size.x - dp(170));
             savedY = dp(110);
         }
         params.x = savedX;
         params.y = savedY;
 
-        // ---- 胶囊拖动 / 点按 ----
+        // ---- 膠囊拖動 / 點按 ----
         final int[] downRaw = new int[2];
         final int[] downPos = new int[2];
         final boolean[] moved = {false};
@@ -352,10 +352,10 @@ public class FloatingTimerService extends Service {
             }
         });
 
-        // ---- 方块按钮：结束计时 → 回 App 打开记录感受页 ----
+        // ---- 方塊按鈕：結束計時 → 回 App 打開記錄感受頁 ----
         square.setOnTouchListener((v, ev) -> {
             if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
-                // 松手位置仍在按钮内才算点击（避免拖动误触）
+                // 鬆手位置仍在按鈕內才算點擊（避免拖動誤觸）
                 int[] loc = new int[2];
                 v.getLocationOnScreen(loc);
                 if (ev.getRawX() >= loc[0] && ev.getRawX() <= loc[0] + v.getWidth()

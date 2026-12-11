@@ -15,7 +15,7 @@ export default function OverlayTimerCard() {
   const showOverlayTimer = useRecordStore((s) => s.settings.overlayTimer);
   const setShowOverlayTimer = useRecordStore((s) => s.setShowOverlayTimer);
 
-  // 全局悬浮窗权限状态（原生才有；授权页返回后自动刷新）
+  // 全局懸浮窗權限狀態（原生才有；授權頁返回後自動刷新）
   const [overlayPerm, setOverlayPerm] = useState<"unknown" | "granted" | "denied">("unknown");
   useEffect(() => {
     if (!overlayAvailable()) return;

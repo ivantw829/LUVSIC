@@ -21,11 +21,11 @@ function HistoryItem({ record, onOpen }: HistoryItemProps) {
       onClick={() => onOpen(record)}
       className="group surface surface-hover relative flex w-full items-stretch overflow-hidden p-0 text-left active:scale-[0.995]"
     >
-      {/* 左侧时长色条 */}
+      {/* 左側時長色條 */}
       <div className={cn("w-1 shrink-0", tier.bar)} aria-hidden />
 
       <div className="flex min-w-0 flex-1 items-center gap-3.5 p-3.5">
-        {/* 时长徽章 */}
+        {/* 時長徽章 */}
         <div className={cn("flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xl border px-1", tier.badge)}>
           <Metric value={formatDurationCompact(record.duration)} numClass="text-base" unitClass="text-[10px]" className="justify-center gap-y-0" />
           <span className="mt-1 text-[10px] leading-none opacity-70">{t(tier.label)}</span>

@@ -11,7 +11,7 @@ interface SubTabsProps {
   tabs: SubTabDef[];
 }
 
-/** 通用子 Tab 切换器（分段控制），用于页面内部多板块切换；捲動時吸附於頂部 */
+/** 通用子 Tab 切換器（分段控制），用於頁面內部多板塊切換；捲動時吸附於頂部 */
 export default function SubTabs({ value, onChange, tabs }: SubTabsProps) {
   const select = (key: string) => {
     if (key === value) return;

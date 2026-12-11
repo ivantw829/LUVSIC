@@ -3,18 +3,18 @@ import { GRADIENTS, TEXT_AVATAR_PREFIX, avatarKind, pickGradientIndex } from "@/
 
 export interface AvatarProps {
   value: string;
-  /** 圆形直径，默认 44px */
+  /** 圓形直徑，默認 44px */
   size?: number;
   className?: string;
-  /** 外框 ring（默认有一层 ring-line/60） */
+  /** 外框 ring（默認有一層 ring-line/60） */
   ringClass?: string;
-  /** emoji 大小倍数（相对 size）。默认 0.55 */
+  /** emoji 大小倍數（相對 size）。默認 0.55 */
   emojiScale?: number;
 }
 
 /**
- * 通用头像渲染：可替换所有内联的"圆形 div + emoji"
- *  现在支持 emoji / text 渐变 / data:image 三种格式。
+ * 通用頭像渲染：可替換所有內聯的"圓形 div + emoji"
+ *  現在支持 emoji / text 漸變 / data:image 三種格式。
  */
 export default function Avatar({
   value,

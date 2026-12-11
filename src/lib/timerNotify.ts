@@ -11,27 +11,27 @@ import {
 } from "@/lib/floatingOverlay";
 
 /* ============================================================================
- * 计时「应用外入口」协调器（仅原生 APK 生效）
+ * 計時「應用外入口」協調器（僅原生 APK 生效）
  * --------------------------------------------------------------------------
- * 优先级：全局悬浮窗（前台服务，自带常驻通知）> 本地通知（兜底）。
- * - 计时开始 → 悬浮窗可用则启动悬浮窗；否则发一条"计时中"常驻通知。
- * - 点悬浮窗方块 / 点通知 → 拉起 App，按真实经过时长打开「记录感受」页。
- * - 计时结束/取消 → 悬浮窗与通知都清掉。
- * - 前后台切换：退后台拉起原生悬浮窗，回前台收起（网页内胶囊接管）。
+ * 優先級：全局懸浮窗（前台服務，自帶常駐通知）> 本地通知（兜底）。
+ * - 計時開始 → 懸浮窗可用則啟動懸浮窗；否則發一條"計時中"常駐通知。
+ * - 點懸浮窗方塊 / 點通知 → 拉起 App，按真實經過時長打開「記錄感受」頁。
+ * - 計時結束/取消 → 懸浮窗與通知都清掉。
+ * - 前後台切換：退後台拉起原生懸浮窗，回前台收起（網頁內膠囊接管）。
  * ========================================================================== */
 
 const TIMER_NOTIF_ID = 900001;
 
 async function showTimerNotification() {
   try {
-    // 未授权时主动请求（Android 13+ 的 POST_NOTIFICATIONS 运行时权限）
+    // 未授權時主動請求（Android 13+ 的 POST_NOTIFICATIONS 運行時權限）
     let perm = await LocalNotifications.checkPermissions();
     if (perm.display === "prompt") {
       perm = await LocalNotifications.requestPermissions();
     }
     if (perm.display !== "granted") return;
-    // 不带 schedule → 立即展示。带 at 的定时通知在 Android 12+ 会走精确闹钟
-    // 路径（需 SCHEDULE_EXACT_ALARM 权限，默认无 → 静默失败不发）。
+    // 不帶 schedule → 立即展示。帶 at 的定時通知在 Android 12+ 會走精確鬧鐘
+    // 路徑（需 SCHEDULE_EXACT_ALARM 權限，默認無 → 靜默失敗不發）。
     await LocalNotifications.schedule({
       notifications: [
         {
@@ -42,7 +42,7 @@ async function showTimerNotification() {
       ],
     });
   } catch {
-    /* 通知失败不影响计时 */
+    /* 通知失敗不影響計時 */
   }
 }
 
@@ -54,25 +54,25 @@ export async function cancelTimerNotification() {
   }
 }
 
-/** 计时开始 → 决定用悬浮窗还是通知 */
+/** 計時開始 → 決定用懸浮窗還是通知 */
 async function onTimerStarted() {
   const overlayOn =
     useRecordStore.getState().settings.overlayTimer && (await hasOverlayPermission());
   if (overlayOn) {
-    // 悬浮窗的前台服务自带常驻通知（点按同样 = 结束并回 App），无需再发本地通知
+    // 懸浮窗的前台服務自帶常駐通知（點按同樣 = 結束並回 App），無需再發本地通知
     await syncOverlayTimer();
   } else {
     await showTimerNotification();
   }
 }
 
-/** 计时结束/取消 → 清掉所有应用外入口 */
+/** 計時結束/取消 → 清掉所有應用外入口 */
 async function onTimerStopped() {
   await stopOverlayTimer();
   await cancelTimerNotification();
 }
 
-/** floating 深链：com.selfdefense.app://floating/open|stop（MainActivity 注入） */
+/** floating 深鏈：com.selfdefense.app://floating/open|stop（MainActivity 注入） */
 // MainActivity 會在冷啟動時重試注入多次，同一深連結短時間內只處理一次
 let lastLink = "";
 let lastLinkAt = 0;
@@ -84,7 +84,7 @@ function handleFloatingLink(url?: string) {
   if (url === lastLink && now - lastLinkAt < DEEPLINK_DEDUPE_MS) return;
   lastLink = url;
   lastLinkAt = now;
-  if (!url.endsWith("/stop")) return; // open：仅拉起 App，无额外动作
+  if (!url.endsWith("/stop")) return; // open：僅拉起 App，無額外動作
   const { timer, openTimerStop } = useUIStore.getState();
   if (!timer.running || timer.startTime === null) return;
   const duration = Math.max(0, Date.now() - timer.startTime) / 60000;
@@ -92,17 +92,17 @@ function handleFloatingLink(url?: string) {
 }
 
 /**
- * 初始化（main.tsx 调用一次）：
- * 1. 监听 timer.running 变化 → 启停悬浮窗/通知
- * 2. 监听 floating 深链 + 本地通知点按 → 打开「记录感受」页
- * 3. 回到前台 → 重新对齐悬浮窗状态
+ * 初始化（main.tsx 調用一次）：
+ * 1. 監聽 timer.running 變化 → 啟停懸浮窗/通知
+ * 2. 監聽 floating 深鏈 + 本地通知點按 → 打開「記錄感受」頁
+ * 3. 回到前台 → 重新對齊懸浮窗狀態
  */
 export function setupTimerNotification() {
   if (!Capacitor.isNativePlatform()) return;
 
-  // --- 1. 计时状态变化 ---
+  // --- 1. 計時狀態變化 ---
   let prevRunning = useUIStore.getState().timer.running;
-  // 若启动时水合出"计时中"状态（App 被杀后重开），补齐应用外入口
+  // 若啟動時水合出"計時中"狀態（App 被殺後重開），補齊應用外入口
   if (prevRunning) void onTimerStarted();
   useUIStore.subscribe((s) => {
     const running = s.timer.running;
@@ -112,14 +112,14 @@ export function setupTimerNotification() {
     else void onTimerStopped();
   });
 
-  // --- 2a. floating 深链（悬浮窗方块 / 前台服务通知点按） ---
+  // --- 2a. floating 深鏈（懸浮窗方塊 / 前台服務通知點按） ---
   const queued = (window as Window & { __ZIWEIBA_DEEPLINK__?: unknown }).__ZIWEIBA_DEEPLINK__;
   if (typeof queued === "string") handleFloatingLink(queued);
   window.addEventListener("ziweiba-deeplink", (e) =>
     handleFloatingLink((e as CustomEvent).detail as string),
   );
 
-  // --- 2b. 本地通知点按（兜底入口） ---
+  // --- 2b. 本地通知點按（兜底入口） ---
   LocalNotifications.addListener("localNotificationActionPerformed", (event) => {
     if (event.notification?.id !== TIMER_NOTIF_ID) return;
     const { timer, openTimerStop } = useUIStore.getState();
@@ -131,7 +131,7 @@ export function setupTimerNotification() {
     /* ignore */
   });
 
-  // --- 3. 前后台切换 → 前台收起原生悬浮窗（网页胶囊接管），后台再拉起 ---
+  // --- 3. 前後台切換 → 前台收起原生懸浮窗（網頁膠囊接管），後台再拉起 ---
   document.addEventListener("visibilitychange", () => {
     void noteAppVisibility(document.visibilityState === "visible");
   });

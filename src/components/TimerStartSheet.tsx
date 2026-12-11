@@ -132,7 +132,7 @@ export default function TimerStartSheet() {
         </>
       ) : (
         <>
-          {/* 预设 */}
+          {/* 預設 */}
           {presets.length > 0 && (
             <div className="mb-5">
               <p className="label-eyebrow mb-2.5">{t("timerStart.quickCombo")}</p>

@@ -147,7 +147,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     }
     const dur = Math.max(0, Math.round(duration * 60) / 60); // 保留到秒精度
     const isPartner = kind === "partner";
-    // RecordForm = 手动补录表单 → isTimerEntry 固定 false
+    // RecordForm = 手動補錄表單 → isTimerEntry 固定 false
     // 自慰紀錄不帶對象 / 行為；多人紀錄不帶刺激形式（道具兩者共用）
     const payload = {
       timestamp: ts,
@@ -161,7 +161,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       isTimerEntry: false,
     };
     if (editing) {
-      // 编辑时不修改 isTimerEntry（保留原始来源标记）
+      // 編輯時不修改 isTimerEntry（保留原始來源標記）
       const { isTimerEntry: _keepSource, ...patch } = payload;
       updateRecord(editing.id, patch);
       toast(t("record.updated"), "success");
@@ -190,7 +190,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         <KindSwitch value={kind} onChange={setKind} />
       </Field>
 
-      {/* 时间 */}
+      {/* 時間 */}
       <Field label={t("record.time")} htmlFor="rf-when">
         <input
           id="rf-when"
@@ -201,7 +201,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         />
       </Field>
 
-      {/* 时长 */}
+      {/* 時長 */}
       <Field label={t("record.duration")} htmlFor="rf-duration">
         <div className="mb-2.5 flex items-center gap-2">
           <input
@@ -258,7 +258,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </>
       )}
 
-      {/* 预设快捷栏 */}
+      {/* 預設快捷欄 */}
       {!isPartner && presets.length > 0 && (
         <Field label={t("record.quickCombo")}>
           <div className="mb-2 flex flex-wrap gap-2">
@@ -301,7 +301,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </Field>
       )}
 
-      {/* 辅助道具 */}
+      {/* 輔助道具 */}
       <Field label={t("record.tools")}>
         <ChipPicker items={tools} selected={selectedTools} onToggle={toggleTool} />
         <AddInline
@@ -353,7 +353,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </div>
       )}
 
-      {/* 备注 */}
+      {/* 備註 */}
       <Field label={t("record.note")} htmlFor="rf-note">
         <textarea
           id="rf-note"

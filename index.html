@@ -63,7 +63,7 @@
       }
     </script>
     <script>
-      // GitHub Pages Project Pages（base="/LUVSIC/"）：pathname 缺尾斜杠時補上，避免靜態資源相對路徑錯亂
+      // GitHub Pages Project Pages（base="/LUVSIC/"）：pathname 缺尾斜槓時補上，避免靜態資源相對路徑錯亂
       (function () {
         try {
           var p = window.location.pathname;
@@ -75,7 +75,7 @@
             }
           }
         } catch (e) {
-          // 任何错误都静默：绝不阻塞后续 React 加载
+          // 任何錯誤都靜默：絕不阻塞後續 React 加載
         }
       })();
     </script>

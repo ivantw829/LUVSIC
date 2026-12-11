@@ -43,7 +43,7 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // 二级面板开关（无中间「设置列表」层，点设置项直接进对应子面板，返回/遮罩=直接关）
+  // 二級面板開關（無中間「設置列表」層，點設置項直接進對應子面板，返回/遮罩=直接關）
   const [openOtherSettings, setOpenOtherSettings] = useState(false);
   const [settingsPanel, setSettingsPanel] = useState<SubPanel>("password");
   const openPanel = (panel: SubPanel) => {
@@ -85,7 +85,7 @@ export default function Profile() {
         <h1 className="page-title">{t("profile.my")}</h1>
       </header>
 
-      {/* 头像与昵称 */}
+      {/* 頭像與暱稱 */}
       <section className="surface p-5">
         <div className="flex items-center gap-4">
           <button
@@ -199,7 +199,7 @@ export default function Profile() {
         )}
       </section>
 
-      {/* 設定（分組列表 → 共用 OtherSettingsSheet 二级面板） */}
+      {/* 設定（分組列表 → 共用 OtherSettingsSheet 二級面板） */}
       <SettingsGroup label={t("profile.groupPrivacy")}>
         <Row
           icon={<Lock size={18} />}
@@ -257,7 +257,7 @@ export default function Profile() {
         />
       </SettingsGroup>
 
-      {/* 二级面板：OtherSettingsSheet（打开直接进对应子面板；返回/遮罩/ESC/X=直接关；无中间设置列表层） */}
+      {/* 二級面板：OtherSettingsSheet（打開直接進對應子面板；返回/遮罩/ESC/X=直接關；無中間設置列表層） */}
       {openOtherSettings && (
         <Suspense fallback={null}>
           <OtherSettingsSheet

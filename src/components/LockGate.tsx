@@ -82,7 +82,7 @@ export default function LockGate() {
 
   return (
     <div className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-ink-950">
-      {/* 背景光晕 */}
+      {/* 背景光暈 */}
       <div
         className="pointer-events-none absolute h-[28rem] w-[28rem] rounded-full opacity-25 blur-3xl"
         style={{ backgroundColor: "rgb(var(--accent) / 0.6)" }}
@@ -103,7 +103,7 @@ export default function LockGate() {
           <p className="mt-2 text-sm text-muted">{t("lockGate.lockedHint")}</p>
         </div>
 
-        {/* 输入圓點 + 实际输入 */}
+        {/* 輸入圓點 + 實際輸入 */}
         <div className="w-full space-y-4">
           <div className="flex h-12 items-center justify-center gap-3" aria-hidden>
             {slots.map((_, i) => {
@@ -152,7 +152,7 @@ export default function LockGate() {
           </div>
         </div>
 
-        {/* 数字键盘（移动端友好） */}
+        {/* 數字鍵盤（移動端友好） */}
         <div className="grid w-full grid-cols-3 gap-3">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"].map((k, i) => {
             if (k === "") return <div key={i} />;

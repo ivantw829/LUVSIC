@@ -83,7 +83,7 @@ export default function Insights() {
         {hasPartner && <KindFilter value={kind} onChange={setKind} className="mt-3" />}
       </header>
 
-      {/* 总览 */}
+      {/* 總覽 */}
       <section className="grid grid-cols-2 gap-2.5">
         <StatCard label={t('insights.totalCount')} value={totals.count} unit={t('insights.countUnit')} accent />
         <StatCard label={t('insights.totalDuration')} value={formatDuration(totals.totalMinutes, { coarse: true })} />
@@ -108,7 +108,7 @@ export default function Insights() {
         </section>
       )}
 
-      {/* 规律性评分 */}
+      {/* 規律性評分 */}
       <section className="surface flex flex-col items-center gap-4 p-6 sm:flex-row sm:items-center sm:gap-8">
         {score !== null ? (
           <ScoreRing score={score} />
@@ -126,13 +126,13 @@ export default function Insights() {
         </div>
       </section>
 
-      {/* 30 天趋势 */}
+      {/* 30 天趨勢 */}
       <section className="surface p-5">
         <SectionTitle eyebrow={t('insights.trend')} title={t('insights.last30Days')} />
         <TrendChart data={trend} />
       </section>
 
-      {/* 时段分布 */}
+      {/* 時段分布 */}
       <section className="surface p-5">
         <SectionTitle eyebrow={t('insights.timeOfDay')} title={t('insights.withinDay')} />
         <HourHeatmap buckets={hours} />

@@ -6,7 +6,7 @@ import { setupTimerNotification } from './lib/timerNotify'
 import { Capacitor } from '@capacitor/core'
 import './index.css'
 
-// 启动前同步应用主题，避免非默认主题首屏闪烁
+// 啟動前同步應用主題，避免非默認主題首屏閃爍
 {
   const { themeId, customColor } = useThemeStore.getState();
   applyTheme(themeId, customColor);
@@ -20,7 +20,7 @@ if (Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
 }
 
 function start() {
-  // 计时通知：计时中在通知栏常驻，点按返回 App 并打开「记录感受」页（仅原生）
+  // 計時通知：計時中在通知欄常駐，點按返回 App 並打開「記錄感受」頁（僅原生）
   setupTimerNotification();
 
   createRoot(document.getElementById('root')!).render(

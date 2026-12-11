@@ -1,4 +1,4 @@
-// 日期与时间相关工具
+// 日期與時間相關工具
 import { t, LOCALE } from "@/lib/i18n";
 
 /** Date.getDay()（0=週日）→ 字典 key（calendar.weekday1=週一 … weekday7=週日） */
@@ -12,14 +12,14 @@ const WEEKDAY_KEYS = [
   "calendar.weekday6",
 ];
 
-/** 当天 0 点的时间戳（毫秒） */
+/** 當天 0 點的時間戳（毫秒） */
 export function startOfDay(d: Date | number): number {
   const date = typeof d === "number" ? new Date(d) : new Date(d);
   date.setHours(0, 0, 0, 0);
   return date.getTime();
 }
 
-/** 两个日期是否同一天 */
+/** 兩個日期是否同一天 */
 export function isSameDay(a: Date | number, b: Date | number): boolean {
   const da = typeof a === "number" ? new Date(a) : a;
   const db = typeof b === "number" ? new Date(b) : b;
@@ -38,7 +38,7 @@ export function addDays(d: Date | number, days: number): number {
   return date.getTime();
 }
 
-/** 返回近 N 天（含今天）每日的 0 点时间戳数组，旧 → 新 */
+/** 返回近 N 天（含今天）每日的 0 點時間戳數組，舊 → 新 */
 export function lastNDays(n: number, today: Date = new Date()): number[] {
   const arr: number[] = [];
   for (let i = n - 1; i >= 0; i--) {
@@ -53,7 +53,7 @@ export function weekdayShort(d: Date | number): string {
   return t(WEEKDAY_KEYS[date.getDay()]);
 }
 
-/** 帶前綴的星期標籤（週一 / 周一 / Mon） */
+/** 帶前綴的星期標籤（週一 / 週一 / Mon） */
 export function weekdayLabel(d: Date | number): string {
   return t("date.weekdayLabel", weekdayShort(d));
 }
@@ -72,7 +72,7 @@ export function monthShort(month: number): string {
   }
 }
 
-/** 时段问候：返回时段名与一句陪伴的话 */
+/** 時段問候：返回時段名與一句陪伴的話 */
 export function greeting(d: Date = new Date()): { period: string; subtitle: string } {
   const h = d.getHours();
   if (h < 5) return { period: t('date.periods.lateNight'), subtitle: t('date.greetings.lateNight') };
@@ -95,14 +95,14 @@ export function formatDateShort(d: Date | number): string {
   return t('date.formatShortCN', date.getMonth() + 1, date.getDate());
 }
 
-/** 格式化完整日期时间：2026-08-10 14:08 */
+/** 格式化完整日期時間：2026-08-10 14:08 */
 export function formatDateTime(d: Date | number): string {
   const date = typeof d === "number" ? new Date(d) : d;
   const pad = (n: number) => String(n).padStart(2, "0");
   return t('date.formatDateTime', date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate()), pad(date.getHours()), pad(date.getMinutes()));
 }
 
-/** 格式化时间：14:08 */
+/** 格式化時間：14:08 */
 export function formatTime(d: Date | number): string {
   const date = typeof d === "number" ? new Date(d) : d;
   const h = String(date.getHours()).padStart(2, "0");
@@ -110,20 +110,20 @@ export function formatTime(d: Date | number): string {
   return t('date.formatTime', h, m);
 }
 
-/** 用于 datetime-local input 的值：2026-08-10T14:08 */
+/** 用於 datetime-local input 的值：2026-08-10T14:08 */
 export function toDatetimeLocalValue(d: Date | number): string {
   const date = typeof d === "number" ? new Date(d) : new Date(d);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** 把 datetime-local 的值解析为时间戳 */
+/** 把 datetime-local 的值解析為時間戳 */
 export function fromDatetimeLocalValue(v: string): number {
   return new Date(v).getTime();
 }
 
 /**
- * 把分钟时长格式化为可读：1小时20分 / 45分 / 30秒 / 无
+ * 把分鐘時長格式化為可讀：1小時20分 / 45分 / 30秒 / 無
  * coarse：用於累計、平均等統計值，省略秒數（1時30分、19分），避免數字過長換行
  */
 export function formatDuration(minutes: number, opts?: { coarse?: boolean }): string {
@@ -182,7 +182,7 @@ export function dayHeading(ts: number, now: Date = new Date()): string {
   return formatDateShort(d);
 }
 
-/** 相对当前的时间描述（用于记录项） */
+/** 相對當前的時間描述（用於記錄項） */
 export function relativeTime(ts: number, now: Date = new Date()): string {
   if (isSameDay(ts, now)) return t('date.relativeToday', formatTime(ts));
   const yesterday = new Date(now);

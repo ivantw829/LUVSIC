@@ -66,7 +66,7 @@ export default function ReminderSettings() {
 
   return (
     <div className="space-y-5">
-      {/* 开关行 */}
+      {/* 開關行 */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
@@ -104,7 +104,7 @@ export default function ReminderSettings() {
 
       {reminder.enabled && (
         <div className="animate-fadeIn space-y-4 rounded-xl border border-line bg-ink-900/60 p-4">
-          {/* 频率模式选择 */}
+          {/* 頻率模式選擇 */}
           <div>
             <div className="mb-2 flex items-center gap-2 text-sm text-mist">
               <Repeat size={15} />
@@ -133,7 +133,7 @@ export default function ReminderSettings() {
             </div>
           </div>
 
-          {/* 时间选择（daily / weekly） */}
+          {/* 時間選擇（daily / weekly） */}
           {(reminder.mode === "daily" || reminder.mode === "weekly") && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm text-mist">
@@ -149,7 +149,7 @@ export default function ReminderSettings() {
             </div>
           )}
 
-          {/* 星期选择（weekly） */}
+          {/* 星期選擇（weekly） */}
           {reminder.mode === "weekly" && (
             <div>
               <div className="mb-2 flex items-center gap-2 text-sm text-mist">
@@ -181,7 +181,7 @@ export default function ReminderSettings() {
             </div>
           )}
 
-          {/* 间隔小时（interval） */}
+          {/* 間隔小時（interval） */}
           {reminder.mode === "interval" && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm text-mist">
@@ -230,7 +230,7 @@ export default function ReminderSettings() {
             </button>
           </div>
 
-          {/* 测试 */}
+          {/* 測試 */}
           <button
             onClick={handleTest}
             className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-ink-800 py-2 text-sm text-mist transition-colors hover:border-amber/40 hover:text-amber-glow"

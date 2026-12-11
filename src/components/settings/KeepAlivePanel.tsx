@@ -40,7 +40,7 @@ export default function KeepAlivePanel() {
         toast(t("keepalive.alreadyEnabled"), "success");
       } else if (r.opened) {
         toast(t("keepalive.dialogOpened"), "default");
-        // 2s 后重新检查一次状态
+        // 2s 後重新檢查一次狀態
         setTimeout(() => void refreshStatus(), 2200);
       } else {
         toast(t("keepalive.fallbackToAppInfo"), "warn");
@@ -64,14 +64,14 @@ export default function KeepAlivePanel() {
 
   return (
     <div className="space-y-4">
-      {/* 全局悬浮窗（应用外计时，与后台运行强相关） */}
+      {/* 全局懸浮窗（應用外計時，與後台運行強相關） */}
       <OverlayTimerCard />
 
       <div className="mb-2.5 label-eyebrow flex items-center gap-1.5">
         <ShieldAlert size={12} className="text-orange-400" /> {t("keepalive.title")}
       </div>
 
-      {/* 状态卡片 */}
+      {/* 狀態卡片 */}
       <div className={cn(
         "rounded-2xl border p-4",
         ignored
@@ -99,7 +99,7 @@ export default function KeepAlivePanel() {
         </div>
       </div>
 
-      {/* 操作按钮组 */}
+      {/* 操作按鈕組 */}
       <div className="space-y-2">
         <button
           onClick={onRequest}
@@ -135,7 +135,7 @@ export default function KeepAlivePanel() {
         </div>
       </div>
 
-      {/* 国内 ROM 手动设置指引 */}
+      {/* 國內 ROM 手動設置指引 */}
       <div className="rounded-2xl border border-line bg-ink-900/60 p-4 space-y-2 text-xs leading-relaxed text-muted">
         <div className="text-sm font-medium text-cream">{t("keepalive.romGuideTitle")}</div>
         <ul className="list-disc space-y-1 pl-5">

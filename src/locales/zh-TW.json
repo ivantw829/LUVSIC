@@ -342,7 +342,7 @@
     },
     "supportAuthor": {
       "title": "支持作者",
-      "desc": "App 功能完全免費，我只是一個討口子 OVO（非強制付費）"
+      "desc": "App 功能完全免費，如果它對你有幫助，歡迎贊助支持後續維護（非強制）"
     },
     "about": {
       "title": "關於",
@@ -372,16 +372,7 @@
     "overlayNotGranted": "未授權，點擊授權"
   },
   "donate": {
-    "title": "請作者喝杯咖啡",
-    "alipay": "支付寶",
-    "wechat": "微信",
-    "qrcodeComingSoon": "QR Code 即將上線",
-    "qrcodeLoadFailed": "{0}收款碼載入失敗，稍後再試",
-    "qrcodeNotReady": "作者還沒把{0}收款碼放進來",
-    "qrcodeAlt": "收款碼",
-    "headline": "如果它陪你度過了一些時刻",
-    "subtitle": "App 功能完全免費（非強制付費）",
-    "footer": "長按圖片可儲存到相簿"
+    "title": "前往贊助頁面"
   },
   "empty": {
     "label": "Empty"

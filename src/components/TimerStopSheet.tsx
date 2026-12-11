@@ -44,7 +44,7 @@ export default function TimerStopSheet() {
       partners: timer.partners,
       acts: timer.acts,
       note: note.trim() || undefined,
-      isTimerEntry: true, // 计时按钮来的 —— 真实时长
+      isTimerEntry: true, // 計時按鈕來的 —— 真實時長
     });
     toast(t("timerStop.saved"), "success");
     closeTimerStop();
@@ -92,13 +92,13 @@ export default function TimerStopSheet() {
         </div>
       }
     >
-      {/* 时长显示 */}
+      {/* 時長顯示 */}
       <div className="mb-4 rounded-2xl border border-amber/25 bg-amber/[0.07] px-4 py-5 text-center">
         <Metric value={formatDuration(timerDuration)} numClass="text-4xl" unitClass="text-sm" className="justify-center text-amber-glow" />
         <RecordTags {...timer} className="mt-3 justify-center gap-1.5" />
       </div>
 
-      {/* 备注 */}
+      {/* 備註 */}
       <label htmlFor="timer-stop-note" className="label-eyebrow mb-2 block">
         {t("timerStop.feelings")}
       </label>

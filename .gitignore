@@ -25,7 +25,7 @@ dist-ssr
 .claude/settings.local.json
 .trae/
 
-# Android SDK & 构建产物
+# Android SDK & 構建產物
 android-sdk/
 android/.gradle/
 android/local.properties
@@ -35,11 +35,11 @@ android/capacitor-cordova-android-plugins/build/
 *.apk
 cloudflared.exe
 
-# 构建输出
+# 構建輸出
 dev-dist/
 dist/
 
-# 环境变量（不要提交；请参考 .env.example）
+# 環境變量（不要提交；請參考 .env.example）
 .env
 .env.local
 .env.*.local

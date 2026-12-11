@@ -44,7 +44,7 @@ export default function Record() {
     if (editingId) window.scrollTo({ top: 0 });
   }, [editingId]);
 
-  // 小统计：用计时按钮累计
+  // 小統計：用計時按鈕累計
   const timerOnlyMinutes = useMemo(
     () => records.filter((r) => r.isTimerEntry).reduce((acc, r) => acc + (r.duration || 0), 0),
     [records],
@@ -76,10 +76,10 @@ export default function Record() {
             )}
           </header>
 
-          {/* ⭐ 计时卡片（主入口） */}
+          {/* ⭐ 計時卡片（主入口） */}
           {!editing && <TimerCard />}
 
-          {/* 小统计条 */}
+          {/* 小統計條 */}
           {!editing && (
             <div className="grid grid-cols-3 gap-2.5">
               <StatPill label={t('record.totalTime')} value={timerOnlyMinutes > 0 ? formatDuration(timerOnlyMinutes, { coarse: true }) : "—"} accent />
@@ -88,7 +88,7 @@ export default function Record() {
             </div>
           )}
 
-          {/* ⬇️ 折叠：补录 */}
+          {/* ⬇️ 摺疊：補錄 */}
           {!editing ? (
             <section ref={manualRef} className="scroll-mt-24">
               <button

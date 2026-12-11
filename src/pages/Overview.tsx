@@ -79,7 +79,7 @@ function HomeContent() {
 
   return (
     <div className="space-y-7">
-      {/* 问候 */}
+      {/* 問候 */}
       <header>
         <p className="label-eyebrow mb-2">{formatDateCN(nowDate)}</p>
         <h1 className="font-display font-medium leading-tight text-cream">
@@ -161,7 +161,7 @@ function HomeContent() {
         </div>
       </section>
 
-      {/* 本周节律 */}
+      {/* 本週節律 */}
       <section className="surface p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
@@ -179,7 +179,7 @@ function HomeContent() {
         <WeekBars data={week} now={nowDate} />
       </section>
 
-      {/* 近期记录 */}
+      {/* 近期記錄 */}
       <section>
         <SectionTitle
           eyebrow={t('overview.recent')}

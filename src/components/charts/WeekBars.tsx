@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
 interface WeekBarsProps {
-  data: DayCount[]; // 长度 7
+  data: DayCount[]; // 長度 7
   now?: Date;
 }
 

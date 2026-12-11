@@ -7,15 +7,15 @@ import { cn } from "@/lib/utils";
 import { useElapsed, formatClock } from "@/hooks/useElapsed";
 
 /* ============================================================================
- * App 内 FloatingTimer —— 可拖动计时按钮
+ * App 內 FloatingTimer —— 可拖動計時按鈕
  * --------------------------------------------------------------------------
- * 职责单一：
- *   - 未计时：点击弹出「选择形式/道具」页（TimerStartSheet），
- *             每次开始计时都可选择/调整方式（预填上次选择，确认后开始）。
- *   - 计时中：显示红色胶囊（脉动红点 + MM:SS + 方停按钮），
- *             方停按钮点击弹「继续计时 / 结束并记录」菜单（防误触）。
- *   - 计时状态持久化在 useUIStore（localStorage），退出/杀死 App 后
- *     重开仍按墙钟时间继续计时。
+ * 職責單一：
+ *   - 未計時：點擊彈出「選擇形式/道具」頁（TimerStartSheet），
+ *             每次開始計時都可選擇/調整方式（預填上次選擇，確認後開始）。
+ *   - 計時中：顯示紅色膠囊（脈動紅點 + MM:SS + 方停按鈕），
+ *             方停按鈕點擊彈「繼續計時 / 結束並記錄」菜單（防誤觸）。
+ *   - 計時狀態持久化在 useUIStore（localStorage），退出/殺死 App 後
+ *     重開仍按牆鐘時間繼續計時。
  * ========================================================================== */
 
 const POS_KEY = "ziweiba_float_pos";
@@ -79,12 +79,16 @@ export default function FloatingTimer() {
   const [, setViewportTick] = useState(0);
 
   const dragRef = useRef<DragState | null>(null);
+  const stopMenuBackdropPressed = useRef(false);
+  useEffect(() => {
+    if (showStopMenu) stopMenuBackdropPressed.current = false;
+  }, [showStopMenu]);
   const size = timer.running ? RUN_SIZE : IDLE_SIZE;
   const anchor = clampAnchor(pos.x, pos.y, size);
   const left = anchor.x - size.w;
   const top = anchor.y - size.h;
 
-  // 计时停止时收起停止菜单
+  // 計時停止時收起停止菜單
   useEffect(() => {
     if (!timer.running) setShowStopMenu(false);
   }, [timer.running]);
@@ -96,7 +100,7 @@ export default function FloatingTimer() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  /* ---------------- 点击 / 拖动 ---------------- */
+  /* ---------------- 點擊 / 拖動 ---------------- */
   const onPointerDown = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     dragRef.current = {
@@ -138,9 +142,9 @@ export default function FloatingTimer() {
         return p;
       });
     } else if (timer.running) {
-      // 计时态：点胶囊 → 弹「继续 / 结束」菜单（防误触）
-      // （背板/遮罩层已改用 pointerDown 关闭，此处同步打开不会被同一次
-      //   点按的 trailing click 闪关）
+      // 計時態：點膠囊 → 彈「繼續 / 結束」菜單（防誤觸）
+      // （背板/遮罩層已改用 pointerDown 關閉，此處同步打開不會被同一次
+      //   點按的 trailing click 閃關）
       setShowStopMenu((v) => !v);
     } else {
       openTimerStart();
@@ -155,26 +159,33 @@ export default function FloatingTimer() {
     }
   };
 
-  /* ---------------- 计时中菜单回调 ---------------- */
+  /* ---------------- 計時中菜單回調 ---------------- */
   const continueTiming = () => setShowStopMenu(false);
 
   const finishTiming = () => {
     setShowStopMenu(false);
-    // 用实时 startTime 计算准确时长
+    // 用實時 startTime 計算準確時長
     finishTimer();
   };
 
   /* ===================== 渲染 ===================== */
-  // 计时段：即使入口开关关闭，计时中也保留（用户关闭入口仍能看到计时）
+  // 計時段：即使入口開關關閉，計時中也保留（用戶關閉入口仍能看到計時）
   if (timer.running) {
     return (
       <>
         {showStopMenu && (
           <div
             className="fixed inset-0 z-40"
-            // 同理用 pointerDown 关闭，避免打开菜单的同一次点按的 trailing
-            // click 命中这层遮罩导致菜单闪关
-            onPointerDown={() => setShowStopMenu(false)}
+            // 按下與放開都在遮罩上才關閉：只看 pointerDown 會讓放開後的 click
+            // 穿透到後方按鈕；只看 click 則開啟選單那次點按的 trailing click 會讓選單閃關
+            onPointerDown={() => {
+              stopMenuBackdropPressed.current = true;
+            }}
+            onClick={() => {
+              const fromBackdrop = stopMenuBackdropPressed.current;
+              stopMenuBackdropPressed.current = false;
+              if (fromBackdrop) setShowStopMenu(false);
+            }}
             aria-hidden
           />
         )}
@@ -208,7 +219,7 @@ export default function FloatingTimer() {
           <button
             onPointerDown={(ev) => ev.stopPropagation()}
             onPointerUp={(ev) => {
-              // 阻止冒泡到胶囊容器的 onPointerUp，避免"弹开又立刻关上"的双重切换
+              // 阻止冒泡到膠囊容器的 onPointerUp，避免"彈開又立刻關上"的雙重切換
               ev.stopPropagation();
               setShowStopMenu((v) => !v);
             }}
@@ -248,10 +259,10 @@ export default function FloatingTimer() {
     );
   }
 
-  // 未计时 + 入口开关关闭：什么都不渲染
+  // 未計時 + 入口開關關閉：什麼都不渲染
   if (!showLauncher || onRecordPage) return null;
 
-  // 未计时：可拖动的圓形「开始计时」按钮（只占一個指尖大小，不遮擋內容）
+  // 未計時：可拖動的圓形「開始計時」按鈕（只佔一個指尖大小，不遮擋內容）
   return (
     <button
       onPointerDown={onPointerDown}

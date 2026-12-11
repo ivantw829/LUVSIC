@@ -27,9 +27,12 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const titleId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  /** 按下與放開都在背板上才關閉，避免放開後的 click 穿透到後方按鈕 */
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    pressedBackdrop.current = false;
     // 危險操作預設聚焦在「取消」，避免按 Enter 誤刪
     cancelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
@@ -48,7 +51,14 @@ export default function ConfirmDialog({
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
       <div
         className="absolute inset-0 animate-fadeIn bg-ink-950/75 backdrop-blur-sm"
-        onPointerDown={onCancel}
+        onPointerDown={() => {
+          pressedBackdrop.current = true;
+        }}
+        onClick={() => {
+          const fromBackdrop = pressedBackdrop.current;
+          pressedBackdrop.current = false;
+          if (fromBackdrop) onCancel();
+        }}
         aria-hidden
       />
       <div

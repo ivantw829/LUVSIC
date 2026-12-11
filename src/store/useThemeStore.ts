@@ -4,21 +4,21 @@ import { persist, createJSONStorage } from "zustand/middleware";
 export interface ThemePreset {
   id: string;
   name: string;
-  /** RGB 通道，空格分隔，用于 rgb(var(...) / <alpha>) 形式 */
+  /** RGB 通道，空格分隔，用於 rgb(var(...) / <alpha>) 形式 */
   accent: string;
   accentDim: string;
   accentDeep: string;
   accentGlow: string;
-  /** 色板预览用主色 hex */
+  /** 色板預覽用主色 hex */
   swatch: string;
 }
 
 export const THEMES: ThemePreset[] = [
-  { id: "ember",  name: "烛火",   accent: "232 168 124", accentDim: "201 138 94",  accentDeep: "168 106 67",  accentGlow: "242 201 168", swatch: "#E8A87C" },
+  { id: "ember",  name: "燭火",   accent: "232 168 124", accentDim: "201 138 94",  accentDeep: "168 106 67",  accentGlow: "242 201 168", swatch: "#E8A87C" },
   { id: "moon",   name: "月白",   accent: "157 180 199", accentDim: "122 147 168", accentDeep: "90 120 145",  accentGlow: "214 228 240", swatch: "#9DB4C7" },
-  { id: "moss",   name: "苔藓",   accent: "127 168 139", accentDim: "106 141 120", accentDeep: "74 109 90",   accentGlow: "184 217 192", swatch: "#7FA88B" },
+  { id: "moss",   name: "苔蘚",   accent: "127 168 139", accentDim: "106 141 120", accentDeep: "74 109 90",   accentGlow: "184 217 192", swatch: "#7FA88B" },
   { id: "rose",   name: "玫瑰",   accent: "217 154 170", accentDim: "192 126 150", accentDeep: "166 107 126", accentGlow: "240 200 212", swatch: "#D99AAA" },
-  { id: "violet", name: "紫罗兰", accent: "176 155 217", accentDim: "154 133 192", accentDeep: "126 107 166", accentGlow: "216 204 240", swatch: "#B09BD9" },
+  { id: "violet", name: "紫羅蘭", accent: "176 155 217", accentDim: "154 133 192", accentDeep: "126 107 166", accentGlow: "216 204 240", swatch: "#B09BD9" },
 ];
 
 type RGB = [number, number, number];
@@ -33,7 +33,7 @@ function hexToRgb(hex: string): RGB {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** 把颜色向 target 混合，t∈[0,1] */
+/** 把顏色向 target 混合，t∈[0,1] */
 function mix(rgb: RGB, target: RGB, t: number): RGB {
   return [
     Math.round(rgb[0] + (target[0] - rgb[0]) * t),
@@ -46,7 +46,7 @@ function toCssVar(rgb: RGB): string {
   return `${rgb[0]} ${rgb[1]} ${rgb[2]}`;
 }
 
-/** 从一个 hex 主色派生 accent / glow / dim / deep */
+/** 從一個 hex 主色派生 accent / glow / dim / deep */
 function deriveFromHex(hex: string): Pick<ThemePreset, "accent" | "accentDim" | "accentDeep" | "accentGlow"> {
   const base = hexToRgb(hex);
   return {
@@ -57,7 +57,7 @@ function deriveFromHex(hex: string): Pick<ThemePreset, "accent" | "accentDim" | 
   };
 }
 
-/** 把主题应用到 document 根元素 */
+/** 把主題應用到 document 根元素 */
 export function applyTheme(themeId: string, customColor?: string) {
   let vars: Pick<ThemePreset, "accent" | "accentDim" | "accentDeep" | "accentGlow">;
   if (themeId === "custom") {
@@ -76,9 +76,9 @@ export function applyTheme(themeId: string, customColor?: string) {
 interface ThemeState {
   themeId: string;
   customColor: string;
-  /** 选择预设主题 */
+  /** 選擇預設主題 */
   setTheme: (id: string) => void;
-  /** 设置自定义颜色，并自动切到 custom 主题 */
+  /** 設置自定義顏色，並自動切到 custom 主題 */
   setCustomColor: (hex: string) => void;
 }
 

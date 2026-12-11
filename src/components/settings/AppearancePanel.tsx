@@ -16,7 +16,7 @@ export default function AppearancePanel() {
 
   return (
     <div className="space-y-4">
-      {/* 主题 */}
+      {/* 主題 */}
       <section>
         <div className="mb-2.5 label-eyebrow flex items-center gap-1.5">
           <Palette size={12} /> {t("profile.themeColor")}
@@ -82,7 +82,7 @@ export default function AppearancePanel() {
         </div>
       </section>
 
-      {/* 浮动计时开关 */}
+      {/* 浮動計時開關 */}
       <section>
         <div className="rounded-xl border border-line bg-ink-900/60 p-4">
           <div className="flex items-center justify-between gap-3">
@@ -113,7 +113,7 @@ export default function AppearancePanel() {
         </div>
       </section>
 
-      {/* 全局悬浮窗（应用外显示计时胶囊，仅原生） */}
+      {/* 全局懸浮窗（應用外顯示計時膠囊，僅原生） */}
       <OverlayTimerCard />
     </div>
   );

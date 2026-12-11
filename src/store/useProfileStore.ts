@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-/** 可选头像 emoji 列表（扩展到 36 个） */
+/** 可選頭像 emoji 列表（擴展到 36 個） */
 export const AVATAR_OPTIONS = [
   "🌙", "✨", "🌸", "🍵", "🕯️", "🦊", "🐱", "🍃",
   "🔥", "💧", "🎭", "📖", "🎧", "🎲", "🪐", "🐚",
@@ -17,7 +17,7 @@ interface ProfileState {
 
   setName: (name: string) => void;
   setAvatar: (avatar: string) => void;
-  /** 恢复默认昵称/头像 */
+  /** 恢復默認暱稱/頭像 */
   resetAll: () => void;
 }
 

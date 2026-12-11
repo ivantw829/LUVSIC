@@ -17,8 +17,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class BackgroundKeepAlivePlugin extends Plugin {
 
     /**
-     * 当前应用是否已加入电池优化忽略白名单
-     * - Android < 6 (API < 23)：没有该机制 → 直接返回 true
+     * 當前應用是否已加入電池優化忽略白名單
+     * - Android < 6 (API < 23)：沒有該機制 → 直接返回 true
      */
     @PluginMethod
     public void isIgnoringBatteryOptimizations(PluginCall call) {
@@ -35,10 +35,10 @@ public class BackgroundKeepAlivePlugin extends Plugin {
     }
 
     /**
-     * 尝试弹系统「忽略电池优化」确认弹窗：
+     * 嘗試彈系統「忽略電池優化」確認彈窗：
      * - 已加白 → {ignored:true, opened:false}
-     * - 弹窗成功打开 → {ignored:false, opened:true}（前端稍后应再次 isIgnoring... 轮询）
-     * - 部分 ROM 禁止 ACTION_REQUEST → 自动降级为打开应用详情页，opened=true
+     * - 彈窗成功打開 → {ignored:false, opened:true}（前端稍後應再次 isIgnoring... 輪詢）
+     * - 部分 ROM 禁止 ACTION_REQUEST → 自動降級為打開應用詳情頁，opened=true
      */
     @PluginMethod
     public void requestIgnoreBatteryOptimizations(final PluginCall call) {
@@ -66,7 +66,7 @@ public class BackgroundKeepAlivePlugin extends Plugin {
             getContext().startActivity(intent);
             opened = true;
         } catch (Exception e) {
-            // 部分 ROM 拒绝弹 ACTION_REQUEST，退化为打开应用详情
+            // 部分 ROM 拒絕彈 ACTION_REQUEST，退化為打開應用詳情
             opened = openAppDetails();
         }
         JSObject ret = new JSObject();
@@ -76,8 +76,8 @@ public class BackgroundKeepAlivePlugin extends Plugin {
     }
 
     /**
-     * 打开应用详情页：权限 / 自启动 / 后台电池策略 / 后台弹出界面 都在这个入口。
-     * 国内 ROM（小米/华为/OPPO/vivo）建议引导用户点这里手动设置。
+     * 打開應用詳情頁：權限 / 自啟動 / 後台電池策略 / 後台彈出界面 都在這個入口。
+     * 國內 ROM（小米/華為/OPPO/vivo）建議引導用戶點這裡手動設置。
      */
     @PluginMethod
     public void openAppInfo(PluginCall call) {
@@ -87,7 +87,7 @@ public class BackgroundKeepAlivePlugin extends Plugin {
     }
 
     /**
-     * 打开系统「电池优化」白名单列表（用户可以手动找到本应用并切换为「不优化」）
+     * 打開系統「電池優化」白名單列表（用戶可以手動找到本應用並切換為「不優化」）
      */
     @PluginMethod
     public void openBatteryOptimizationSettings(PluginCall call) {

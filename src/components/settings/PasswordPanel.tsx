@@ -284,7 +284,7 @@ function PinRow({ label, value, onChange, show, onToggle, mismatch }: PinRowProp
             maxLength={8}
             placeholder={t("settings.passwordLock.pinPlaceholder")}
             className={cn(
-              // h-9 固定高度 + leading-6 + text-sm → 中文下延不会被切；min-h-0 min-w-0 防 flex 挤压
+              // h-9 固定高度 + leading-6 + text-sm → 中文下延不會被切；min-h-0 min-w-0 防 flex 擠壓
               "h-9 w-full rounded-lg border bg-ink-800 px-3 pr-9 font-mono text-sm leading-6 text-amber-glow outline-none transition-colors min-h-0 min-w-0",
               mismatch
                 ? "border-red-500/70 focus:border-red-400"

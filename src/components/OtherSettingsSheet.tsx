@@ -12,15 +12,15 @@ const SupportPanel = lazy(() => import("@/components/settings/SupportPanel"));
 const PasswordPanel = lazy(() => import("@/components/settings/PasswordPanel"));
 const ReminderSettings = lazy(() => import("@/components/ReminderSettings"));
 
-/* ==================== 子面板类型 ==================== */
+/* ==================== 子面板類型 ==================== */
 export type SubPanel =
-  | "backup"    // 数据备份
-  | "appearance"// 外观与偏好
-  | "keepalive" // 后台保活
-  | "about"     // 关于
+  | "backup"    // 數據備份
+  | "appearance"// 外觀與偏好
+  | "keepalive" // 後台保活
+  | "about"     // 關於
   | "support"   // 支持作者
-  | "password"  // 密码锁
-  | "reminder"; // 提醒设置
+  | "password"  // 密碼鎖
+  | "reminder"; // 提醒設置
 
 /* ==================== 設定面板容器（共用 Sheet） ==================== */
 interface SheetProps {

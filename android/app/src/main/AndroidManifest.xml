@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Android 9 及以下写入公共 Download 目录需要 WRITE_EXTERNAL_STORAGE；
-         Android 10+ 通过 MediaStore.Downloads 写入，不需要任何存储权限，
-         所以 maxSdkVersion=28，Android 13+ 自动忽略此声明，用户侧也不弹权限窗。 -->
+    <!-- Android 9 及以下寫入公共 Download 目錄需要 WRITE_EXTERNAL_STORAGE；
+         Android 10+ 通過 MediaStore.Downloads 寫入，不需要任何存儲權限，
+         所以 maxSdkVersion=28，Android 13+ 自動忽略此聲明，用戶側也不彈權限窗。 -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- 允许直接弹系统「忽略电池优化」请求弹窗（normal 权限，自动授予，不弹窗询问用户）。
-         没有这个权限时，"一键加白"按钮会降级为跳转到应用详情页手动操作。 -->
+    <!-- 允許直接彈系統「忽略電池優化」請求彈窗（normal 權限，自動授予，不彈窗詢問用戶）。
+         沒有這個權限時，"一鍵加白"按鈕會降級為跳轉到應用詳情頁手動操作。 -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- 悬浮窗 / 系统级覆盖层：用于跨 App 显示计时悬浮胶囊按钮（需用户手动授权，不是运行时弹窗权限） -->
+    <!-- 懸浮窗 / 系統級覆蓋層：用於跨 App 顯示計時懸浮膠囊按鈕（需用戶手動授權，不是運行時彈窗權限） -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- 前台服务（悬浮窗必须依附前台服务才不容易被杀，Android 8+ 强制要求） -->
+    <!-- 前台服務（懸浮窗必須依附前台服務才不容易被殺，Android 8+ 強制要求） -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Android 14 (API 34) 新增：如果是 SPECIAL_USE 类型的前台服务，需要声明 subtype；
-         我们的悬浮计时窗即属于此类，自动授予，不会向用户弹窗。 -->
+    <!-- Android 14 (API 34) 新增：如果是 SPECIAL_USE 類型的前台服務，需要聲明 subtype；
+         我們的懸浮計時窗即屬於此類，自動授予，不會向用戶彈窗。 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- allowBackup=false：隱私紅線，紀錄（WebView localStorage）不得經 Android 自動備份上傳至雲端；
@@ -38,11 +38,11 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
-            <!-- 悬浮窗计时 / 计时通知以 explicit intent 带 com.selfdefense.app://floating/* 拉起本 Activity，
-                 不需要对外公开的 BROWSABLE intent-filter（旧版 Supabase 信箱验证回跳用的 auth 入口已移除）。 -->
+            <!-- 懸浮窗計時 / 計時通知以 explicit intent 帶 com.selfdefense.app://floating/* 拉起本 Activity，
+                 不需要對外公開的 BROWSABLE intent-filter（舊版 Supabase 信箱驗證回跳用的 auth 入口已移除）。 -->
         </activity>
 
-        <!-- 全局悬浮计时窗：前台服务（specialUse 类型，API 34+ 要求声明 subtype） -->
+        <!-- 全局懸浮計時窗：前台服務（specialUse 類型，API 34+ 要求聲明 subtype） -->
         <service
             android:name=".FloatingTimerService"
             android:exported="false"

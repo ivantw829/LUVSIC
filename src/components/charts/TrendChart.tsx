@@ -37,7 +37,7 @@ export default function TrendChart({ data }: TrendChartProps) {
             <stop offset="100%" stopColor="rgb(var(--accent))" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* 基线 */}
+        {/* 基線 */}
         <line
           x1={padX}
           y1={height - padY}

@@ -8,10 +8,10 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import type { RecordEntry } from "@/types";
 
 /**
- * 全局记录详情 Provider：
- * - 读取 detailRecordId 显示详情弹窗
- * - 详情里的"编辑"跳到记录页编辑
- * - 详情里的"删除"先确认，确认后删除并弹 5 秒撤销
+ * 全局記錄詳情 Provider：
+ * - 讀取 detailRecordId 顯示詳情彈窗
+ * - 詳情裡的"編輯"跳到記錄頁編輯
+ * - 詳情裡的"刪除"先確認，確認後刪除並彈 5 秒撤銷
  */
 export default function RecordDetailProvider() {
   const detailId = useUIStore((s) => s.detailRecordId);
@@ -28,7 +28,7 @@ export default function RecordDetailProvider() {
     ? records.find((r) => r.id === detailId) ?? null
     : null;
 
-  // 若记录已被删除/不存在，自动关闭详情
+  // 若記錄已被刪除/不存在，自動關閉詳情
   useEffect(() => {
     if (detailId && !record) closeDetail();
   }, [detailId, record, closeDetail]);

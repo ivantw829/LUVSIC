@@ -12,7 +12,7 @@ import type { RecordEntry } from "@/types";
 type CalendarView = "week" | "month" | "year";
 
 interface DayInfo {
-  ts: number; // 当天 0 点时间戳
+  ts: number; // 當天 0 點時間戳
   count: number;
   totalMinutes: number;
 }
@@ -24,7 +24,7 @@ export default function Calendar() {
   const [anchor, setAnchor] = useState(() => Date.now());
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
-  /** 记录按"当天 0 点时间戳"分组，用于快速统计 */
+  /** 記錄按"當天 0 點時間戳"分組，用於快速統計 */
   const dayMap = useMemo(() => {
     const m = new Map<number, DayInfo>();
     for (const r of records) {
@@ -41,14 +41,14 @@ export default function Calendar() {
 
   const anchorDate = useMemo(() => new Date(anchor), [anchor]);
 
-  /** ============ 月视图 ============ */
+  /** ============ 月視圖 ============ */
   const monthCells = useMemo(() => {
     const year = anchorDate.getFullYear();
     const month = anchorDate.getMonth();
     const first = new Date(year, month, 1);
     first.setHours(0, 0, 0, 0);
     const lastDay = new Date(year, month + 1, 0).getDate();
-    // 周一开始的网格
+    // 週一開始的網格
     const leading = (first.getDay() + 6) % 7;
     const cells: { ts: number; inMonth: boolean; dayNum: number }[] = [];
     for (let i = 0; i < leading; i++) {
@@ -69,7 +69,7 @@ export default function Calendar() {
     return cells;
   }, [anchorDate]);
 
-  /** ============ 周视图 ============ */
+  /** ============ 周視圖 ============ */
   const weekCells = useMemo(() => {
     const base = new Date(anchorDate);
     base.setHours(0, 0, 0, 0);
@@ -84,7 +84,7 @@ export default function Calendar() {
     return cells;
   }, [anchorDate]);
 
-  /** ============ 年视图（热力月图） ============ */
+  /** ============ 年視圖（熱力月圖） ============ */
   const yearMonths = useMemo(() => {
     const year = anchorDate.getFullYear();
     const months: { ts: number; monthNum: number; days: { ts: number; dayNum: number }[] }[] = [];
@@ -107,10 +107,10 @@ export default function Calendar() {
     return months;
   }, [anchorDate]);
 
-  /** 点击日期，打开当天详情 */
+  /** 點擊日期，打開當天詳情 */
   const openDay = (ts: number) => setSelectedDay(ts);
 
-  /** 向前/向后翻页 */
+  /** 向前/向後翻頁 */
   const shift = (dir: number) => {
     const d = new Date(anchorDate);
     if (viewMode === "week") {
@@ -125,7 +125,7 @@ export default function Calendar() {
 
   const gotoToday = () => setAnchor(Date.now());
 
-  /** 根据次数返回强度等级 0-4，用于不同深度热力色 */
+  /** 根據次數返回強度等級 0-4，用於不同深度熱力色 */
   const intensity = (count: number) => {
     if (count <= 0) return 0;
     if (count === 1) return 1;
@@ -156,7 +156,7 @@ export default function Calendar() {
   anchorToday.setHours(0, 0, 0, 0);
   const todayTs = anchorToday.getTime();
 
-  /** 标题（右上角月份/年份/周范围） */
+  /** 標題（右上角月份/年份/周範圍） */
   // 每次渲染重算（成本極低），確保切換語系時標題即時更新
   const headerTitle = (() => {
     if (viewMode === "year") return t("calendar.yearFormat", anchorDate.getFullYear());
@@ -182,7 +182,7 @@ export default function Calendar() {
         </p>
       </header>
 
-      {/* 视图切换 + 翻页控件 */}
+      {/* 視圖切換 + 翻頁控件 */}
       <section className="surface space-y-4 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-0.5 rounded-full bg-ink-800 p-1" role="radiogroup" aria-label={t("calendar.title")}>
@@ -235,7 +235,7 @@ export default function Calendar() {
         </div>
       </section>
 
-      {/* 月视图 */}
+      {/* 月視圖 */}
       {viewMode === "month" && (
         <section className="surface p-4">
           <WeekHeader />
@@ -270,7 +270,7 @@ export default function Calendar() {
         </section>
       )}
 
-      {/* 周视图 */}
+      {/* 周視圖 */}
       {viewMode === "week" && (
         <section className="surface p-4">
           <WeekHeader />
@@ -312,7 +312,7 @@ export default function Calendar() {
         </section>
       )}
 
-      {/* 年视图 */}
+      {/* 年視圖 */}
       {viewMode === "year" && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {yearMonths.map((m) => (
@@ -353,7 +353,7 @@ export default function Calendar() {
         </section>
       )}
 
-      {/* 选中日期详情抽屉 */}
+      {/* 選中日期詳情抽屜 */}
       {selectedDay !== null && (
         <DayDetailDrawer
           dayTs={selectedDay}
@@ -370,7 +370,7 @@ export default function Calendar() {
   );
 }
 
-/** ===== 子组件 ===== */
+/** ===== 子組件 ===== */
 
 function WeekHeader() {
   const labels = [t("calendar.weekday1"), t("calendar.weekday2"), t("calendar.weekday3"), t("calendar.weekday4"), t("calendar.weekday5"), t("calendar.weekday6"), t("calendar.weekday7")];

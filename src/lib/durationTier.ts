@@ -7,7 +7,7 @@ export const TIER_LEGEND = [
   { label: "history.d4Label", desc: "history.d5", dot: "bg-amber-deep" },
 ];
 
-/** 按时长分级：越久颜色越深 */
+/** 按時長分級：越久顏色越深 */
 export function durationTier(minutes: number): { label: string; bar: string; badge: string } {
   const m = Math.max(0, minutes);
   if (m < 3) return { label: TIER_LEGEND[0].label, bar: "bg-amber/30", badge: "border-amber/20 bg-amber/[0.06] text-amber-glow/75" };

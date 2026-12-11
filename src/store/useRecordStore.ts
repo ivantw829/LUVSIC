@@ -2,16 +2,34 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { RecordEntry, RecordKind, Settings, Preset } from "@/types";
 
-const DEFAULT_FORMS = ["视频", "图片", "文字", "音频", "想象"];
+const DEFAULT_FORMS = ["影片", "圖片", "文字", "音訊", "想像"];
 const DEFAULT_TOOLS = ["手", "玩具", "其他"];
 /** 多人紀錄的預設行為選項（對象庫預設為空，由使用者自行新增暱稱） */
 const DEFAULT_ACTS = ["親吻", "愛撫", "口交", "插入", "戴套"];
 
 const DEFAULT_PRESETS: Preset[] = [
-  { id: "p1", name: "视频 + 手", forms: ["视频"], tools: ["手"] },
-  { id: "p2", name: "音频 + 玩具", forms: ["音频"], tools: ["玩具"] },
-  { id: "p3", name: "小说 + 手", forms: ["文字"], tools: ["手"] },
+  { id: "p1", name: "影片 + 手", forms: ["影片"], tools: ["手"] },
+  { id: "p2", name: "音訊 + 玩具", forms: ["音訊"], tools: ["玩具"] },
+  { id: "p3", name: "小說 + 手", forms: ["文字"], tools: ["手"] },
 ];
+
+/**
+ * v8：舊版預設標籤為簡體字，升級與匯入時換成臺灣用語。
+ * 鍵以 Unicode 跳脫表示，原樣比對舊資料中的簡體字串。
+ * 只對應舊預設值，使用者自訂的標籤不動。
+ */
+const LEGACY_TAG_MAP: Record<string, string> = {
+  "\u89c6\u9891": "影片", // 影片（簡體舊值）
+  "\u56fe\u7247": "圖片", // 圖片（簡體舊值）
+  "\u97f3\u9891": "音訊", // 音訊（簡體舊值）
+  "\u60f3\u8c61": "想像", // 想像（簡體舊值）
+  "\u89c6\u9891 + \u624b": "影片 + 手", // 影片 + 手（簡體舊值）
+  "\u97f3\u9891 + \u73a9\u5177": "音訊 + 玩具", // 音訊 + 玩具（簡體舊值）
+  "\u5c0f\u8bf4 + \u624b": "小說 + 手", // 小說 + 手（簡體舊值）
+};
+
+const mapLegacyTag = (name: string): string => LEGACY_TAG_MAP[name] ?? name;
+const mapLegacyTags = (list: string[]): string[] => [...new Set(list.map(mapLegacyTag))];
 
 const DEFAULT_SETTINGS: Settings = {
   forms: [...DEFAULT_FORMS],
@@ -32,14 +50,14 @@ const DEFAULT_SETTINGS: Settings = {
   overlayTimer: true,
 };
 
-// 旧材料 → 形式 / 道具 的最佳映射
-const KNOWN_FORMS = new Set(DEFAULT_FORMS);
+// 舊材料 → 形式 / 道具 的最佳映射
+const KNOWN_FORMS = new Set([...DEFAULT_FORMS, ...Object.keys(LEGACY_TAG_MAP)]);
 
 function classifyOldMaterial(name: string): "form" | "tool" {
   if (KNOWN_FORMS.has(name)) return "form";
-  // 含"玩具""手""棒""环""杯""丹""药""其他" → tool
-  if (/玩具|手|其他|棒|环|杯|丹|药/.test(name)) return "tool";
-  return "tool"; // 默认归道具
+  // 含"玩具""手""棒""環""杯""丹""藥""其他" → tool
+  if (/玩具|手|其他|棒|環|\u73af|杯|丹|藥|\u836f/.test(name)) return "tool"; // \u73af、\u836f：舊資料的簡體「環」「藥」
+  return "tool"; // 默認歸道具
 }
 
 function splitMaterials(materials: string[] | undefined): { forms: string[]; tools: string[] } {
@@ -73,7 +91,7 @@ function normalizeRecord(raw: unknown): RecordEntry | null {
   // 發生時間缺失時退回建立時間，盡量保住使用者的紀錄；兩者皆無效才捨棄
   const timestamp = isValidTs(Number(r.timestamp)) ? Number(r.timestamp) : Number(r.createdAt);
   if (!isValidTs(timestamp)) return null;
-  // 兼容旧格式：只有 materials，拆分为 forms / tools
+  // 兼容舊格式：只有 materials，拆分為 forms / tools
   const { forms: f2, tools: t2 } = splitMaterials(toStringList(r.materials));
   const createdAt = Number(r.createdAt);
   const duration = Number(r.duration);
@@ -84,13 +102,13 @@ function normalizeRecord(raw: unknown): RecordEntry | null {
     timestamp,
     kind,
     duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
-    forms: [...new Set([...toStringList(r.forms), ...f2])],
-    tools: [...new Set([...toStringList(r.tools), ...t2])],
+    forms: mapLegacyTags([...toStringList(r.forms), ...f2]),
+    tools: mapLegacyTags([...toStringList(r.tools), ...t2]),
     partners: [...new Set(toStringList(r.partners))],
     acts: [...new Set(toStringList(r.acts))],
     note: typeof r.note === "string" && r.note ? r.note : undefined,
     createdAt: isValidTs(createdAt) ? createdAt : timestamp,
-    // 旧数据（v5 之前）没有来源标记，一律按"补录"计
+    // 舊數據（v5 之前）沒有來源標記，一律按"補錄"計
     isTimerEntry: r.isTimerEntry === true,
   };
 }
@@ -132,7 +150,7 @@ interface RecordState {
   importData: (records: unknown[]) => number;
   exportData: () => RecordEntry[];
 
-  /** 危险：彻底清空本地记录/设置/预设（并清除旧版遗留的 zwba_deleted） */
+  /** 危險：徹底清空本地記錄/設置/預設（並清除舊版遺留的 zwba_deleted） */
   resetAll: () => void;
 }
 
@@ -157,7 +175,7 @@ export const useRecordStore = create<RecordState>()(
               ...input,
               id: genId(),
               createdAt: Date.now(),
-              // 默认值：没传时按"补录"处理（false）。计时按钮来源会显式传 true
+              // 默認值：沒傳時按"補錄"處理（false）。計時按鈕來源會顯式傳 true
               isTimerEntry: input.isTimerEntry ?? false,
             },
           ],
@@ -177,7 +195,7 @@ export const useRecordStore = create<RecordState>()(
 
       restoreRecord: (record) =>
         set((state) => {
-          // 已存在则不重复插入
+          // 已存在則不重複插入
           if (state.records.some((r) => r.id === record.id)) return state;
           return { records: [...state.records, record] };
         }),
@@ -279,7 +297,7 @@ export const useRecordStore = create<RecordState>()(
         try {
           localStorage.removeItem("zwba_deleted");
         } catch {
-          // 静默
+          // 靜默
         }
         set({
           records: [],
@@ -289,27 +307,36 @@ export const useRecordStore = create<RecordState>()(
     }),
     {
       name: "zwba_store",
-      version: 7,
+      version: 8,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ records: state.records, settings: state.settings }),
       migrate: (persistedRaw: unknown) => {
-        // 处理版本缺失或低版本（舊資料欄位型別不可信，逐一驗證）
+        // 處理版本缺失或低版本（舊資料欄位型別不可信，逐一驗證）
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const persisted = (persistedRaw ?? {}) as { records?: unknown; settings?: any };
         const s = persisted.settings ?? {};
-        // v4：移除已废弃的 dailyGoal 字段
+        // v4：移除已廢棄的 dailyGoal 字段
         const { dailyGoal: _droppedGoal, ...restSettings } = s;
 
-        // 合并默认设置（保障新增字段齐全）
+        // 合併默認設置（保障新增字段齊全）
         const mergedSettings: Settings = {
           ...DEFAULT_SETTINGS,
           ...restSettings,
-          forms: Array.isArray(s.forms) && s.forms.length > 0 ? s.forms : [...DEFAULT_FORMS],
-          tools: Array.isArray(s.tools) && s.tools.length > 0 ? s.tools : [...DEFAULT_TOOLS],
+          // v8：舊預設標籤由簡體換成臺灣用語
+          forms: Array.isArray(s.forms) && s.forms.length > 0 ? mapLegacyTags(toStringList(s.forms)) : [...DEFAULT_FORMS],
+          tools: Array.isArray(s.tools) && s.tools.length > 0 ? mapLegacyTags(toStringList(s.tools)) : [...DEFAULT_TOOLS],
           // v7：新增多人紀錄的對象庫與行為庫
           partners: toStringList(s.partners),
           acts: Array.isArray(s.acts) && s.acts.length > 0 ? toStringList(s.acts) : [...DEFAULT_ACTS],
-          presets: Array.isArray(s.presets) && s.presets.length > 0 ? s.presets : DEFAULT_PRESETS,
+          presets:
+            Array.isArray(s.presets) && s.presets.length > 0
+              ? (s.presets as Preset[]).map((p) => ({
+                  ...p,
+                  name: typeof p.name === "string" ? mapLegacyTag(p.name) : p.name,
+                  forms: mapLegacyTags(toStringList(p.forms)),
+                  tools: mapLegacyTags(toStringList(p.tools)),
+                }))
+              : DEFAULT_PRESETS,
           showFloatingTimer: typeof s.showFloatingTimer === "boolean" ? s.showFloatingTimer : true,
           overlayTimer: typeof s.overlayTimer === "boolean" ? s.overlayTimer : true,
           lock: {
@@ -333,8 +360,8 @@ export const useRecordStore = create<RecordState>()(
           },
         };
 
-        // 迁移 records：materials 拆分为 forms/tools、补齐 isTimerEntry（v5）、
-        // 补齐 kind / partners / acts（v7）、过滤无效时间戳
+        // 遷移 records：materials 拆分為 forms/tools、補齊 isTimerEntry（v5）、
+        // 補齊 kind / partners / acts（v7）、過濾無效時間戳
         const migratedRecords = normalizeRecords(persisted.records);
 
         return {

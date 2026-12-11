@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n";
 
 interface HourHeatmapProps {
-  buckets: number[]; // 长度 24
+  buckets: number[]; // 長度 24
 }
 
 const HOUR_LABELS = [0, 6, 12, 18];

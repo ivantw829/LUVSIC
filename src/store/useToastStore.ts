@@ -23,7 +23,7 @@ export const useToastStore = create<ToastState>((set) => ({
   push: (message, tone = "default", action) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     set((state) => ({ toasts: [...state.toasts, { id, message, tone, action }] }));
-    // 带操作按钮的 toast 留 5 秒，普通 toast 留 2.6 秒
+    // 帶操作按鈕的 toast 留 5 秒，普通 toast 留 2.6 秒
     const duration = action ? 5000 : 2600;
     setTimeout(() => {
       set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }));

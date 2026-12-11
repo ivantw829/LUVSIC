@@ -50,7 +50,7 @@
    - `isTimerEntry: boolean`：`true` 代表由計時器真實計時產生，`false` 代表手動表單補錄。
 
 4. **Zustand 本地儲存向下相容**
-   - 修改 `useRecordStore.ts` 的持久化欄位結構時，必須遞增 `persist` 設定中的 `version`（目前為 `6`），並於 `migrate(persisted)` 補齊舊版資料預設值，確保既有使用者升級後不會遺失本地紀錄。
+   - 修改 `useRecordStore.ts` 的持久化欄位結構時，必須遞增 `persist` 設定中的 `version`（目前為 `8`），並於 `migrate(persisted)` 補齊舊版資料預設值，確保既有使用者升級後不會遺失本地紀錄。
 
 5. **Web PWA 與 Android 原生雙端相容**
    - 呼叫 Capacitor 或自訂原生 Plugin 前，必須先以 `Capacitor.isNativePlatform()` 判斷並提供 Web 降級方案。

@@ -9,7 +9,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    /** 深链 scheme：供悬浮窗计时、计时通知等本机入口拉起 App */
+    /** 深鏈 scheme：供懸浮窗計時、計時通知等本機入口拉起 App */
     private static final String DEEPLINK_SCHEME = "com.selfdefense.app";
 
     @Override
@@ -18,7 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackgroundKeepAlivePlugin.class);
         registerPlugin(FloatingTimerPlugin.class);
         super.onCreate(savedInstanceState);
-        // 冷启动若由深链拉起（悬浮窗/通知），launch intent 里带 data
+        // 冷啟動若由深鏈拉起（懸浮窗/通知），launch intent 裡帶 data
         handleDeepLinkIntent(getIntent());
     }
 
@@ -26,13 +26,13 @@ public class MainActivity extends BridgeActivity {
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        // App 已在后台运行时，由悬浮窗/通知深链拉起会走这里
+        // App 已在後台運行時，由懸浮窗/通知深鏈拉起會走這裡
         handleDeepLinkIntent(intent);
     }
 
     /**
-     * 捕获深链 intent，把完整 URL 注入 WebView 交给 JS 处理。
-     * 深链形如：com.selfdefense.app://...（悬浮窗计时 / 计时通知等本机入口）
+     * 捕獲深鏈 intent，把完整 URL 注入 WebView 交給 JS 處理。
+     * 深鏈形如：com.selfdefense.app://...（懸浮窗計時 / 計時通知等本機入口）
      */
     private void handleDeepLinkIntent(Intent intent) {
         if (intent == null) return;
@@ -42,7 +42,7 @@ public class MainActivity extends BridgeActivity {
         final String url = uri.toString();
         // 消耗掉這次深連結：否則之後每次 Activity 重建 / 回前景都會讀到同一個 intent 而重複觸發
         intent.setData(null);
-        // 多次尝试注入：覆盖冷啟動時 WebView 页面尚未加载完成的时序窗口
+        // 多次嘗試注入：覆蓋冷啟動時 WebView 頁面尚未加載完成的時序窗口
         // （JS 端會對短時間內重複的同一深連結去重）
         injectDeepLink(url);
         if (getWindow() != null && getWindow().getDecorView() != null) {
@@ -55,7 +55,7 @@ public class MainActivity extends BridgeActivity {
     private void injectDeepLink(String url) {
         try {
             if (getBridge() == null || getBridge().getWebView() == null) return;
-            // JSONObject.quote 会产出带双引号的 JSON 字符串，避免 URL 中的特殊字符破坏 JS
+            // JSONObject.quote 會產出帶雙引號的 JSON 字符串，避免 URL 中的特殊字符破壞 JS
             String safe = org.json.JSONObject.quote(url);
             String js = "(function(){try{window.__ZIWEIBA_DEEPLINK__=" + safe
                     + ";window.dispatchEvent(new CustomEvent('ziweiba-deeplink',{detail:"
@@ -63,7 +63,7 @@ public class MainActivity extends BridgeActivity {
             final WebView wv = getBridge().getWebView();
             wv.post(() -> wv.evaluateJavascript(js, null));
         } catch (Exception ignored) {
-            // WebView 尚未就绪等情况，交给后续重试
+            // WebView 尚未就緒等情況，交給後續重試
         }
     }
 }

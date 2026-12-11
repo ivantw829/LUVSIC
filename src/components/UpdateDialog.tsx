@@ -1,15 +1,26 @@
+import { createPortal } from "react-dom";
 import { Download } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import type { VersionInfo } from "@/config/appVersion";
 import { t } from "@/lib/i18n";
 
-/** 有新版本時的提示：版本號、更新內容與下載按鈕 */
+/**
+ * 有新版本時的提示：版本號、更新內容與下載按鈕
+ * 掛到 body：從「關於」Sheet 內開啟時，面板的 transform 動畫與 overflow-hidden
+ * 會讓 fixed 定位被困在面板裡，導致對話框跑位、被裁切
+ */
 export default function UpdateDialog({ info, onClose }: { info: VersionInfo; onClose: () => void }) {
-  return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-6" onClick={onClose}>
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         className="w-full max-w-sm rounded-2xl border border-line bg-ink-900 p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
       >
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber/15 text-amber-glow">
@@ -44,6 +55,7 @@ export default function UpdateDialog({ info, onClose }: { info: VersionInfo; onC
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

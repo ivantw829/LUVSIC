@@ -16,11 +16,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // 固定签名：复用 Gradle 默认 debug.keystore，保证所有版本（debug/release）
-    // 都用同一把证书，安装时可覆盖升级、无需卸载重装。
+    // 固定簽名：複用 Gradle 默認 debug.keystore，保證所有版本（debug/release）
+    // 都用同一把證書，安裝時可覆蓋升級、無需卸載重裝。
     signingConfigs {
         fixed {
-            // 优先用仓库内的 keystore（CI 可复现同一签名）；本机可放 C:/Users/<user>/.android/debug.keystore
+            // 優先用倉庫內的 keystore（CI 可復現同一簽名）；本機可放 C:/Users/<user>/.android/debug.keystore
             storeFile file("debug.keystore")
             storePassword "android"
             keyAlias "androiddebugkey"

@@ -59,7 +59,7 @@ export default function History() {
     return out;
   }, [filtered, limit]);
 
-  // 总时长（分钟）
+  // 總時長（分鐘）
   const totalMinutes = useMemo(
     () => records.reduce((s, r) => s + r.duration, 0),
     [records],
@@ -124,7 +124,7 @@ export default function History() {
             />
           )}
 
-          {/* 时长图例 + 筆數 */}
+          {/* 時長圖例 + 筆數 */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
             <span className="text-xs text-muted">
               {query || kindFilter !== "all" ? t("history.matchCount", filtered.length) : t("history.totalCount", filtered.length)}

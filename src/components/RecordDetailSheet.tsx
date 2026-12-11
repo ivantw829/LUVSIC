@@ -122,7 +122,7 @@ export default function RecordDetailSheet({
         </div>
       )}
 
-      {/* 备注 */}
+      {/* 備註 */}
       <div className="mb-1">
         <span className="label-eyebrow">{t("recordDetail.noteTitle")}</span>
         {record.note ? (

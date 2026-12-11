@@ -32,11 +32,11 @@ function toSelection(p: Record<string, unknown>): TimerSelection {
 }
 
 /* ---------------------------------------------------------------------------
- * 计时状态持久化：startTime 用墙钟时间，App 被杀/退出后重开，
- * 依据 startTime 与当前时间差即可继续"真实计时"。
+ * 計時狀態持久化：startTime 用牆鐘時間，App 被殺/退出後重開，
+ * 依據 startTime 與當前時間差即可繼續"真實計時"。
  * ------------------------------------------------------------------------- */
 const TIMER_STATE_KEY = "ziweiba_timer_state";
-const TIMER_LAST_KEY = "ziweiba_timer_last"; // 上次计时用的形式/道具
+const TIMER_LAST_KEY = "ziweiba_timer_last"; // 上次計時用的形式/道具
 
 function hydrateTimer(): TimerState {
   try {
@@ -77,7 +77,7 @@ function persistLastSelection(selection: TimerSelection) {
   }
 }
 
-/** 读取上次计时使用的类型与选项（供开始计时时预填） */
+/** 讀取上次計時使用的類型與選項（供開始計時時預填） */
 export function getLastTimerSelection(): TimerSelection {
   try {
     const raw = localStorage.getItem(TIMER_LAST_KEY);
@@ -102,15 +102,15 @@ interface UIState {
   editReturn: { view: ViewKey; recordTab: "new" | "history" } | null;
   timer: TimerState;
 
-  // 弹窗控制
+  // 彈窗控制
   showTimerStart: boolean;
   showTimerStop: boolean;
-  timerDuration: number; // 停止时的浮点分钟
+  timerDuration: number; // 停止時的浮點分鐘
 
-  // 记录详情弹窗（全局）
+  // 記錄詳情彈窗（全局）
   detailRecordId: string | null;
 
-  // 密码锁：本次会话是否已验证通过
+  // 密碼鎖：本次會話是否已驗證通過
   lockVerified: boolean;
 
   setView: (v: ViewKey) => void;

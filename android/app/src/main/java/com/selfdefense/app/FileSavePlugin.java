@@ -19,16 +19,16 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
- * 将文件保存到系统公共 "下载" (Downloads) 目录的原生插件。
+ * 將文件保存到系統公共 "下載" (Downloads) 目錄的原生插件。
  *
- * 优势：
- * - 不依赖 @capacitor/filesystem，避免 JDK 21 / AGP 版本冲突。
- * - Android 10+ (API 29) 使用 MediaStore.Downloads，无需任何存储权限。
+ * 優勢：
+ * - 不依賴 @capacitor/filesystem，避免 JDK 21 / AGP 版本衝突。
+ * - Android 10+ (API 29) 使用 MediaStore.Downloads，無需任何存儲權限。
  * - Android 9 及以下使用 Environment.getExternalStoragePublicDirectory，
- *   仅需在 manifest 声明 WRITE_EXTERNAL_STORAGE (maxSdkVersion 28)。
- * - 任何文件管理器 / "下载" App 都能直接看到（解决 WebView 下载后用户找不到的问题）。
+ *   僅需在 manifest 聲明 WRITE_EXTERNAL_STORAGE (maxSdkVersion 28)。
+ * - 任何文件管理器 / "下載" App 都能直接看到（解決 WebView 下載後用戶找不到的問題）。
  *
- * 前端传值：文件名 + 文件内容的 UTF-8 bytes Base64 + MIME 类型。
+ * 前端傳值：文件名 + 文件內容的 UTF-8 bytes Base64 + MIME 類型。
  */
 @CapacitorPlugin(name = "FileSavePlugin")
 public class FileSavePlugin extends Plugin {
@@ -74,13 +74,13 @@ public class FileSavePlugin extends Plugin {
         }
     }
 
-    /** Android 10+：MediaStore.Downloads（无需权限）*/
+    /** Android 10+：MediaStore.Downloads（無需權限）*/
     private String writeViaMediaStore(String filename, String mimeType, byte[] bytes) throws IOException {
         ContentResolver resolver = getContext().getContentResolver();
         ContentValues values = new ContentValues();
         values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
         values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
-        // 直接放在 Download 根目录（RELATIVE_PATH 不用子目录）
+        // 直接放在 Download 根目錄（RELATIVE_PATH 不用子目錄）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         }
@@ -108,7 +108,7 @@ public class FileSavePlugin extends Plugin {
         }
     }
 
-    /** Android 9 及以下：Environment.getExternalStoragePublicDirectory + WRITE_EXTERNAL_STORAGE 权限 */
+    /** Android 9 及以下：Environment.getExternalStoragePublicDirectory + WRITE_EXTERNAL_STORAGE 權限 */
     @SuppressWarnings("deprecation")
     private String writeViaLegacyPublicDir(String filename, byte[] bytes) throws IOException {
         File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
@@ -138,7 +138,7 @@ public class FileSavePlugin extends Plugin {
         return cleaned.isEmpty() ? "export_" + System.currentTimeMillis() : cleaned;
     }
 
-    /** 如果 Download 目录已存在同名文件，追加 (1)(2)... 避免覆盖 */
+    /** 如果 Download 目錄已存在同名文件，追加 (1)(2)... 避免覆蓋 */
     private String buildUniqueFilename(File dir, String filename) {
         File f = new File(dir, filename);
         if (!f.exists()) return filename;
