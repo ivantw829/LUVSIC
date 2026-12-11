@@ -1,8 +1,13 @@
-import { Check, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Pencil, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** 可複選的 chip 清單（形式、道具、對象、行為共用）；給 onRemove 時每個 chip 會多一顆移除鈕 */
+/**
+ * 可複選的 chip 清單（形式、道具、對象、行為共用）。
+ * 給 onRemove 時，清單尾端會多一顆「編輯」鈕；平常不顯示移除鈕，避免誤觸，
+ * 按下「編輯」後每個 chip 才出現移除鈕，按「完成」收起。
+ */
 export default function ChipPicker({
   items,
   selected,
@@ -21,38 +26,76 @@ export default function ChipPicker({
   chipClassName?: string;
   className?: string;
 }) {
+  const [editing, setEditing] = useState(false);
+  const canEdit = !!onRemove && items.length > 0;
+
+  // 選項全部移除後自動離開編輯模式
+  useEffect(() => {
+    if (!canEdit) setEditing(false);
+  }, [canEdit]);
+
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       {items.map((item) => {
         const on = selected.includes(item);
-        const chip = (
-          <button
-            key={item}
-            onClick={() => onToggle(item)}
-            aria-pressed={on}
-            className={cn("chip", chipClassName, on && "chip-active", onRemove && "pr-7")}
-          >
-            {on && <Check size={14} />}
-            {item}
-          </button>
-        );
-        if (!onRemove) return chip;
+        if (!editing || !onRemove) {
+          return (
+            <button
+              key={item}
+              onClick={() => onToggle(item)}
+              aria-pressed={on}
+              className={cn("chip", chipClassName, on && "chip-active")}
+            >
+              {on && <Check size={14} />}
+              {item}
+            </button>
+          );
+        }
         const label = removeLabel ? removeLabel(item) : `${t("common.delete")} ${item}`;
         return (
-          <div key={item} className="relative">
-            {chip}
-            <button
-              onClick={() => onRemove(item)}
-              className="absolute right-1 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-red-500/20 hover:text-red-300"
-              title={label}
-              aria-label={label}
-            >
-              <X size={11} />
-            </button>
-          </div>
+          <button
+            key={item}
+            onClick={() => onRemove(item)}
+            className={cn(
+              "chip border-red-400/40 pr-2 text-red-200 hover:border-red-400/70 hover:bg-red-500/15",
+              chipClassName,
+            )}
+            title={label}
+            aria-label={label}
+          >
+            {item}
+            <X size={13} className="text-red-300" />
+          </button>
         );
       })}
+      {canEdit && <EditToggle editing={editing} onChange={setEditing} className={chipClassName} />}
     </div>
+  );
+}
+
+/** 「編輯／完成」切換鈕：進入編輯模式後才顯示移除鈕 */
+export function EditToggle({
+  editing,
+  onChange,
+  className,
+}: {
+  editing: boolean;
+  onChange: (v: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <button
+      onClick={() => onChange(!editing)}
+      aria-pressed={editing}
+      className={cn(
+        "chip border-dashed text-muted hover:text-mist",
+        editing && "border-solid border-amber/50 text-amber-glow hover:text-amber-glow",
+        className,
+      )}
+    >
+      {editing ? <Check size={13} /> : <Pencil size={13} />}
+      {editing ? t("common.done") : t("common.edit")}
+    </button>
   );
 }
 

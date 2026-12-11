@@ -10,7 +10,7 @@ import {
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import KindSwitch from "@/components/KindSwitch";
-import ChipPicker, { AddInline } from "@/components/ChipPicker";
+import ChipPicker, { AddInline, EditToggle } from "@/components/ChipPicker";
 
 interface RecordFormProps {
   editing: RecordEntry | null;
@@ -55,6 +55,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const [newAct, setNewAct] = useState("");
   const [presetName, setPresetName] = useState("");
   const [showSavePreset, setShowSavePreset] = useState(false);
+  const [editingPresets, setEditingPresets] = useState(false);
 
   useEffect(() => {
     if (editing) {
@@ -313,28 +314,35 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       {!isPartner && presets.length > 0 && (
         <Field label={t("record.quickCombo")}>
           <div className="mb-2 flex flex-wrap gap-2">
-            {presets.map((p) => (
-              <div key={p.id} className="group relative">
+            {presets.map((p) =>
+              editingPresets ? (
                 <button
+                  key={p.id}
+                  onClick={() => {
+                    removePreset(p.id);
+                    toast(t("record.presetDeleted", p.name), "success");
+                    if (presets.length <= 1) setEditingPresets(false);
+                  }}
+                  className="flex items-center gap-1.5 rounded-full border border-red-400/40 py-1.5 pl-3 pr-2 text-xs text-red-200 transition-colors hover:border-red-400/70 hover:bg-red-500/15"
+                  title={`${t("common.delete")} ${p.name}`}
+                  aria-label={`${t("common.delete")} ${p.name}`}
+                >
+                  <Sparkles size={12} />
+                  {p.name}
+                  <X size={12} className="text-red-300" />
+                </button>
+              ) : (
+                <button
+                  key={p.id}
                   onClick={() => applyPreset(p.id)}
-                  className="flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] py-1.5 pl-3 pr-7 text-xs text-amber-glow transition-colors hover:bg-amber/[0.18]"
+                  className="flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] px-3 py-1.5 text-xs text-amber-glow transition-colors hover:bg-amber/[0.18]"
                 >
                   <Sparkles size={12} />
                   {p.name}
                 </button>
-                <button
-                  onClick={() => {
-                    removePreset(p.id);
-                    toast(t("record.presetDeleted", p.name), "success");
-                  }}
-                  className="absolute right-1 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-amber-glow/60 transition-colors hover:bg-red-500/20 hover:text-red-300"
-                  title={t("common.delete")}
-                  aria-label={`${t("common.delete")} ${p.name}`}
-                >
-                  <X size={11} />
-                </button>
-              </div>
-            ))}
+              ),
+            )}
+            <EditToggle editing={editingPresets} onChange={setEditingPresets} className="px-3 py-1.5 text-xs" />
           </div>
         </Field>
       )}
