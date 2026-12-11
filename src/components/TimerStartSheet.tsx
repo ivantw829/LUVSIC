@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Play, Sparkles } from "lucide-react";
+import { Play, Sparkles } from "lucide-react";
 import type { RecordKind } from "@/types";
 import { useRecordStore } from "@/store/useRecordStore";
 import { useUIStore, getLastTimerSelection } from "@/store/useUIStore";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import Sheet from "@/components/Sheet";
 import KindSwitch from "@/components/KindSwitch";
-import { AddInline } from "@/components/ChipPicker";
+import ChipPicker, { AddInline } from "@/components/ChipPicker";
 
 export default function TimerStartSheet() {
   const open = useUIStore((s) => s.showTimerStart);
@@ -21,6 +21,9 @@ export default function TimerStartSheet() {
   const acts = useRecordStore((s) => s.settings.acts);
   const presets = useRecordStore((s) => s.settings.presets);
   const addPartner = useRecordStore((s) => s.addPartner);
+  const removePartner = useRecordStore((s) => s.removePartner);
+  const removeForm = useRecordStore((s) => s.removeForm);
+  const removeTool = useRecordStore((s) => s.removeTool);
 
   const [kind, setKind] = useState<RecordKind>("solo");
   const [selectedForms, setSelectedForms] = useState<string[]>([]);
@@ -77,6 +80,28 @@ export default function TimerStartSheet() {
     setNewPartner("");
   };
 
+  const handleRemovePartner = (p: string) => {
+    removePartner(p);
+    setSelectedPartners((cur) => cur.filter((x) => x !== p));
+    toast(t("record.partnerRemoved", p), "success");
+  };
+
+  const handleRemoveForm = (f: string) => {
+    removeForm(f);
+    setSelectedForms((cur) => cur.filter((x) => x !== f));
+    toast(t("record.formRemoved", f), "success");
+  };
+
+  // 道具兩種類型共用選項庫，移除時兩邊的選擇都要拿掉
+  const handleRemoveTool = (tool: string) => {
+    removeTool(tool);
+    setToolsByKind((cur) => ({
+      solo: cur.solo.filter((x) => x !== tool),
+      partner: cur.partner.filter((x) => x !== tool),
+    }));
+    toast(t("record.toolRemoved", tool), "success");
+  };
+
   const isPartner = kind === "partner";
   // 自慰需至少選一項形式或道具；多人紀錄的對象與行為皆為選填，可直接開始
   const canStart = isPartner || selectedForms.length > 0 || selectedTools.length > 0;
@@ -116,6 +141,8 @@ export default function TimerStartSheet() {
             items={partners}
             selected={selectedPartners}
             onToggle={toggle(setSelectedPartners)}
+            onRemove={handleRemovePartner}
+            removeLabel={(p) => t("record.removePartner", p)}
             empty={t("record.partnersEmpty")}
             footer={
               <AddInline
@@ -127,7 +154,14 @@ export default function TimerStartSheet() {
             }
           />
           <ChipGroup label={t("timerStart.acts")} items={acts} selected={selectedActs} onToggle={toggle(setSelectedActs)} />
-          <ChipGroup label={t("timerStart.tools")} items={tools} selected={selectedTools} onToggle={toggle(setSelectedTools)} />
+          <ChipGroup
+            label={t("timerStart.tools")}
+            items={tools}
+            selected={selectedTools}
+            onToggle={toggle(setSelectedTools)}
+            onRemove={handleRemoveTool}
+            removeLabel={(tool) => t("record.removeTool", tool)}
+          />
           <p className="mb-1 text-xs text-muted">{t("timerStart.partnerOptional")}</p>
         </>
       ) : (
@@ -160,8 +194,22 @@ export default function TimerStartSheet() {
             </div>
           )}
 
-          <ChipGroup label={t("timerStart.forms")} items={forms} selected={selectedForms} onToggle={toggle(setSelectedForms)} />
-          <ChipGroup label={t("timerStart.tools")} items={tools} selected={selectedTools} onToggle={toggle(setSelectedTools)} />
+          <ChipGroup
+            label={t("timerStart.forms")}
+            items={forms}
+            selected={selectedForms}
+            onToggle={toggle(setSelectedForms)}
+            onRemove={handleRemoveForm}
+            removeLabel={(f) => t("record.removeForm", f)}
+          />
+          <ChipGroup
+            label={t("timerStart.tools")}
+            items={tools}
+            selected={selectedTools}
+            onToggle={toggle(setSelectedTools)}
+            onRemove={handleRemoveTool}
+            removeLabel={(tool) => t("record.removeTool", tool)}
+          />
 
           {!canStart && <p className="mb-1 text-xs text-muted">{t("timerStart.needAtLeastOne")}</p>}
         </>
@@ -175,6 +223,8 @@ function ChipGroup({
   items,
   selected,
   onToggle,
+  onRemove,
+  removeLabel,
   empty,
   footer,
 }: {
@@ -182,6 +232,8 @@ function ChipGroup({
   items: string[];
   selected: string[];
   onToggle: (v: string) => void;
+  onRemove?: (v: string) => void;
+  removeLabel?: (v: string) => string;
   /** 選項庫為空時的說明 */
   empty?: string;
   footer?: React.ReactNode;
@@ -191,22 +243,15 @@ function ChipGroup({
       <p className="label-eyebrow mb-2.5">{label}</p>
       {items.length === 0 && empty && <p className="mb-2.5 text-xs text-muted">{empty}</p>}
       {items.length > 0 && (
-        <div className={cn("flex flex-wrap gap-2", footer && "mb-2.5")}>
-          {items.map((item) => {
-            const on = selected.includes(item);
-            return (
-              <button
-                key={item}
-                onClick={() => onToggle(item)}
-                aria-pressed={on}
-                className={cn("chip py-2", on && "chip-active")}
-              >
-                {on && <Check size={14} />}
-                {item}
-              </button>
-            );
-          })}
-        </div>
+        <ChipPicker
+          items={items}
+          selected={selected}
+          onToggle={onToggle}
+          onRemove={onRemove}
+          removeLabel={removeLabel}
+          chipClassName="py-2"
+          className={footer ? "mb-2.5" : ""}
+        />
       )}
       {footer}
     </div>

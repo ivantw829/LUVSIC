@@ -141,6 +141,7 @@ interface RecordState {
   addTool: (name: string) => void;
   removeTool: (name: string) => void;
   addPartner: (name: string) => void;
+  removePartner: (name: string) => void;
   addAct: (name: string) => void;
 
   addPreset: (name: string, forms: string[], tools: string[]) => void;
@@ -258,6 +259,11 @@ export const useRecordStore = create<RecordState>()(
             settings: { ...state.settings, partners: [...state.settings.partners, trimmed] },
           };
         }),
+
+      removePartner: (name) =>
+        set((state) => ({
+          settings: { ...state.settings, partners: state.settings.partners.filter((p) => p !== name) },
+        })),
 
       addAct: (name) =>
         set((state) => {

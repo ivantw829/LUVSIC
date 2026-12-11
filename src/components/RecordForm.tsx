@@ -28,7 +28,10 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const presets = useRecordStore((s) => s.settings.presets);
   const addForm = useRecordStore((s) => s.addForm);
   const addTool = useRecordStore((s) => s.addTool);
+  const removeForm = useRecordStore((s) => s.removeForm);
+  const removeTool = useRecordStore((s) => s.removeTool);
   const addPartner = useRecordStore((s) => s.addPartner);
+  const removePartner = useRecordStore((s) => s.removePartner);
   const addAct = useRecordStore((s) => s.addAct);
   const addPreset = useRecordStore((s) => s.addPreset);
   const removePreset = useRecordStore((s) => s.removePreset);
@@ -89,8 +92,9 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const applyPreset = (id: string) => {
     const p = presets.find((p) => p.id === id);
     if (!p) return;
-    setSelectedForms((prev) => [...new Set([...prev, ...p.forms])]);
-    setSelectedTools((prev) => [...new Set([...prev, ...p.tools])]);
+    // 預設可能含已被移除的形式或道具，只套用仍在選項庫中的
+    setSelectedForms((prev) => [...new Set([...prev, ...p.forms.filter((f) => forms.includes(f))])]);
+    setSelectedTools((prev) => [...new Set([...prev, ...p.tools.filter((tool) => tools.includes(tool))])]);
     toast(t("timerStart.presetApplied", p.name), "success");
   };
 
@@ -116,6 +120,25 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     addPartner(trimmed);
     setSelectedPartners((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
     setNewPartner("");
+  };
+
+  const handleRemoveForm = (f: string) => {
+    removeForm(f);
+    setSelectedForms((cur) => cur.filter((x) => x !== f));
+    toast(t("record.formRemoved", f), "success");
+  };
+
+  const handleRemoveTool = (tool: string) => {
+    removeTool(tool);
+    setSelectedTools((cur) => cur.filter((x) => x !== tool));
+    toast(t("record.toolRemoved", tool), "success");
+  };
+
+  /** 從對象庫移除（既有紀錄保留原本的名字），並取消這次的選取 */
+  const handleRemovePartner = (p: string) => {
+    removePartner(p);
+    setSelectedPartners((cur) => cur.filter((x) => x !== p));
+    toast(t("record.partnerRemoved", p), "success");
   };
 
   const handleAddAct = () => {
@@ -173,6 +196,14 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   };
 
   const isPartner = kind === "partner";
+  // 編輯舊紀錄時，已從選項庫移除的項目仍要顯示，才看得到也取消得掉
+  const withSelected = (library: string[], selected: string[]) => [
+    ...library,
+    ...selected.filter((v) => !library.includes(v)),
+  ];
+  const partnerItems = withSelected(partners, selectedPartners);
+  const formItems = withSelected(forms, selectedForms);
+  const toolItems = withSelected(tools, selectedTools);
   // 預設組合只適用於自慰紀錄（形式 + 道具）
   const hasSelection = !isPartner && (selectedForms.length > 0 || selectedTools.length > 0);
 
@@ -234,10 +265,16 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       {isPartner && (
         <>
           <Field label={t("record.partners")}>
-            {partners.length === 0 && (
+            {partnerItems.length === 0 && (
               <p className="mb-2 text-xs text-muted">{t("record.partnersEmpty")}</p>
             )}
-            <ChipPicker items={partners} selected={selectedPartners} onToggle={togglePartner} />
+            <ChipPicker
+              items={partnerItems}
+              selected={selectedPartners}
+              onToggle={togglePartner}
+              onRemove={handleRemovePartner}
+              removeLabel={(p) => t("record.removePartner", p)}
+            />
             <AddInline
               value={newPartner}
               onChange={setNewPartner}
@@ -291,7 +328,13 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       {/* 刺激形式（僅自慰） */}
       {!isPartner && (
         <Field label={t("record.forms")}>
-          <ChipPicker items={forms} selected={selectedForms} onToggle={toggleForm} />
+          <ChipPicker
+            items={formItems}
+            selected={selectedForms}
+            onToggle={toggleForm}
+            onRemove={handleRemoveForm}
+            removeLabel={(f) => t("record.removeForm", f)}
+          />
           <AddInline
             value={newForm}
             onChange={setNewForm}
@@ -303,7 +346,13 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
 
       {/* 輔助道具 */}
       <Field label={t("record.tools")}>
-        <ChipPicker items={tools} selected={selectedTools} onToggle={toggleTool} />
+        <ChipPicker
+          items={toolItems}
+          selected={selectedTools}
+          onToggle={toggleTool}
+          onRemove={handleRemoveTool}
+          removeLabel={(tool) => t("record.removeTool", tool)}
+        />
         <AddInline
           value={newTool}
           onChange={setNewTool}
