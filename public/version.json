@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
-  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.5.0/liberate.apk",
-  "notes": "v0.5.0 新功能：\n\n· 對象、行為、刺激形式、輔助道具都能移除了，點選項右邊的 ✕ 即可\n· 移除只影響選項清單，過去的紀錄保留原本的名稱\n· 套用快捷組合時，會略過已移除的形式與道具"
+  "version": "0.5.1",
+  "apkUrl": "https://github.com/ivantw829/LUVSIC/releases/download/v0.5.1/liberate.apk",
+  "notes": "v0.5.1 調整：\n\n· 移除選項改成先按「編輯」，再點要移除的項目，不會再誤刪\n· 快捷組合也改用同樣的編輯方式\n· 「多人」紀錄更名為「親熱」，過去的紀錄不受影響"
 }
