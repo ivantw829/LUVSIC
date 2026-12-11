@@ -75,6 +75,8 @@
     "removePartner": "移除對象「{0}」",
     "removeForm": "移除形式「{0}」",
     "removeTool": "移除道具「{0}」",
+    "removeAct": "移除行為「{0}」",
+    "actRemoved": "已移除行為「{0}」，過去的紀錄不受影響",
     "formRemoved": "已移除形式「{0}」，過去的紀錄不受影響",
     "toolRemoved": "已移除道具「{0}」，過去的紀錄不受影響",
     "partnerRemoved": "已移除對象「{0}」，過去的紀錄不受影響",

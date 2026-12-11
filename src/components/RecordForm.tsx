@@ -33,6 +33,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const addPartner = useRecordStore((s) => s.addPartner);
   const removePartner = useRecordStore((s) => s.removePartner);
   const addAct = useRecordStore((s) => s.addAct);
+  const removeAct = useRecordStore((s) => s.removeAct);
   const addPreset = useRecordStore((s) => s.addPreset);
   const removePreset = useRecordStore((s) => s.removePreset);
 
@@ -141,6 +142,12 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     toast(t("record.partnerRemoved", p), "success");
   };
 
+  const handleRemoveAct = (a: string) => {
+    removeAct(a);
+    setSelectedActs((cur) => cur.filter((x) => x !== a));
+    toast(t("record.actRemoved", a), "success");
+  };
+
   const handleAddAct = () => {
     const trimmed = newAct.trim();
     if (!trimmed) return;
@@ -204,6 +211,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const partnerItems = withSelected(partners, selectedPartners);
   const formItems = withSelected(forms, selectedForms);
   const toolItems = withSelected(tools, selectedTools);
+  const actItems = withSelected(acts, selectedActs);
   // 預設組合只適用於自慰紀錄（形式 + 道具）
   const hasSelection = !isPartner && (selectedForms.length > 0 || selectedTools.length > 0);
 
@@ -284,7 +292,13 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
           </Field>
 
           <Field label={t("record.acts")}>
-            <ChipPicker items={acts} selected={selectedActs} onToggle={toggleAct} />
+            <ChipPicker
+              items={actItems}
+              selected={selectedActs}
+              onToggle={toggleAct}
+              onRemove={handleRemoveAct}
+              removeLabel={(a) => t("record.removeAct", a)}
+            />
             <AddInline
               value={newAct}
               onChange={setNewAct}

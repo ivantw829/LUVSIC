@@ -24,6 +24,7 @@ export default function TimerStartSheet() {
   const removePartner = useRecordStore((s) => s.removePartner);
   const removeForm = useRecordStore((s) => s.removeForm);
   const removeTool = useRecordStore((s) => s.removeTool);
+  const removeAct = useRecordStore((s) => s.removeAct);
 
   const [kind, setKind] = useState<RecordKind>("solo");
   const [selectedForms, setSelectedForms] = useState<string[]>([]);
@@ -102,6 +103,12 @@ export default function TimerStartSheet() {
     toast(t("record.toolRemoved", tool), "success");
   };
 
+  const handleRemoveAct = (a: string) => {
+    removeAct(a);
+    setSelectedActs((cur) => cur.filter((x) => x !== a));
+    toast(t("record.actRemoved", a), "success");
+  };
+
   const isPartner = kind === "partner";
   // 自慰需至少選一項形式或道具；多人紀錄的對象與行為皆為選填，可直接開始
   const canStart = isPartner || selectedForms.length > 0 || selectedTools.length > 0;
@@ -153,7 +160,14 @@ export default function TimerStartSheet() {
               />
             }
           />
-          <ChipGroup label={t("timerStart.acts")} items={acts} selected={selectedActs} onToggle={toggle(setSelectedActs)} />
+          <ChipGroup
+            label={t("timerStart.acts")}
+            items={acts}
+            selected={selectedActs}
+            onToggle={toggle(setSelectedActs)}
+            onRemove={handleRemoveAct}
+            removeLabel={(a) => t("record.removeAct", a)}
+          />
           <ChipGroup
             label={t("timerStart.tools")}
             items={tools}
