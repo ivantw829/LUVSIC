@@ -74,6 +74,17 @@ function splitMaterials(materials: string[] | undefined): { forms: string[]; too
   return { forms, tools };
 }
 
+/** 高潮次數上限，避免誤輸入造成統計異常 */
+export const MAX_ORGASMS = 99;
+
+/** 把任意值轉成合法的高潮次數（0 ~ MAX_ORGASMS 的整數）；無效時回傳 undefined */
+export function normalizeOrgasms(v: unknown): number | undefined {
+  if (v == null || v === "") return undefined;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return Math.min(MAX_ORGASMS, Math.round(n));
+}
+
 /** 舊版或外部匯入的紀錄：欄位可能缺漏或型別不符 */
 type LegacyRecord = Partial<Record<keyof RecordEntry, unknown>> & { materials?: unknown };
 
@@ -97,6 +108,8 @@ function normalizeRecord(raw: unknown): RecordEntry | null {
   const duration = Number(r.duration);
   // v7 之前沒有類型欄位：一律視為自慰（solo）
   const kind: RecordKind = r.kind === "partner" ? "partner" : "solo";
+  // v9：高潮次數，非負整數；缺漏或無效時保持未記錄
+  const orgasms = normalizeOrgasms(r.orgasms);
   return {
     id: typeof r.id === "string" && r.id ? r.id : genId(),
     timestamp,
@@ -107,6 +120,7 @@ function normalizeRecord(raw: unknown): RecordEntry | null {
     partners: [...new Set(toStringList(r.partners))],
     acts: [...new Set(toStringList(r.acts))],
     note: typeof r.note === "string" && r.note ? r.note : undefined,
+    ...(orgasms !== undefined ? { orgasms } : {}),
     createdAt: isValidTs(createdAt) ? createdAt : timestamp,
     // 舊數據（v5 之前）沒有來源標記，一律按"補錄"計
     isTimerEntry: r.isTimerEntry === true,
@@ -319,7 +333,7 @@ export const useRecordStore = create<RecordState>()(
     }),
     {
       name: "zwba_store",
-      version: 8,
+      version: 9,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ records: state.records, settings: state.settings }),
       migrate: (persistedRaw: unknown) => {
@@ -373,7 +387,7 @@ export const useRecordStore = create<RecordState>()(
         };
 
         // 遷移 records：materials 拆分為 forms/tools、補齊 isTimerEntry（v5）、
-        // 補齊 kind / partners / acts（v7）、過濾無效時間戳
+        // 補齊 kind / partners / acts（v7）、驗證高潮次數（v9）、過濾無效時間戳
         const migratedRecords = normalizeRecords(persisted.records);
 
         return {

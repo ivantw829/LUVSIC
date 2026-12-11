@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import Sheet from "@/components/Sheet";
 import Metric from "@/components/Metric";
 import RecordTags from "@/components/RecordTags";
+import OrgasmStepper from "@/components/OrgasmStepper";
 
 export default function TimerStopSheet() {
   const open = useUIStore((s) => s.showTimerStop);
@@ -19,6 +20,7 @@ export default function TimerStopSheet() {
   const addRecord = useRecordStore((s) => s.addRecord);
 
   const [note, setNote] = useState("");
+  const [orgasms, setOrgasms] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const savingRef = useRef(false);
   const discardTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -26,6 +28,7 @@ export default function TimerStopSheet() {
   useEffect(() => {
     if (open) {
       setNote("");
+      setOrgasms(0);
       setConfirmDiscard(false);
       savingRef.current = false;
     }
@@ -44,6 +47,7 @@ export default function TimerStopSheet() {
       partners: timer.partners,
       acts: timer.acts,
       note: note.trim() || undefined,
+      orgasms,
       isTimerEntry: true, // 計時按鈕來的 —— 真實時長
     });
     toast(t("timerStop.saved"), "success");
@@ -96,6 +100,12 @@ export default function TimerStopSheet() {
       <div className="mb-4 rounded-2xl border border-amber/25 bg-amber/[0.07] px-4 py-5 text-center">
         <Metric value={formatDuration(timerDuration)} numClass="text-4xl" unitClass="text-sm" className="justify-center text-amber-glow" />
         <RecordTags {...timer} className="mt-3 justify-center gap-1.5" />
+      </div>
+
+      {/* 高潮次數 */}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <span className="label-eyebrow">{t("timerStop.orgasms")}</span>
+        <OrgasmStepper value={orgasms} onChange={setOrgasms} />
       </div>
 
       {/* 備註 */}
