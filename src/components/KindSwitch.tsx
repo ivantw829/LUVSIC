@@ -8,7 +8,7 @@ const KINDS: { key: RecordKind; icon: typeof User }[] = [
   { key: "partner", icon: Users },
 ];
 
-/** 紀錄類型切換：自慰（一個人）／多人（做愛） */
+/** 紀錄類型切換：自慰（一個人）／親熱（做愛） */
 export default function KindSwitch({
   value,
   onChange,

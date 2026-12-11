@@ -89,12 +89,12 @@ export function toolFrequency(records: RecordEntry[]): { name: string; count: nu
   return frequency(records.map((r) => r.tools));
 }
 
-/** 對象出現次數（僅多人紀錄有值），按次數降序 */
+/** 對象出現次數（僅親熱紀錄有值），按次數降序 */
 export function partnerFrequency(records: RecordEntry[]): { name: string; count: number }[] {
   return frequency(records.map((r) => r.partners));
 }
 
-/** 行為出現次數（僅多人紀錄有值），按次數降序 */
+/** 行為出現次數（僅親熱紀錄有值），按次數降序 */
 export function actFrequency(records: RecordEntry[]): { name: string; count: number }[] {
   return frequency(records.map((r) => r.acts));
 }

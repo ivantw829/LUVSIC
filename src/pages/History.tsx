@@ -20,7 +20,7 @@ export default function History() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<KindFilterValue>("all");
   const hasPartner = useMemo(() => records.some((r) => r.kind === "partner"), [records]);
-  // 沒有多人紀錄時不顯示篩選列，也不套用篩選
+  // 沒有親熱紀錄時不顯示篩選列，也不套用篩選
   const kindFilter: KindFilterValue = hasPartner ? kind : "all";
   const [limit, setLimit] = useState(PAGE_SIZE);
   const openRecord = useCallback((rec: RecordEntry) => openDetail(rec.id), [openDetail]);

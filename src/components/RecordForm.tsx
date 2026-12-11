@@ -178,7 +178,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
     const dur = Math.max(0, Math.round(duration * 60) / 60); // 保留到秒精度
     const isPartner = kind === "partner";
     // RecordForm = 手動補錄表單 → isTimerEntry 固定 false
-    // 自慰紀錄不帶對象 / 行為；多人紀錄不帶刺激形式（道具兩者共用）
+    // 自慰紀錄不帶對象 / 行為；親熱紀錄不帶刺激形式（道具兩者共用）
     const payload = {
       timestamp: ts,
       kind,
@@ -269,7 +269,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
         </div>
       </Field>
 
-      {/* 多人：對象與行為 */}
+      {/* 親熱：對象與行為 */}
       {isPartner && (
         <>
           <Field label={t("record.partners")}>

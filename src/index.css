@@ -183,7 +183,7 @@
   .tag-tool {
     @apply rounded-full bg-ink-700/80 px-2 py-0.5 text-[11px] leading-4 text-mist;
   }
-  /* 多人紀錄：對象、行為與類型徽章 */
+  /* 親熱紀錄：對象、行為與類型徽章 */
   .tag-partner {
     @apply rounded-full border border-rose-300/30 bg-rose-400/10 px-2 py-0.5 text-[11px] leading-4 text-rose-200;
   }

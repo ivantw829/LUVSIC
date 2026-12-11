@@ -110,7 +110,7 @@ export default function TimerStartSheet() {
   };
 
   const isPartner = kind === "partner";
-  // 自慰需至少選一項形式或道具；多人紀錄的對象與行為皆為選填，可直接開始
+  // 自慰需至少選一項形式或道具；親熱紀錄的對象與行為皆為選填，可直接開始
   const canStart = isPartner || selectedForms.length > 0 || selectedTools.length > 0;
 
   const handleStart = () => {

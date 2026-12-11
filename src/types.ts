@@ -1,4 +1,4 @@
-/** 紀錄類型：solo = 自慰（一個人），partner = 多人（做愛） */
+/** 紀錄類型：solo = 自慰（一個人），partner = 親熱（做愛） */
 export type RecordKind = "solo" | "partner";
 
 // 一條記錄
@@ -9,8 +9,8 @@ export interface RecordEntry {
   duration: number; // 時長（分鐘）
   forms: string[]; // 刺激形式：影片、音訊、文字、想像…
   tools: string[]; // 輔助道具：手、玩具、其他…
-  partners: string[]; // 對象（暱稱），僅多人紀錄使用
-  acts: string[]; // 行為：親吻、愛撫、口交…，僅多人紀錄使用
+  partners: string[]; // 對象（暱稱），僅親熱紀錄使用
+  acts: string[]; // 行為：親吻、愛撫、口交…，僅親熱紀錄使用
   note?: string; // 備註，可選
   createdAt: number; // 記錄創建時間戳
   /**
@@ -47,8 +47,8 @@ export interface LockConfig {
 export interface Settings {
   forms: string[]; // 形式庫（含默認 + 自定義）
   tools: string[]; // 道具庫（含默認 + 自定義）
-  partners: string[]; // 對象庫（多人紀錄用，使用者自行新增）
-  acts: string[]; // 行為庫（多人紀錄用，含預設 + 自訂）
+  partners: string[]; // 對象庫（親熱紀錄用，使用者自行新增）
+  acts: string[]; // 行為庫（親熱紀錄用，含預設 + 自訂）
   presets: Preset[]; // 快捷預設組合
   reminder: ReminderConfig; // 每日提醒
   lock: LockConfig; // 密碼鎖

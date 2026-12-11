@@ -6,7 +6,7 @@ export type KindFilterValue = "all" | RecordKind;
 
 const OPTIONS: KindFilterValue[] = ["all", "solo", "partner"];
 
-/** 依紀錄類型篩選：全部／自慰／多人（歷史與洞察頁共用） */
+/** 依紀錄類型篩選：全部／自慰／親熱（歷史與洞察頁共用） */
 export default function KindFilter({
   value,
   onChange,

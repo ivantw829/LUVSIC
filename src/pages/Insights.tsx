@@ -29,7 +29,7 @@ export default function Insights() {
   const [kindValue, setKind] = useState<KindFilterValue>("all");
   const counts = useMemo(() => kindCounts(allRecords), [allRecords]);
   const hasPartner = counts.partner > 0;
-  // 沒有多人紀錄時不顯示篩選列，也不套用篩選
+  // 沒有親熱紀錄時不顯示篩選列，也不套用篩選
   const kind: KindFilterValue = hasPartner ? kindValue : "all";
   const records = useMemo(() => filterByKind(allRecords, kind), [allRecords, kind]);
 
@@ -100,7 +100,7 @@ export default function Insights() {
       {/* 小提示 */}
       <HealthTip partner={kind === "partner"} />
 
-      {/* 類型分布：全部檢視且有多人紀錄時才顯示 */}
+      {/* 類型分布：全部檢視且有親熱紀錄時才顯示 */}
       {kind === "all" && hasPartner && (
         <section className="surface p-5">
           <SectionTitle eyebrow={t('insights.kindEyebrow')} title={t('insights.kindSplit')} />
@@ -138,7 +138,7 @@ export default function Insights() {
         <HourHeatmap buckets={hours} />
       </section>
 
-      {/* 對象與行為（多人） */}
+      {/* 對象與行為（親熱） */}
       {showPartner && (
         <>
           <section className="surface p-5">
@@ -170,7 +170,7 @@ export default function Insights() {
   );
 }
 
-/** 健康小提示（多人檢視時改為安全性行為提醒） */
+/** 健康小提示（親熱檢視時改為安全性行為提醒） */
 function HealthTip({ partner = false }: { partner?: boolean }) {
   const text = partner ? t("insights.healthTipPartner") : t("insights.healthTip");
   return (

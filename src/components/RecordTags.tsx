@@ -13,7 +13,7 @@ interface RecordTagsProps {
 }
 
 /**
- * 紀錄的標籤列：多人紀錄先顯示「多人」徽章與對象、行為，再接形式與道具。
+ * 紀錄的標籤列：親熱紀錄先顯示「親熱」徽章與對象、行為，再接形式與道具。
  * 自慰紀錄維持原本只有形式 / 道具的樣子。沒有任何內容時不渲染。
  */
 export default function RecordTags({ kind, forms, tools, partners, acts, className }: RecordTagsProps) {

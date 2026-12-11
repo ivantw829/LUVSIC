@@ -74,7 +74,7 @@ export default function RecordDetailSheet({
         </div>
       </div>
 
-      {/* 對象（多人） */}
+      {/* 對象（親熱） */}
       {isPartner && record.partners.length > 0 && (
         <div className="mb-4">
           <span className="label-eyebrow">{t("recordDetail.partners")}</span>
@@ -86,7 +86,7 @@ export default function RecordDetailSheet({
         </div>
       )}
 
-      {/* 行為（多人） */}
+      {/* 行為（親熱） */}
       {isPartner && record.acts.length > 0 && (
         <div className="mb-4">
           <span className="label-eyebrow">{t("recordDetail.acts")}</span>

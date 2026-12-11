@@ -4,7 +4,7 @@ import type { RecordEntry, RecordKind, Settings, Preset } from "@/types";
 
 const DEFAULT_FORMS = ["影片", "圖片", "文字", "音訊", "想像"];
 const DEFAULT_TOOLS = ["手", "玩具", "其他"];
-/** 多人紀錄的預設行為選項（對象庫預設為空，由使用者自行新增暱稱） */
+/** 親熱紀錄的預設行為選項（對象庫預設為空，由使用者自行新增暱稱） */
 const DEFAULT_ACTS = ["親吻", "愛撫", "口交", "插入", "戴套"];
 
 const DEFAULT_PRESETS: Preset[] = [
@@ -337,7 +337,7 @@ export const useRecordStore = create<RecordState>()(
           // v8：舊預設標籤由簡體換成臺灣用語
           forms: Array.isArray(s.forms) && s.forms.length > 0 ? mapLegacyTags(toStringList(s.forms)) : [...DEFAULT_FORMS],
           tools: Array.isArray(s.tools) && s.tools.length > 0 ? mapLegacyTags(toStringList(s.tools)) : [...DEFAULT_TOOLS],
-          // v7：新增多人紀錄的對象庫與行為庫
+          // v7：新增親熱紀錄的對象庫與行為庫
           partners: toStringList(s.partners),
           acts: Array.isArray(s.acts) && s.acts.length > 0 ? toStringList(s.acts) : [...DEFAULT_ACTS],
           presets:
