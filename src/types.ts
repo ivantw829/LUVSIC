@@ -12,6 +12,7 @@ export interface RecordEntry {
   partners: string[]; // 對象（暱稱），僅親熱紀錄使用
   acts: string[]; // 行為：親吻、愛撫、口交…，僅親熱紀錄使用
   note?: string; // 備註，可選
+  orgasms?: number; // 高潮次數（非負整數），v9 新增；舊紀錄沒有此欄位代表未記錄
   createdAt: number; // 記錄創建時間戳
   /**
    * true = 計時按鈕產生的（真實使用時長）

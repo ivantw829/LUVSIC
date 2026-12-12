@@ -59,6 +59,7 @@
     "editEntry": "編輯記錄",
     "time": "時間",
     "duration": "時長",
+    "orgasms": "高潮次數",
     "minutes": "分鐘",
     "minuteShort": "分",
     "quickCombo": "快速組合",
@@ -334,6 +335,7 @@
         "dateTime": "日期時間",
         "kind": "類型",
         "durationMinutes": "時長(分鐘)",
+        "orgasms": "高潮次數",
         "partners": "對象",
         "acts": "行為",
         "forms": "刺激形式",
@@ -397,6 +399,8 @@
     "forms": "刺激形式",
     "tools": "輔助道具",
     "noteTitle": "感受與想法",
+    "orgasms": "高潮次數",
+    "orgasmsUnset": "尚未記錄，可直接補上",
     "noteFormat": "「{0}」",
     "noNote": "本次未填寫備註。",
     "delete": "刪除",
@@ -458,7 +462,13 @@
     "feelingsPlaceholder": "身體的感受、心裡的想法、環境的氛圍……",
     "saved": "已儲存這次記錄",
     "discarded": "已丟棄本次計時",
-    "confirmDiscard": "確定丟棄？"
+    "confirmDiscard": "確定丟棄？",
+    "orgasms": "這次高潮了幾次？"
+  },
+  "orgasmStepper": {
+    "decrease": "減少一次",
+    "increase": "增加一次",
+    "unit": "次"
   },
   "bottomNav": {
     "overview": "總覽",

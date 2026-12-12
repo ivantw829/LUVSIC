@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import KindSwitch from "@/components/KindSwitch";
 import ChipPicker, { AddInline, EditToggle } from "@/components/ChipPicker";
+import OrgasmStepper from "@/components/OrgasmStepper";
 
 interface RecordFormProps {
   editing: RecordEntry | null;
@@ -48,6 +49,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
   const [selectedPartners, setSelectedPartners] = useState<string[]>([]);
   const [selectedActs, setSelectedActs] = useState<string[]>([]);
   const [note, setNote] = useState("");
+  const [orgasms, setOrgasms] = useState(0);
 
   const [newForm, setNewForm] = useState("");
   const [newTool, setNewTool] = useState("");
@@ -67,6 +69,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       setSelectedPartners(editing.partners);
       setSelectedActs(editing.acts);
       setNote(editing.note ?? "");
+      setOrgasms(editing.orgasms ?? 0);
     } else {
       setKind("solo");
       setWhen(toDatetimeLocalValue(Date.now()));
@@ -76,6 +79,7 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       setSelectedPartners([]);
       setSelectedActs([]);
       setNote("");
+      setOrgasms(0);
     }
   }, [editing]);
 
@@ -189,6 +193,8 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
       partners: isPartner ? selectedPartners : [],
       acts: isPartner ? selectedActs : [],
       note: note.trim() || undefined,
+      // 編輯舊紀錄（未記錄次數）且維持 0 時，保持「未記錄」
+      orgasms: editing && editing.orgasms === undefined && orgasms === 0 ? undefined : orgasms,
       isTimerEntry: false,
     };
     if (editing) {
@@ -268,6 +274,11 @@ export default function RecordForm({ editing, onDone, onCancel }: RecordFormProp
             </button>
           ))}
         </div>
+      </Field>
+
+      {/* 高潮次數 */}
+      <Field label={t("record.orgasms")}>
+        <OrgasmStepper value={orgasms} onChange={setOrgasms} />
       </Field>
 
       {/* 親熱：對象與行為 */}
